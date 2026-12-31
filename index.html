@@ -510,7 +510,7 @@ const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const TONS = [48,232,92,158,345,290,195,20], tom = k => TONS[Math.max(0, cats().indexOf(k)) % 8];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
-const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja','painel'].includes(h) ? h : 'pedidos'}; };
+const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : h === 'fechar' ? {v:db.caixa ? 'fechar' : 'caixa'} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja','painel'].includes(h) ? h : 'pedidos'}; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const luz = h => { const l = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
 const contr = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -530,7 +530,7 @@ function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
-  <nav aria-label="Principal">${MENU.map(([h, n, i, pai]) => { const on = h === v || h === 'pedidos' && v === 'pedido' || h === 'loja' && v === 'painel', dentro = MENU.some(m => m[3] === h && m[0] === v), q = h === 'pedidos' ? db.com.length : h === 'estoque' ? repor().length : 0;
+  <nav aria-label="Principal">${MENU.map(([h, n, i, pai]) => { const on = h === v || h === 'pedidos' && v === 'pedido' || h === 'loja' && v === 'painel' || h === 'caixa' && v === 'fechar', dentro = MENU.some(m => m[3] === h && m[0] === v), q = h === 'pedidos' ? db.com.length : h === 'estoque' ? repor().length : 0;
     return `<a href="#${h}" class="${pai ? 'so-pc ' : ''}${dentro ? 'dentro' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)}${n}${q ? `<em aria-label="${h === 'pedidos' ? plural(q, 'aberto', 'abertos') : q + ' para repor'}">${q}</em>` : ''}${h === 'caixa' ? `<small>${db.caixa ? 'aberto' : 'fechado'}</small>` : ''}</a>`; }).join('')}</nav>
   <div class="pe-lado"><span>${SISTEMA}, protótipo.<br>Dados só neste aparelho.</span></div>`;
 }
@@ -734,36 +734,63 @@ function telaVendas() {
 /* ---------- caixa ---------- */
 const MOV = {gasto:'Gasto', tira:'Retirada', poe:'Dinheiro colocado'};
 const botoesCaixa = () => `<div class="pe"><button class="b" data-a="mov" data-i="gasto">Registrar gasto</button><button class="b" data-a="mov" data-i="tira">Retirar dinheiro</button><button class="b" data-a="mov" data-i="poe">Colocar dinheiro</button></div>`;
-/* abrir o caixa: base é o valor digitado ou repetido do caixa anterior; cont é o que foi tocado nas cédulas e moedas */
+/* contar a gaveta, para abrir e para fechar: base é o valor digitado (null no fechamento enquanto nada foi contado); cont é o que foi tocado nas cédulas e moedas.
+   A contagem do fechamento fica em db.caixa.conta, então dá para sair da tela e continuar depois */
 const ultCaixa = () => db.caixas.reduce((a, c) => !a || c.fechou > a.fechou ? c : a, null);
-const totAb = () => ui.ab.base + somaCont(ui.ab.cont);
-const tileAb = (v, m) => { const n = nomeVal(v), q = +ui.ab.cont[v] || 0; return `<li id="ab-t-${v}" class="${q ? 'tem' : ''}"><button type="button" class="ft" data-a="abMais" data-i="${v}" aria-label="Somar uma ${m ? 'moeda' : 'cédula'} de ${n}"><img src="${DINHEIRO[v]}" alt="" style="${m ? `height:${TAM[v] * 1.25}px` : `width:${LARG[v]}%`}"></button>
+const contagemAtual = () => {
+  const c = db.caixa; if (!c) return ui.ab;
+  if (!c.conta) { c.conta = {base:null, cont:{...c.rasc}}; delete c.rasc; }
+  return c.conta;
+};
+const poeConta = (n, digitando) => { if (db.caixa) { db.caixa.conta = n; salva(); } else ui.ab = {...n, base:n.base || 0}; pintaAb(digitando); };
+const totAb = () => (contagemAtual().base || 0) + somaCont(contagemAtual().cont);
+const contou = () => contagemAtual().base != null || VALE.some(v => +contagemAtual().cont[v]);
+const tileAb = (v, m) => { const n = nomeVal(v), q = +contagemAtual().cont[v] || 0; return `<li id="ab-t-${v}" class="${q ? 'tem' : ''}"><button type="button" class="ft" data-a="abMais" data-i="${v}" aria-label="Somar uma ${m ? 'moeda' : 'cédula'} de ${n}"><img src="${DINHEIRO[v]}" alt="" style="${m ? `height:${TAM[v] * 1.25}px` : `width:${LARG[v]}%`}"></button>
   <div><strong>${v >= 100 ? 'R$ ' + v / 100 : v + '¢'}</strong><button type="button" class="b ico nu" data-a="abMenos" data-i="${v}" aria-label="Tirar uma de ${n}">${ic('menos')}</button><input type="text" id="ab-${v}" data-ab="${v}" value="${q || ''}" placeholder="0" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Quantas ${m ? 'moedas' : 'cédulas'} de ${n}"></div></li>`; };
+const totalAb = rotulo => `<div class="row fim"><label for="ab-tot">${rotulo}</label><button type="button" class="b nu" id="ab-limpa" data-a="abLimpa">Limpar</button></div>
+    <div class="ab-v"><span aria-hidden="true">R$</span><input type="text" id="ab-tot" value="${num(totAb())}" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="ab-de"></div><p class="soft small" id="ab-de" aria-live="polite"></p>`;
+const gradeAb = () => `<div class="ab-g"><h2>Toque no dinheiro para somar</h2><ul class="gv">${CED.map(v => tileAb(v)).join('')}</ul><ul class="gv m">${MOE.map(v => tileAb(v, 1)).join('')}</ul></div>`;
 function abreForm() {
   const u = ultCaixa(), rep = u ? [['Troco da última vez', u.troco], ['O que ficou na gaveta', u.contado]].filter((x, i, l) => x[1] > 0 && l.findIndex(y => y[1] === x[1]) === i) : [];
   return `<form class="abrir" data-s="abre" novalidate>
-  <section class="caixa ab-p"><div class="row fim"><label for="ab-tot">Troco na gaveta</label><button type="button" class="b nu" id="ab-limpa" data-a="abLimpa">Limpar</button></div>
-    <div class="ab-v"><span aria-hidden="true">R$</span><input type="text" id="ab-tot" value="${num(totAb())}" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="ab-de"></div><p class="soft small" id="ab-de" aria-live="polite"></p>
+  <section class="caixa ab-p">${totalAb('Troco na gaveta')}
     ${rep.length ? `<div class="ab-r"><h3>Repetir</h3>${rep.map(([n, v]) => `<button type="button" class="b" data-a="abBase" data-i="${v}"><span>${n}</span><b>${din(v)}</b></button>`).join('')}</div>` : ''}</section>
   <div class="ab-ir"><button class="b go" id="ab-go"></button></div>
-  <div class="ab-g"><h2>Toque no dinheiro para somar</h2><ul class="gv">${CED.map(v => tileAb(v)).join('')}</ul><ul class="gv m">${MOE.map(v => tileAb(v, 1)).join('')}</ul></div></form>`;
+  ${gradeAb()}</form>`;
 }
-function pintaAb() {
-  const e = $('#ab-tot'); if (!e) return; const {base, cont} = ui.ab, t = totAb(), q = l => l.reduce((s, v) => s + (+cont[v] || 0), 0), c = q(CED), m = q(MOE);
-  if (document.activeElement !== e) e.value = num(t); e.classList.toggle('zero', !t); e.style.setProperty('--n', Math.max(6, num(t).length));
-  const conta = [c && plural(c, 'cédula', 'cédulas'), m && plural(m, 'moeda', 'moedas')].filter(Boolean).join(' e ');
-  $('#ab-de').textContent = !conta ? (base ? 'Toque no dinheiro para somar mais.' : 'Digite o total ou toque nas cédulas e moedas.') : base ? `${din(base)} mais ${conta}` : conta;
+function pintaAb(digitando) {
+  const e = $('#ab-tot'); if (!e) return; const {base, cont} = contagemAtual(), t = totAb(), cx = db.caixa, ja = contou(), q = l => l.reduce((s, v) => s + (+cont[v] || 0), 0), c = q(CED), m = q(MOE);
+  if (!digitando) e.value = num(t); e.classList.toggle('zero', cx ? !ja : !t); e.style.setProperty('--n', Math.max(6, num(t).length));
+  const qt = [c && plural(c, 'cédula', 'cédulas'), m && plural(m, 'moeda', 'moedas')].filter(Boolean).join(' e ');
+  $('#ab-de').textContent = !qt ? (cx && base === 0 ? 'Gaveta vazia.' : base ? 'Toque no dinheiro para somar mais.' : 'Digite o total ou toque nas cédulas e moedas.') : base ? `${din(base)} mais ${qt}` : qt;
   for (const v of VALE) { const n = +cont[v] || 0, i = $('#ab-' + v); $('#ab-t-' + v).className = n ? 'tem' : ''; if (+i.value !== n || !n && i !== document.activeElement) i.value = n || ''; }
-  document.querySelectorAll('[data-a=abBase]').forEach(b => b.setAttribute('aria-pressed', !conta && base > 0 && +b.dataset.i === base));
-  $('#ab-limpa').style.visibility = t ? '' : 'hidden'; $('#ab-go').textContent = t ? 'Abrir caixa com ' + din(t) : 'Abrir caixa sem troco';
+  document.querySelectorAll('[data-a=abBase]').forEach(b => b.setAttribute('aria-pressed', !qt && base > 0 && +b.dataset.i === base));
+  $('#ab-limpa').style.visibility = t || cx && ja ? '' : 'hidden';
+  if (cx) {
+    const x = t - gaveta(cx).deve, d = $('#ab-dif'); $('#ab-err').textContent = '';
+    d.className = 'st' + (!ja ? ' off' : x ? '' : ' ok'); d.textContent = !ja ? 'Conte para ver se bate' : !x ? 'Bateu certinho' : x > 0 ? 'Sobrando ' + din(x) : 'Faltando ' + din(-x);
+    $('#ab-go').innerHTML = ja ? `<span>Fechar caixa com ${din(t)}<small aria-hidden="true">${d.textContent}</small></span>` : 'Fechar caixa';
+  } else $('#ab-go').textContent = t ? 'Abrir caixa com ' + din(t) : 'Abrir caixa sem troco';
 }
-const poeAb = (v, n) => { if (n > 0) ui.ab.cont[v] = Math.min(999, n); else delete ui.ab.cont[v]; pintaAb(); };
+const poeAb = (v, n) => { const {base, cont} = contagemAtual(), c = {...cont}; if (n > 0) c[v] = Math.min(999, n); else delete c[v]; poeConta({base, cont:c}); };
+function telaFechar() {
+  const c = db.caixa, g = gaveta(c), deve = db.com.filter(x => !x.pago && x.itens.length), outros = db.loja.pags.filter(p => p.id !== 'dinheiro').map(p => [p.nome, g.vs.filter(v => v.pg === p.id).reduce((s, v) => s + v.total, 0)]).filter(x => x[1]);
+  return `<div class="topo row ab"><a class="b ico" href="#caixa" aria-label="Voltar para o caixa">${ic('volta')}</a><h1>Fechar o caixa</h1></div>
+  ${deve.length ? `<p class="dica row"><span class="grow">Ainda tem ${plural(deve.length, 'pedido', 'pedidos')} sem pagar, ${din(deve.reduce((s, x) => s + soma(x.itens), 0))}.</span><a href="#pedidos">Ver pedidos</a></p>` : ''}
+  <form class="abrir" data-s="fecha" novalidate>
+  <section class="caixa ab-p">${totalAb('Contado na gaveta')}
+    <div class="ab-d"><p><span class="soft">Deve ter</span><b>${din(g.deve)}</b></p><span id="ab-dif" role="status"></span></div></section>
+  <div class="ab-ir"><button class="b go" id="ab-go"></button><span class="err" id="ab-err" role="alert"></span></div>
+  ${gradeAb()}</form>
+  <div class="dia ${outros.length ? '' : 'um'}"><section class="caixa"><h2>Por que deve ter ${din(g.deve)}</h2>${contaGaveta(c, g)}</section>
+  ${outros.length ? `<section class="caixa"><div><h2>Confira na maquininha e no Pix</h2><p class="soft small">Vendido neste caixa em cada forma de pagamento.</p></div><dl class="conta-l">${outros.map(([n, v]) => linha(esc(n), v)).join('')}</dl></section>` : ''}</div>`;
+}
 
 function telaCaixa() {
   const c = db.caixa, g = c && gaveta(c), ini = inicio(Date.now()), ms = db.movs.filter(m => c && m.cx === c.id || m.em >= ini).sort((a, b) => b.em - a.em), fs = [...db.caixas].sort((a, b) => b.abriu - a.abriu).slice(0, 30);
   const movs = `<section class="caixa"><div class="row fim"><h2>Entradas e saídas de hoje</h2>${c ? '' : '<button class="b" data-a="mov" data-i="gasto">Registrar gasto</button>'}</div>${ms.length ? `<div class="lista m">${ms.map(m => `<div><span class="soft">${hora(m.em)}</span><div><strong>${esc(m.nome || MOV[m.tipo])}</strong><p class="soft small">${MOV[m.tipo]}${m.tipo === 'gasto' && !m.cx ? ', pago fora do caixa' : ''}</p></div><b class="${m.tipo === 'poe' ? '' : 'neg'}">${m.tipo === 'poe' ? '+' : '-'} ${din(m.valor)}</b>${!m.cx || c && m.cx === c.id ? `<button class="b ico nu del" data-a="delMov" data-i="${m.id}" aria-label="Excluir ${esc(m.nome || MOV[m.tipo])}">${ic('lixo')}</button>` : '<span></span>'}</div>`).join('')}</div>` : '<p class="soft">Nenhum gasto ou retirada. As vendas em dinheiro entram sozinhas.</p>'}</section>`;
   return `${c ? abas('caixa') : abas('caixa').replace('>Caixa</a>', '>Abrir o caixa</a>')}${c ? `<div class="topo"><p class="soft">Aberto ${quando(c.abriu)}.</p></div>
-  <div class="dia"><section class="caixa"><div><p class="soft">Deve ter na gaveta</p><p class="big ${g.deve < 0 ? 'neg' : ''}">${din(g.deve)}</p></div>${contaGaveta(c, g)}<button class="b go alto" data-a="fechaCaixa">Fechar caixa</button>${botoesCaixa()}</section>
+  <div class="dia"><section class="caixa"><div><p class="soft">Deve ter na gaveta</p><p class="big ${g.deve < 0 ? 'neg' : ''}">${din(g.deve)}</p></div>${contaGaveta(c, g)}<a class="b go alto" href="#fechar">${contou() ? 'Continuar a contagem' : 'Fechar caixa'}</a>${botoesCaixa()}</section>
   ${movs}</div>` : `${abreForm()}<div class="dia um">${movs}</div>`}
   ${fs.length ? `<h2 class="cat">Caixas anteriores</h2><div class="caixa lista h">${fs.map(f => `<div><div><strong>${maiu(semana(f.abriu))}, ${ddmm(f.abriu)}</strong><p class="soft small">${hora(f.abriu)} às ${hora(f.fechou)}, contou ${din(f.contado)}</p></div>${sobra(f.contado - f.esperado)}<button class="b" data-a="verCaixa" data-i="${f.id}">Ver</button></div>`).join('')}</div>` : ''}`;
 }
@@ -930,21 +957,8 @@ const cab = t => `<div class="cab"><h2 id="dt">${t}</h2><button type="button" cl
 const campo = (d, k, rot, attr = '', dica = '') => `<div class="f"><label for="f-${k}">${rot}</label><input id="f-${k}" data-f="${k}" value="${esc(d[k])}" autocomplete="off" ${attr} ${d.err?.[k] ? 'aria-invalid="true"' : ''} aria-describedby="e-${k}"><span class="err" id="e-${k}">${d.err?.[k] || ''}</span>${dica ? `<span class="soft small">${dica}</span>` : ''}</div>`;
 const campoCpf = d => campo(d, 'cpf', 'CPF do cliente (opcional)', 'inputmode="numeric" placeholder="000.000.000-00" maxlength="14"');
 const troco = d => { const r = cent(d.recebido || ''); return isNaN(r) ? '' : r < d.total ? 'Faltam ' + din(d.total - r) : 'Troco: ' + din(r - d.total); };
-/* quanto a pessoa contou: pela soma das cédulas ou pelo total digitado */
-const contou = d => d.modo === 'total' ? cent(d.contado || '') : Object.keys(d.cont).length ? somaCont(d.cont) : NaN;
-const linhaCt = (d, v, m) => { const q = d.cont[v] ?? '', n = nomeVal(v); return `<div class="ct"><span class="${m ? 'moe' : 'ced'}"><img src="${DINHEIRO[v]}" alt="" ${m ? `width="${TAM[v]}" height="${TAM[v]}"` : ''}></span><span class="vl">${v >= 100 ? 'R$ ' + v / 100 : v + '¢'}</span>
-  <div class="step"><button type="button" class="b ico" data-a="ctMenos" data-i="${v}" aria-label="Menos uma de ${n}">${ic('menos')}</button><input type="text" id="ct-${v}" data-ct="${v}" value="${q}" placeholder="0" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Quantas ${m ? 'moedas' : 'cédulas'} de ${n}"><button type="button" class="b ico" data-a="ctMais" data-i="${v}" aria-label="Mais uma de ${n}">${ic('mais')}</button></div><b id="cs-${v}" class="${+q ? '' : 'nada'}">${num(v * (+q || 0))}</b></div>`; };
-const contador = d => `<div class="seg" role="group" aria-label="Como contar">${[['cont','Cédulas e moedas'],['total','Só o total']].map(([k, t]) => `<button type="button" data-a="modoCt" data-i="${k}" aria-pressed="${d.modo === k}">${t}</button>`).join('')}</div>
-  ${d.modo === 'total' ? campo(d, 'contado', 'Total em dinheiro (R$)', 'inputmode="decimal" placeholder="0,00"') : `<div class="cont">${[['ced','Cédulas',CED],['moe','Moedas',MOE]].map(([k, t, l]) => `<section><h3>${t}<span id="cg-${k}">${din(somaCont(d.cont, l))}</span></h3>${l.map(x => linhaCt(d, x, k === 'moe')).join('')}</section>`).join('')}</div>`}`;
-const totalCt = d => din(contou(d) || 0);
-function pintaCt(d) {
-  if (d.modo !== 'total') { for (const v of VALE) { const q = +d.cont[v] || 0, e = $('#cs-' + v); e.textContent = num(v * q); e.className = q ? '' : 'nada'; } $('#cg-ced').textContent = din(somaCont(d.cont, CED)); $('#cg-moe').textContent = din(somaCont(d.cont, MOE)); }
-  $('#ct-tot').textContent = totalCt(d); $('#e-ct').textContent = ''; if ($('#dif')) $('#dif').textContent = difere(d);
-  if (d.j === 'fechaCx') { db.caixa.rasc = d.cont; salva(); }
-}
-const poeCt = (v, n) => { const d = ui.dlg; if (n === '') delete d.cont[v]; else d.cont[v] = Math.min(999, Math.max(0, +n)); pintaCt(d); };
-const contagem = c => c && VALE.some(v => +c[v]) ? `<details><summary>Cédulas e moedas contadas</summary><ul class="feito">${VALE.filter(v => +c[v]).map(v => `<li><span>${c[v]} x ${nomeVal(v)}</span><span>${din(v * c[v])}</span></li>`).join('')}</ul></details>` : '';
-const difere = d => { const r = contou(d); if (isNaN(r)) return ''; const x = r - gaveta(db.caixa).deve; return x === 0 ? 'Bateu certinho.' : x > 0 ? 'Sobrou ' + din(x) : 'Faltou ' + din(-x); };
+const contagem = (c, base) => c && VALE.some(v => +c[v]) ? `<details><summary>Cédulas e moedas contadas</summary><ul class="feito">${VALE.filter(v => +c[v]).map(v => `<li><span>${c[v]} x ${nomeVal(v)}</span><span>${din(v * c[v])}</span></li>`).join('')}${base ? `<li><span>Valor digitado</span><span>${din(base)}</span></li>` : ''}</ul></details>` : '';
+
 const notas = t => [...new Set([t, ...[2000, 5000, 10000, 20000].filter(n => n > t)])].slice(0, 4);
 function cupom(v) {
   const l = db.loja;
@@ -973,11 +987,8 @@ const J = {
     <p class="soft small">Não lance esta compra como gasto se o produto já tem custo, porque ele sai do lucro a cada venda. Se pagou com dinheiro da gaveta, use Retirar dinheiro no Caixa.</p><button class="b go alto">Somar ao estoque</button></form>`; },
   mov: d => `<form data-s="salvaMov" novalidate>${cab({gasto:'Registrar gasto', tira:'Retirar dinheiro', poe:'Colocar dinheiro'}[d.tipo])}${campo(d, 'valor', 'Valor (R$)', 'inputmode="decimal" placeholder="0,00" autofocus')}${campo(d, 'nome', d.tipo === 'gasto' ? 'Gastou com o quê?' : 'Motivo (opcional)', `maxlength="50" placeholder="${{gasto:'Ex.: gás, gelo, pão', tira:'Ex.: levei para casa', poe:'Ex.: mais troco'}[d.tipo]}"`)}
     ${d.tipo === 'gasto' ? `<fieldset><legend>Pagou com</legend><div class="ops">${db.caixa ? `<label><input type="radio" name="de" id="de-cx" data-f="de" value="cx" ${d.de === 'cx' ? 'checked' : ''}>${ic('dinheiro')}Dinheiro da gaveta</label>` : ''}<label><input type="radio" name="de" id="de-fora" data-f="de" value="fora" ${d.de === 'fora' ? 'checked' : ''}>${ic('cartao')}Pix, cartão ou outro</label></div></fieldset><p class="soft small">Gasto diminui o lucro do dia. Não lance aqui o que já está no custo dos produtos, para não descontar duas vezes.</p>` : '<p class="soft small">Só muda o dinheiro da gaveta, não mexe no lucro.</p>'}<button class="b go alto">Salvar</button></form>`,
-  fechaCx: d => { const g = gaveta(db.caixa), deve = db.com.filter(c => !c.pago && c.itens.length), outros = db.loja.pags.filter(p => p.id !== 'dinheiro').map(p => [p.nome, g.vs.filter(v => v.pg === p.id).reduce((s, v) => s + v.total, 0)]).filter(x => x[1]);
-    return `<form data-s="fecha" novalidate>${cab('Fechar caixa')}${deve.length ? `<p class="dica">Ainda tem ${plural(deve.length, 'pedido', 'pedidos')} sem pagar, ${din(deve.reduce((s, c) => s + soma(c.itens), 0))}.</p>` : ''}${contador(d)}<details><summary>Deve ter na gaveta: ${din(g.deve)}</summary>${contaGaveta(db.caixa, g)}</details>
-    ${outros.length ? `<div><h3>Confira na maquininha e no Pix</h3><dl class="conta-l">${outros.map(([n, t]) => linha(esc(n), t)).join('')}</dl></div>` : ''}<div class="total"><div class="row"><div><span class="soft">Contado</span><p class="big" id="ct-tot">${totalCt(d)}</p></div><strong id="dif" aria-live="polite">${difere(d)}</strong></div><span class="err" id="e-ct" role="alert">${d.err?.ct || ''}</span><button class="b go alto">Fechar caixa</button></div></form>`; },
   verCx: d => { const c = db.caixas.find(x => x.id == d.i), g = gaveta(c), a = apura(g.vs, [...g.ms, ...entre(db.movs, c.abriu, c.fechou).filter(m => !m.cx)]); return `<div class="dl">${cab(d.novo ? 'Caixa fechado' : 'Caixa de ' + ddmm(c.abriu))}<p class="soft">${quando(c.abriu)} até ${quando(c.fechou)}</p><div>${sobra(c.contado - c.esperado)}</div>
-    <dl class="conta-l">${linha('Deveria ter na gaveta', c.esperado)}${linha('Contado', c.contado)}</dl>${contagem(c.cont)}<h3>${plural(a.n, 'venda', 'vendas')} neste caixa</h3>${contaLucro(a) || `<dl class="conta-l">${linha('Vendido', a.tot)}</dl>`}${avisoCusto(a)}
+    <dl class="conta-l">${linha('Deveria ter na gaveta', c.esperado)}${linha('Contado', c.contado)}</dl>${contagem(c.cont, c.base)}<h3>${plural(a.n, 'venda', 'vendas')} neste caixa</h3>${contaLucro(a) || `<dl class="conta-l">${linha('Vendido', a.tot)}</dl>`}${avisoCusto(a)}
     <div class="pe">${!db.caixa && c === db.caixas.at(-1) ? '<button class="b" data-a="reabre">Reabrir</button>' : ''}<button class="b go" data-a="x" autofocus>Concluir</button></div></div>`; },
   emitir: d => `<form data-s="emite" novalidate>${cab('Emitir nota fiscal')}<div class="pagar"><span>${d.sub}</span><b>${din(d.total)}</b></div>${campoCpf(d)}<button class="b go alto">Emitir nota</button></form>`,
   nota: d => { const v = ven(d.i); return `<div class="dl">${cab(d.novo ? 'Pago' : 'Nota fiscal')}${v.troco && d.novo ? `<p><strong>Troco: ${din(v.troco)}</strong></p>` : ''}${cupom(v)}<div class="pe">${d.novo ? '' : `<button class="b del" data-a="cancNota" data-i="${v.id}">Cancelar nota</button>`}<button class="b go" data-a="x" autofocus>Concluir</button></div></div>`; }
@@ -988,8 +999,8 @@ const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[d
 function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
-  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
-  if (r.v === 'painel') pintaPn(); if (r.v === 'caixa') pintaAb();
+  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
+  if (r.v === 'painel') pintaPn(); if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
@@ -1101,15 +1112,14 @@ const A = {
   cancNotaJa: i => { ven(i).nota.canc = true; janela(null); muda(); avisa('Nota cancelada (simulação)'); },
   mov: i => janela({j:'mov', tipo:i, valor:'', nome:'', de:db.caixa ? 'cx' : 'fora'}),
   delMov: i => { const k = db.movs.findIndex(m => m.id == i), [m] = db.movs.splice(k, 1); muda(); avisa(`${m.nome || MOV[m.tipo]} excluído`, () => db.movs.splice(k, 0, m)); },
-  fechaCaixa: () => janela({j:'fechaCx', modo:'cont', contado:'', cont:{...db.caixa.rasc}}),
-  abMais: v => poeAb(v, (+ui.ab.cont[v] || 0) + 1), abMenos: v => poeAb(v, (+ui.ab.cont[v] || 0) - 1),
-  abBase: v => { ui.ab = {base:+v, cont:{}}; pintaAb(); }, abLimpa: () => { ui.ab = {base:0, cont:{}}; pintaAb(); $('#ab-tot').focus(); },
+  abMais: v => poeAb(v, (+contagemAtual().cont[v] || 0) + 1), abMenos: v => poeAb(v, (+contagemAtual().cont[v] || 0) - 1),
+  abBase: v => poeConta({base:+v, cont:{}}), abLimpa: () => { poeConta({base:null, cont:{}}); $('#ab-tot').focus(); },
   abreIgual: () => abreCom(ultCaixa().troco),
   ctMais: v => { poeCt(v, (+ui.dlg.cont[v] || 0) + 1); $('#ct-' + v).value = ui.dlg.cont[v]; },
   ctMenos: v => { const n = (+ui.dlg.cont[v] || 0) - 1; poeCt(v, n > 0 ? n : ''); $('#ct-' + v).value = ui.dlg.cont[v] ?? ''; },
   modoCt: m => { const d = ui.dlg; if (m === 'total' && d.modo !== 'total' && somaCont(d.cont)) d.contado = num(somaCont(d.cont)); d.modo = m; d.err = null; janela(); },
   verCaixa: i => janela({j:'verCx', i:+i}),
-  reabre: () => { const c = db.caixas.pop(); db.caixa = {id:c.id, abriu:c.abriu, troco:c.troco, rasc:c.cont}; janela(null); muda(); avisa('Caixa reaberto'); },
+  reabre: () => { const c = db.caixas.pop(); db.caixa = {id:c.id, abriu:c.abriu, troco:c.troco, conta:{base:c.cont ? c.base ?? null : c.contado, cont:{...c.cont}}}; janela(null); muda(); avisa('Caixa reaberto'); },
   trocaCid: () => { ui.cid = {q:'', res:null, msg:'', troca:true}; pintaTempo(); $('#cid')?.focus(); },
   voltaTempo: () => { ui.cid.troca = false; ui.cid.msg = ''; pintaTempo(); },
   tentaTempo: () => buscaTempo(),
@@ -1127,7 +1137,7 @@ const inteiro = t => /^\d{1,5}$/.test(String(t).trim()) ? +t : NaN;
 const valorOuNada = t => { const c = cent(t ?? ''); return isNaN(c) ? null : c; };
 const semCt = (d, v) => { if (!isNaN(v)) return false; d.err = d.modo === 'total' ? {contado:'Digite o total, ou 0 se não tem nada.'} : {ct:'Digite quantas tem de cada valor. Se não tem dinheiro, ponha 0 em qualquer uma.'}; janela(); return true; };
 const abreCom = v => {
-  const id = db.prox++, antes = ui.ab; db.caixa = {id, abriu:Date.now(), troco:v}; ui.ab = {base:0, cont:{}}; muda(); scrollTo(0, 0);
+  const id = db.prox++, antes = ui.ab; db.caixa = {id, abriu:Date.now(), troco:v}; ui.ab = {base:0, cont:{}}; if (location.hash === '#fechar') history.replaceState(null, '', '#caixa'); muda(); scrollTo(0, 0);
   avisa(v ? 'Caixa aberto com ' + din(v) : 'Caixa aberto sem troco', () => { if (db.caixa?.id === id && !db.vendas.some(x => x.cx === id) && !db.movs.some(x => x.cx === id)) { db.caixa = null; ui.ab = antes; } });
 };
 const S = {
@@ -1144,7 +1154,10 @@ const S = {
   salvaRepor: d => { const q = inteiro(d.q), p = pro(d.i); if (falha(d, q > 0 ? {} : {q:'Digite um número, como 24.'})) return; const antes = p.est ?? null, base = antes == null ? preso(p) : Math.max(antes, preso(p)); p.est = base + q; janela(null); muda(); avisa(`${p.nome}: agora tem ${livre(p)}`, () => p.est = antes); },
   salvaMov: d => { const e = {}, v = cent(d.valor); if (!(v > 0)) e.valor = 'Digite um valor, como 25,00.'; if (d.tipo === 'gasto' && !d.nome.trim()) e.nome = 'Escreva com o que gastou.'; if (falha(d, e)) return;
     db.movs.push({id:db.prox++, em:Date.now(), tipo:d.tipo, valor:v, nome:d.nome.trim(), cx:d.tipo === 'gasto' && d.de === 'fora' ? 0 : db.caixa.id}); janela(null); muda(); avisa(`${MOV[d.tipo]}: ${din(v)}`); },
-  fecha: d => { const v = contou(d); if (semCt(d, v)) return; const {rasc, ...cx} = db.caixa, c = {...cx, fechou:Date.now(), esperado:gaveta(db.caixa).deve, contado:v, cont:d.modo === 'total' ? null : d.cont}; db.caixas.push(c); db.caixa = null; muda(); janela({j:'verCx', i:c.id, novo:true}); },
+  fecha: () => {
+    if (!contou()) { $('#ab-err').textContent = 'Toque no dinheiro ou digite o total. Se a gaveta está vazia, digite 0.'; return $('#ab-tot').focus(); }
+    const {conta:{base, cont}, rasc, ...cx} = db.caixa, c = {...cx, fechou:Date.now(), esperado:gaveta(db.caixa).deve, contado:totAb(), base:base || 0, cont:VALE.some(v => +cont[v]) ? cont : null};
+    db.caixas.push(c); db.caixa = null; history.replaceState(null, '', '#caixa'); muda(); scrollTo(0, 0); janela({j:'verCx', i:c.id, novo:true}); },
   cidade: async () => {
     const c = ui.cid, q = c.q.trim(); c.res = null; if (q.length < 2) { c.msg = 'Digite o nome da cidade.'; return pintaTempo(); }
     c.msg = 'Buscando…'; pintaTempo(); let l;
@@ -1178,7 +1191,7 @@ document.addEventListener('input', e => {
   if (s.pg) { db.loja.pags[s.pg].on = v; salva(); return; }
   if ('cor' in s) { db.loja.cor = s.cor === 'livre' ? v : s.cor; if (s.cor === 'livre') document.querySelectorAll('[name=cor]').forEach(x => x.checked = false); salva(); cor(); return; }
   if (s.p === 'disp') { const p = pro(s.i); p.disp = v; t.nextElementSibling.textContent = v ? 'À venda' : 'Esgotado'; salva(); return; }
-  if (t.id === 'ab-tot') { t.value = v.replace(/[^\d,.]/g, ''); ui.ab = {base:cent(t.value) || 0, cont:{}}; pintaAb(); return; }
+  if (t.id === 'ab-tot') { t.value = v.replace(/[^\d,.]/g, ''); const n = cent(t.value); poeConta({base:isNaN(n) ? null : n, cont:{}}, true); return; }
   if (s.ab) { t.value = v.replace(/\D/g, ''); poeAb(s.ab, +t.value); return; }
   if (s.ct) { t.value = v.replace(/\D/g, ''); poeCt(s.ct, t.value); return; }
   if (!s.f || !ui.dlg) return;
@@ -1204,8 +1217,8 @@ document.addEventListener('change', e => {
   p[k] = n; mostra(n); salva(); if (din1) $('#lu-' + p.id).innerHTML = ganho(p);
   if (n !== antes) avisa(k === 'nome' ? 'Nome alterado' : k === 'custo' ? `${p.nome}: ${n == null ? 'sem custo' : 'custo ' + din(n)}` : `${p.nome}: ${din(antes)} para ${din(n)}`, () => p[k] = antes);
 });
-document.addEventListener('focusin', e => { if (e.target.id === 'ab-tot' || e.target.dataset.ab || e.target.dataset.ct || ['preco', 'custo', 'est', 'min'].includes(e.target.dataset.p)) e.target.select(); });
-document.addEventListener('focusout', e => { if (e.target.id === 'ab-tot') setTimeout(pintaAb); });
+document.addEventListener('focusin', e => { if (e.target.id === 'ab-tot' || e.target.dataset.ab || ['preco', 'custo', 'est', 'min'].includes(e.target.dataset.p)) e.target.select(); });
+document.addEventListener('focusout', e => { if (e.target.id === 'ab-tot') setTimeout(() => pintaAb()); });
 document.addEventListener('keydown', e => {
   const t = e.target, digita = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
   if (e.key === 'Enter' && t.dataset.ab) { e.preventDefault(); const l = [...document.querySelectorAll('[data-ab]')]; (l[l.indexOf(t) + 1] || $('#ab-go')).focus(); return; }
