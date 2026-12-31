@@ -278,7 +278,7 @@ function exemplo() {
   const antigas = [], gente = ['Paula','Diego','Cida','Lucas','Renata','Beto','Aline','Seu Jorge','Nanda','Caio'], pgs = ['pix','credito','debito','pix','dinheiro'];
   for (let d = 13; d > 0; d--) { const ini = maisDias(zero, -d), sem = new Date(ini).getDay(), nv = 5 + d * 3 % 4 + ([0,5,6].includes(sem) ? 4 : 0);
     for (let k = 0; k < nv; k++) { const it = L([1 + (d + k) % 7, 1 + (d * k) % 2], [8 + (d + 2 * k) % 2, 1], [11 + k % 3, 1 + k % 2]); antigas.push({id:101 + antigas.length, em:ini + 14 * 36e5 + k * 17e5, com:[{senha:k + 1, nome:gente[(d + k) % 10], mesa:k % 5}], itens:it, total:it.reduce((s, i) => s + i.q * i.preco, 0), pg:pgs[(d + k) % 5], cx:d < 4 ? 4 - d : 0, nota:null}); } }
-  const caixas = [3, 2, 1].map((d, i) => { const vivo = antigas.filter(v => v.cx === 4 - d && v.pg === 'dinheiro').reduce((s, v) => s + v.total, 0), esperado = 10000 + vivo; return {id:4 - d, abriu:maisDias(zero, -d) + 135e5 * 3.7, troco:10000, fechou:maisDias(zero, -d) + 19.2 * 36e5, esperado, contado:esperado + [0, -500, 200][i]}; });
+  const caixas = [3, 2, 1].map((d, i) => { const vivo = antigas.filter(v => v.cx === 4 - d && v.pg === 'dinheiro').reduce((s, v) => s + v.total, 0), esperado = 10000 + vivo; return {id:4 - d, abriu:maisDias(zero, -d) + 135e5 * 3.7, troco:10000, fechou:maisDias(zero, -d) + 19.2 * 36e5, esperado, contado:esperado + [0, -500, 200][i], cont:quebra(esperado + [0, -500, 200][i])}; });
   return {
     loja:lojaNova(), prod, com:[
       C(41,'Marina',3,38,'pronta',L([3,1,'sem cebola'],[8,1],[11,1])), C(42,'Rafael',3,36,'pronta',L([5,2],[11,2])),
