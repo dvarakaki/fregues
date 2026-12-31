@@ -2,7 +2,7 @@
 
 ## Rodar o projeto
 
-Não há instalação nem etapa de build. Siga [Como rodar](README.md#como-rodar) e recarregue a página a cada mudança.
+Siga [Como rodar no navegador](README.md#como-rodar-no-navegador) e recarregue a página a cada mudança. Para testar no programa de Windows, veja [Como gerar o .exe](README.md#como-gerar-o-exe).
 
 Antes de enviar, confira as páginas (precisa do Node.js 20 ou mais novo):
 
