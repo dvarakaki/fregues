@@ -483,7 +483,7 @@ const achados = () => { const q = chao(ui.q.trim()); return db.prod.filter(p => 
 function grade(c) {
   const l = achados();
   if (!l.length) return `<div class="vazio"><p>Nada encontrado no cardápio.</p><button class="b" data-a="avulso">${ic('mais')}Lançar item avulso</button></div>`;
-  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<h3 class="cat">${esc(k)}</h3><div class="prods">${g.map(p => { const n = qtd(c.itens.filter(i => i.pid === p.id)); return `<button data-a="add" data-i="${p.id}" ${p.disp ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<span class="nm">${esc(p.nome)}</span><span class="pr ${precoGrade(p)[0]}" data-pr="${p.id}">${precoGrade(p)[1]}</span><span class="q" data-q="${p.id}" ${n ? '' : 'hidden'}>${n}</span></button>`; }).join('')}</div>` : ''; }).join('');
+  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<h3 class="cat">${esc(k)}</h3><div class="prods" style="--h:${tom(k)}">${g.map(p => { const n = qtd(c.itens.filter(i => i.pid === p.id)); return `<button data-a="add" data-i="${p.id}" ${p.disp ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<span class="nm">${esc(p.nome)}</span><span class="pr ${precoGrade(p)[0]}" data-pr="${p.id}">${precoGrade(p)[1]}</span><span class="q" data-q="${p.id}" ${n ? '' : 'hidden'}>${n}</span></button>`; }).join('')}</div>` : ''; }).join('');
 }
 function conta(c) {
   const trava = c.pago;
@@ -501,7 +501,7 @@ function telaPedido(c) {
   return `<div class="topo row"><a class="b ico" href="#pedidos" aria-label="Voltar para pedidos">${ic('volta')}</a><h1>Senha ${c.senha}</h1>
     <div class="quem"><input id="quem" data-l="nome" maxlength="40" autocomplete="off" placeholder="Nome (opcional)" aria-label="Nome da pessoa" value="${esc(c.nome)}">${maior ? `<select id="onde" data-l="mesa" aria-label="Mesa ou balcão">${Array.from({length:maior + 1}, (_, m) => `<option value="${m}" ${c.mesa === m ? 'selected' : ''}>${lugar(m)}</option>`).join('')}</select>` : ''}</div></div>
   <div class="duo" data-tab="${c.pago ? 'conta' : ui.tab}">${c.pago ? '<div class="menu"></div>' : `<section class="menu" aria-label="Produtos"><div class="campo">${ic('busca')}<input id="busca" type="search" autocomplete="off" placeholder="Buscar e apertar Enter para lançar" aria-label="Buscar produto" value="${esc(ui.q)}"></div>
-    <div class="seg" style="margin-top:10px">${['', ...cats()].map(k => `<button data-a="cat" data-i="${esc(k)}" aria-pressed="${ui.cat === k}">${esc(k || 'Tudo')}</button>`).join('')}</div><div id="grade">${grade(c)}</div></section>`}
+    <div class="chips" role="group" aria-label="Categoria">${['', ...cats()].map(k => `<button data-a="cat" data-i="${esc(k)}" aria-pressed="${ui.cat === k}">${k ? `<i style="--h:${tom(k)}"></i>` : ''}${esc(k || 'Tudo')}</button>`).join('')}</div><div id="grade">${grade(c)}</div></section>`}
     <aside class="caixa conta" id="conta" aria-label="Itens do pedido">${conta(c)}</aside>${c.pago ? '' : `<button class="b go barra" id="barra" data-a="tab" data-i="conta">${barra(c)}</button>`}</div>`;
 }
 /* lançar item só redesenha a conta, para responder na hora */
