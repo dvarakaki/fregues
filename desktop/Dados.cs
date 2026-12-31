@@ -12,11 +12,15 @@ namespace Fregues;
 
 /* os dados da loja em arquivo. Fica compactado porque é regravado a cada mudança; o gzip também acusa arquivo estragado.
    loja.json.gz      o que vale agora
-   loja-anterior...  como estava uma gravação antes */
+   loja-anterior...  como estava uma gravação antes
+   Copias\           uma por dia */
 static class Dados
 {
+    const int Dias = 30;
     static readonly string Atual = Path.Combine(Programa.Pasta, "loja.json.gz");
     static readonly string Anterior = Path.Combine(Programa.Pasta, "loja-anterior.json.gz");
+    static readonly string Copias = Path.Combine(Programa.Pasta, "Copias");
+    static readonly Regex NomeCopia = new(@"^\d{4}-\d\d-\d\d$");
 
     /* um pedido por vez, na ordem em que a página mandou */
     static readonly object trava = new();
@@ -39,13 +43,16 @@ static class Dados
     {
         "loja" => Abre(Atual),
         "loja-anterior" => Abre(Anterior),
-        _ => null
+        _ => NomeCopia.IsMatch(nome) ? Abre(Path.Combine(Copias, nome + ".json.gz")) : null
     });
 
     public static Task<bool> Grava(byte[] json) => NaFila(() =>
     {
         if (json.Length < 2 || json[0] != '{' || json[json.Length - 1] != '}') throw new InvalidDataException("Os dados chegaram pela metade.");
-        Directory.CreateDirectory(Programa.Pasta);
+        Directory.CreateDirectory(Copias);
+        if (File.Exists(Atual))
+            /* falhar aqui não pode parar a loja */
+            try { Copia(DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
 
         /* grava ao lado e só depois troca: se faltar luz no meio, o arquivo que vale continua inteiro */
         var novo = Atual + ".novo";
@@ -57,6 +64,18 @@ static class Dados
         Insiste(() => { if (File.Exists(Atual)) File.Replace(novo, Atual, Anterior, true); else File.Move(novo, Atual); return true; });
         return true;
     });
+
+    static void Copia(string nome)
+    {
+        var destino = Path.Combine(Copias, nome + ".json.gz");
+        if (File.Exists(destino)) return;
+        File.Copy(Atual, destino + ".novo", true);
+        File.Move(destino + ".novo", destino);
+        foreach (var velha in Nomes().OrderByDescending(n => n, StringComparer.Ordinal).Skip(Dias).ToArray()) File.Delete(Path.Combine(Copias, velha + ".json.gz"));
+    }
+
+    static IEnumerable<string> Nomes() => !Directory.Exists(Copias) ? [] :
+        Directory.GetFiles(Copias, "*.json.gz").Select(f => Path.GetFileName(f).Replace(".json.gz", "")).Where(n => NomeCopia.IsMatch(n));
 
     static byte[]? Abre(string arquivo) => Insiste(() =>
     {
