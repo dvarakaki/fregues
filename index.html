@@ -64,7 +64,7 @@ nav a[aria-current]{background:var(--lado-aqui);font-weight:700}
 nav a em{font-style:normal;font-weight:700;font-size:14px;margin-left:auto;min-width:26px;text-align:center;padding:2px 7px;border-radius:13px;background:var(--lado-on);color:var(--lado)}
 #lado .pe-lado{margin-top:auto;display:grid;gap:12px;padding-inline:4px;font-size:13px;line-height:1.4}
 main{padding:28px clamp(16px,2.6vw,36px) 56px;outline:0;max-width:1360px;width:100%}
-nav a small{margin-left:auto;font-size:13px;font-weight:500}nav a.gr{margin-top:16px}
+nav a small{margin-left:auto;font-size:13px;font-weight:500}
 .topo{margin-bottom:20px}.topo p{margin-top:4px}
 .topo .vale{text-align:right}.topo .vale b{display:block;font-size:26px;font-weight:750;font-stretch:88%;line-height:1.1}
 .abas{display:flex;align-items:baseline;gap:22px;margin-bottom:12px}.abas a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent}
@@ -296,7 +296,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
   #lado .pe-lado,kbd{display:none}.marca{padding:0}.marca img,.marca i{width:40px;height:40px;border-radius:10px}#lado #novo{min-height:44px;font-size:16px;flex:none}
   nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--card);color:var(--soft);box-shadow:0 -1px 0 var(--line);gap:2px;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
   nav a{flex-direction:column;justify-content:center;gap:2px;font-size:13px;padding:2px;min-height:54px;position:relative;letter-spacing:-.01em}
-  nav a:is([aria-current],.dentro){background:var(--tinge);color:var(--at);font-weight:700}nav a.gr{margin-top:0}nav :is(.so-pc,small){display:none!important}nav a em{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:20px;padding:1px 5px;font-size:12px;background:var(--ac);color:var(--on)}
+  nav a:is([aria-current],.dentro){background:var(--tinge);color:var(--at);font-weight:700}nav :is(.so-pc,small){display:none!important}nav a em{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:20px;padding:1px 5px;font-size:12px;background:var(--ac);color:var(--on)}
   main{padding-top:20px}h1{font-size:28px}
   .mesas{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mesas button{font-size:13px;padding:4px 1px;min-height:62px}
   .duo{display:block}.duo[data-tab=menu] .conta,.duo[data-tab=conta] .menu{display:none}.duo[data-tab=menu]{padding-bottom:74px}
@@ -487,7 +487,7 @@ function cor() {
 
 /* ---------- telas ---------- */
 /* menu, do mais usado ao menos usado: [tela, nome, ícone, aba de qual tela no celular, começa um grupo] */
-const MENU = [['dia','Início','casa'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu','',1],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','caixa','caixa'],['loja','Minha loja','loja','',1]];
+const MENU = [['dia','Início','casa'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu'],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','caixa','caixa'],['loja','Minha loja','loja']];
 function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
