@@ -578,6 +578,8 @@ const cobra = (l, titulo) => janela({j:'cobrar', ids:l.map(c => c.id), titulo, s
 const limpaVazios = fica => { db.com = db.com.filter(c => { const sai = c !== fica && !c.itens.length && !c.nome && !c.mesa; if (sai && c.senha === db.senha) db.senha--; return !sai; }); };
 const tiraCom = c => { const k = db.com.indexOf(c); db.com.splice(k, 1); return () => db.com.splice(k, 0, c); };
 
+const poeLocal = ({nome, lat, lon}) => { db.loja.local = {nome, lat:+lat.toFixed(2), lon:+lon.toFixed(2)}; ui.cid = {q:'', res:null, msg:'', troca:false}; salva(); pintaTempo(); buscaTempo(); };
+
 const A = {
   x: () => janela(null),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
@@ -606,6 +608,15 @@ const A = {
   verNota: i => janela({j:'nota', i:+i}),
   cancNota: i => janela({j:'conf', t:'Cancelar nota?', p:`A nota ${ven(i).nota.num} fica marcada como cancelada. A venda continua registrada.`, b:'Cancelar nota', a:'cancNotaJa', i}),
   cancNotaJa: i => { ven(i).nota.canc = true; janela(null); muda(); avisa('Nota cancelada (simulação)'); },
+  trocaCid: () => { ui.cid = {q:'', res:null, msg:'', troca:true}; pintaTempo(); $('#cid')?.focus(); },
+  voltaTempo: () => { ui.cid.troca = false; pintaTempo(); },
+  tentaTempo: () => buscaTempo(),
+  escolheCid: i => { const r = ui.cid.res[i]; if (r) poeLocal(r); },
+  aqui: () => {
+    const diz = m => { ui.cid.msg = m; pintaTempo(); }; if (!navigator.geolocation) return diz('Este navegador não informa a localização. Digite a cidade.');
+    diz('Procurando você…');
+    navigator.geolocation.getCurrentPosition(p => poeLocal({nome:'', lat:p.coords.latitude, lon:p.coords.longitude}), e => diz(e.code === 1 ? 'A localização não foi liberada. Digite a cidade.' : 'Não consegui achar sua localização. Digite a cidade.'), {timeout:12000, maximumAge:6e5});
+  },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.', b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos e vendas. O nome, as fotos e os ajustes da loja ficam.', b:'Apagar tudo', a:'limpaJa', i:''}),
@@ -623,6 +634,13 @@ const S = {
   salvaCat: d => { const n = d.nome.trim(); if (falha(d, n ? {} : {nome:'Escreva o nome.'})) return; const l = db.prod.filter(p => p.cat === d.de); l.forEach(p => p.cat = n); if (ui.rap.cat === d.de) ui.rap.cat = n; janela(null); muda(); avisa('Categoria renomeada', () => l.forEach(p => p.cat = d.de)); },
   reajusta: d => { const x = parseFloat(String(d.pct).replace(',', '.')); if (falha(d, x && x > -100 && x <= 500 ? {} : {pct:'Digite um número, como 10 ou -5.'})) return; const l = db.prod.filter(p => !d.cat || p.cat === d.cat), antes = l.map(p => p.preco);
     l.forEach(p => { const v = p.preco * (1 + x / 100); p.preco = Math.max(1, d.arr ? Math.max(50, Math.round(v / 50) * 50) : Math.round(v)); }); janela(null); muda(); avisa(plural(l.length, 'preço reajustado', 'preços reajustados'), () => l.forEach((p, i) => p.preco = antes[i])); },
+  cidade: async () => {
+    const c = ui.cid, q = c.q.trim(); c.res = null; if (q.length < 2) { c.msg = 'Digite o nome da cidade.'; return pintaTempo(); }
+    c.msg = 'Buscando…'; pintaTempo(); let l;
+    try { const x = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&language=pt&count=6&countryCode=BR`, {signal:AbortSignal.timeout(20000)}); if (!x.ok) throw 0; l = (await x.json()).results || []; }
+    catch { c.msg = 'Não consegui buscar a cidade. Confira a internet.'; return pintaTempo(); }
+    if (ui.cid !== c) return; c.res = l.map(r => ({nome:r.name, rot:[...new Set([r.name, r.admin2, r.admin1])].filter(Boolean).join(', '), lat:r.latitude, lon:r.longitude})); c.msg = l.length ? 'Qual delas?' : 'Não achei essa cidade. Confira o nome.'; pintaTempo();
+  },
   novoPag: () => { const n = $('#pg-novo').value.trim(); if (!n) return; db.loja.pags.push({id:'p' + db.prox++, nome:n, i:'outro', on:true, meu:true}); $('#pg-novo').value = ''; muda(); },
   paga: d => { const e = {}, r = cent(d.recebido || ''); if (!d.pg) e.pg = 'Escolha a forma de pagamento.'; if (d.pg === 'dinheiro' && r < d.total) e.recebido = 'O valor recebido é menor que o total.'; if (d.nota && !cpfOk(d.cpf)) e.cpf = 'CPF inválido. Confira os números.'; if (falha(d, e)) return;
     const l = d.ids.map(com), v = {id:db.prox++, em:Date.now(), com:l.map(({senha, nome, mesa}) => ({senha, nome, mesa})), itens:l.flatMap(c => c.itens).map(i => ({...i})), total:d.total, pg:d.pg, troco:d.pg === 'dinheiro' && r > d.total ? r - d.total : 0, nota:d.nota ? notaNova(d.cpf) : null};
@@ -638,6 +656,7 @@ document.addEventListener('input', e => {
   const t = e.target, s = t.dataset, r = rota(), v = t.type === 'checkbox' ? t.checked : t.value;
   if (t.id === 'busca') { ui.q = v; $('#grade').innerHTML = r.v === 'pedido' ? grade(r.c) : listaProd(); return; }
   if (s.r) { ui.rap[s.r] = v; return; }
+  if (s.c) { ui.cid[s.c] = v; return; }
   if (s.l) { r.c[s.l] = s.l === 'mesa' ? +v : v; salva(); return; }
   if (s.k) { db.loja[s.k] = s.k === 'mesas' ? Math.min(60, Math.max(0, parseInt(v) || 0)) : v; salva(); if (s.k === 'nome') $('#marca-nome').textContent = v || 'Minha loja'; return; }
   if (s.pg) { db.loja.pags[s.pg].on = v; salva(); return; }
