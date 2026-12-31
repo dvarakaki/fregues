@@ -29,6 +29,7 @@ O projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Ca
 
 ## Interface
 
+- Tudo funciona sem internet: letras, fotos e scripts ficam no projeto
 - Textos em português simples, como a loja fala no balcão
 - Valores sempre em reais; no código, dinheiro é guardado em centavos
 - Funciona de 320 px até telas grandes, no claro e no escuro
