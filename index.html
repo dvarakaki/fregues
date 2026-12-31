@@ -63,13 +63,13 @@ nav a:hover{background:color-mix(in srgb,var(--lado-on) 10%,transparent)}
 nav a[aria-current]{background:var(--lado-aqui);font-weight:700}
 nav a em{font-style:normal;font-weight:700;font-size:14px;margin-left:auto;min-width:26px;text-align:center;padding:2px 7px;border-radius:13px;background:var(--lado-on);color:var(--lado)}
 #lado .pe-lado{margin-top:auto;display:grid;gap:12px;padding-inline:4px;font-size:13px;line-height:1.4}
-.pe-lado a{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none;border-top:1px solid color-mix(in srgb,var(--lado-on) 24%,transparent);padding-top:10px}.pe-lado a:hover{text-decoration:underline}
-.pe-lado a::before{content:"";width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}.pe-lado a.on::before{background:currentColor}
 main{padding:28px clamp(16px,2.6vw,36px) 56px;outline:0;max-width:1360px;width:100%}
+nav a small{margin-left:auto;font-size:13px;font-weight:500}nav a.gr{margin-top:16px}
 .topo{margin-bottom:20px}.topo p{margin-top:4px}
 .topo .vale{text-align:right}.topo .vale b{display:block;font-size:26px;font-weight:750;font-stretch:88%;line-height:1.1}
 .abas{display:flex;align-items:baseline;gap:22px;margin-bottom:12px}.abas a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent}
 .abas>a{font-size:20px;font-weight:600;color:var(--soft)}.abas>a:hover{color:var(--ink)}.abas h1 a{border-color:var(--ac)}
+@media(min-width:801px){.abas>a{display:none}.abas h1 a{border:0;min-height:0}}
 
 /* escolhas */
 .seg{display:inline-flex;gap:2px;padding:4px;border-radius:12px;background:light-dark(#dfe3eb,#242932);max-width:100%;justify-self:start}
@@ -281,7 +281,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
   #lado .pe-lado,kbd{display:none}.marca{padding:0}.marca img,.marca i{width:40px;height:40px;border-radius:10px}#lado #novo{min-height:44px;font-size:16px;flex:none}
   nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--card);color:var(--soft);box-shadow:0 -1px 0 var(--line);gap:2px;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
   nav a{flex-direction:column;justify-content:center;gap:2px;font-size:13px;padding:2px;min-height:54px;position:relative;letter-spacing:-.01em}
-  nav a[aria-current]{background:var(--tinge);color:var(--at)}nav a em{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:20px;padding:1px 5px;font-size:12px;background:var(--ac);color:var(--on)}
+  nav a:is([aria-current],.dentro){background:var(--tinge);color:var(--at);font-weight:700}nav a.gr{margin-top:0}nav :is(.so-pc,small){display:none!important}nav a em{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:20px;padding:1px 5px;font-size:12px;background:var(--ac);color:var(--on)}
   main{padding-top:20px}h1{font-size:28px}
   .mesas{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mesas button{font-size:13px;padding:4px 1px;min-height:62px}
   .duo{display:block}.duo[data-tab=menu] .conta,.duo[data-tab=conta] .menu{display:none}.duo[data-tab=menu]{padding-bottom:74px}
@@ -466,12 +466,15 @@ function cor() {
 }
 
 /* ---------- telas ---------- */
+/* menu, do mais usado ao menos usado: [tela, nome, ícone, aba de qual tela no celular, começa um grupo] */
+const MENU = [['dia','Início','casa'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu','',1],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','caixa','caixa'],['loja','Minha loja','loja','',1]];
 function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
-  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') || (h === 'vendas' && v === 'caixa') || (h === 'cardapio' && v === 'estoque') ? 'aria-current="page"' : ''}>${ic(i)}${t}${h === 'pedidos' && db.com.length ? `<em aria-label="${plural(db.com.length, 'aberto', 'abertos')}">${db.com.length}</em>` : ''}</a>`).join('')}</nav>
-  <div class="pe-lado"><a href="#caixa" class="${db.caixa ? 'on' : ''}">Caixa ${db.caixa ? 'aberto' : 'fechado'}</a><span>${SISTEMA}, protótipo.<br>Dados só neste aparelho.</span></div>`;
+  <nav aria-label="Principal">${MENU.map(([h, n, i, pai, gr]) => { const on = h === v || h === 'pedidos' && v === 'pedido', dentro = MENU.some(m => m[3] === h && m[0] === v), q = h === 'pedidos' ? db.com.length : h === 'estoque' ? repor().length : 0;
+    return `<a href="#${h}" class="${pai ? 'so-pc ' : ''}${dentro ? 'dentro ' : ''}${gr ? 'gr' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)}${n}${q ? `<em aria-label="${h === 'pedidos' ? plural(q, 'aberto', 'abertos') : q + ' para repor'}">${q}</em>` : ''}${h === 'caixa' ? `<small>${db.caixa ? 'aberto' : 'fechado'}</small>` : ''}</a>`; }).join('')}</nav>
+  <div class="pe-lado"><span>${SISTEMA}, protótipo.<br>Dados só neste aparelho.</span></div>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
 
@@ -567,7 +570,7 @@ function telaCardapio() {
   <div id="grade">${listaProd()}</div>`;
 }
 
-const abas = (a, l = [['vendas','Vendas'],['caixa','Caixa']]) => `<div class="abas">${l.map(([h, t]) => a === h ? `<h1><a href="#${h}" aria-current="page">${t}</a></h1>` : `<a href="#${h}">${t}</a>`).join('')}</div>`;
+const abas = (a, l = [['caixa','Caixa'],['vendas','Vendas']]) => `<div class="abas">${l.map(([h, t]) => a === h ? `<h1><a href="#${h}" aria-current="page">${t}</a></h1>` : `<a href="#${h}">${t}</a>`).join('')}</div>`;
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
