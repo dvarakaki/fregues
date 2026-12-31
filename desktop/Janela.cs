@@ -30,6 +30,12 @@ class Janela : Form
         Controls.Add(web);
     }
 
+    public void ParaFrente()
+    {
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Maximized;
+        Activate();
+    }
+
     protected override async void OnLoad(EventArgs e)
     {
         base.OnLoad(e);

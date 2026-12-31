@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace Fregues;
@@ -17,16 +19,26 @@ static class Programa
         AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
             Recurso(new AssemblyName(e.Name).Name + ".dll") is { } dll ? Assembly.Load(dll) : null;
 
+        /* duas janelas do sistema gravariam uma por cima da outra; abrir de novo só traz a primeira para a frente */
+        using var unico = new Mutex(true, @"Local\Fregues.Aberto", out var primeiro);
+        using var chama = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Fregues.Mostra");
+        if (!primeiro) { AllowSetForegroundWindow(-1); chama.Set(); return; }
+
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Abre();
+        Abre(chama);
     }
 
     /* fora do Main porque usa as DLLs embutidas, que só carregam depois do AssemblyResolve */
     [MethodImpl(MethodImplOptions.NoInlining)]
-    static void Abre()
+    static void Abre(WaitHandle chama)
     {
-        Application.Run(new JanelaLoja());
+        var loja = new JanelaLoja();
+        ThreadPool.RegisterWaitForSingleObject(chama, (_, _) =>
+        {
+            try { loja.BeginInvoke(new Action(loja.ParaFrente)); } catch (InvalidOperationException) { }
+        }, null, Timeout.Infinite, false);
+        Application.Run(loja);
     }
 
     public static byte[]? Recurso(string nome)
@@ -37,4 +49,7 @@ static class Programa
         s.CopyTo(b);
         return b.ToArray();
     }
+
+    [DllImport("user32.dll")]
+    static extern bool AllowSetForegroundWindow(int processo);
 }
