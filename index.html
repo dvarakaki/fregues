@@ -1080,7 +1080,7 @@ const tiraCom = c => { const k = db.com.indexOf(c); db.com.splice(k, 1); return 
 /* sem cidade escolhida à mão, a localização vem do aparelho: ao abrir e a cada 30 min, porque o ponto pode mudar */
 let achouEm = 0, achando = false, vez = 0;
 function achaLocal(pedido) {
-  const l = db.loja.local; if (achando || !pedido && (l?.fixa || Date.now() - achouEm < 18e5)) return;
+  const l = db.loja.local; if (achando || !pedido && (!navigator.onLine || l?.fixa || Date.now() - achouEm < 18e5)) return;
   const diz = m => { achando = false; if (!pedido && !db.loja.local) { ui.cid.msg = ''; return pintaTempo(); } if (!pedido && db.loja.local?.fixa) return; ui.cid.msg = db.loja.local && !ui.cid.troca ? 'Não consegui atualizar sua localização. Esta é a previsão do último lugar.' : m; pintaTempo(); };
   if (!navigator.geolocation) { achouEm = Infinity; return diz('Este navegador não informa a localização. Digite a cidade.'); }
   achando = true; if (!l || pedido) { ui.cid.msg = 'Procurando sua localização. Se o navegador perguntar, clique em Permitir.'; ui.cid.res = null; pintaTempo(); }
