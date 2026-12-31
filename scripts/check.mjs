@@ -29,7 +29,7 @@ for (const page of pages) {
 
 for (const [, url] of readFileSync('fontes/archivo.css', 'utf8').matchAll(/url\(([^)]+)\)/g)) if (!existsSync(join('fontes', url))) fail(`fontes/archivo.css: missing file ${url}`);
 
-for (const doc of ['README.md', 'CONTRIBUTING.md']) {
+for (const doc of ['README.md', 'CONTRIBUTING.md', 'fotos/CREDITOS.md']) {
   const text = readFileSync(doc, 'utf8');
   const links = [...text.matchAll(/(?:\]\(|(?:src|srcset|href)=")(?!https?:|#|mailto:)([^)"#]+)/g)];
   for (const [, link] of links) if (!existsSync(join(dirname(doc), link))) fail(`${doc}: broken link to ${link}`);
