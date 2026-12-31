@@ -65,6 +65,8 @@ nav a em{font-style:normal;font-weight:700;font-size:14px;margin-left:auto;min-w
 #lado .pe-lado{margin-top:auto;display:grid;gap:12px;padding-inline:4px;font-size:13px;line-height:1.4}
 main{padding:28px clamp(16px,2.6vw,36px) 56px;outline:0;max-width:1360px;width:100%}
 nav a small{margin-left:auto;font-size:13px;font-weight:500}
+.marca-fim{display:none;justify-content:center;padding:28px 0 8px;color:var(--soft)}@media(max-width:800px){.marca-fim{display:flex}}
+.marca-s{display:block;height:38px;width:auto;margin-bottom:8px}
 .topo{margin-bottom:20px}.topo p{margin-top:4px}
 .topo .vale{text-align:right}.topo .vale b{display:block;font-size:26px;font-weight:750;font-stretch:88%;line-height:1.1}
 .abas{display:flex;align-items:baseline;gap:22px;margin-bottom:12px}.abas a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent}
@@ -521,7 +523,7 @@ function lado(v) {
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
   <nav aria-label="Principal">${MENU.map(([h, n, i, pai]) => { const on = h === v || h === 'pedidos' && v === 'pedido' || h === 'loja' && v === 'painel' || h === 'caixa' && v === 'fechar', dentro = MENU.some(m => m[3] === h && m[0] === v), q = h === 'pedidos' ? db.com.length : h === 'estoque' ? repor().length : 0;
     return `<a href="#${h}" class="${pai ? 'so-pc ' : ''}${dentro ? 'dentro' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)}${n}${q ? `<em aria-label="${h === 'pedidos' ? plural(q, 'aberto', 'abertos') : q + ' para repor'}">${q}</em>` : ''}${h === 'caixa' ? `<small>${db.caixa ? 'aberto' : 'fechado'}</small>` : ''}</a>`; }).join('')}</nav>
-  <div class="pe-lado"><span>${SISTEMA}, protótipo.<br>Dados só neste aparelho.</span></div>`;
+  <div class="pe-lado"><span>${LOGO}Protótipo. Dados só neste aparelho.</span></div>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
 
@@ -938,7 +940,7 @@ function telaLoja() {
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
-  ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div>`;
+  ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
 }
 
 /* ---------- janelas ---------- */
