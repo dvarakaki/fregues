@@ -542,7 +542,7 @@ if (APP) window.salvaAgora = () => { const t = JSON.stringify(db); if (t === gra
 if (APP) { deixaPn(); salva(); }
 else try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
-let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', nv:200, fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
+let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'mes', pn:0, de:'', ate:'', ord:'mais', todosP:false, gm:'tot', gp:'', nv:200, fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
 const com = id => db.com.find(c => c.id == id), ven = id => db.vendas.find(v => v.id == id), pro = id => db.prod.find(p => p.id == id);
 const soma = it => it.reduce((s, i) => s + i.q * i.preco, 0), qtd = it => it.reduce((s, i) => s + i.q, 0);
 /* estoque: est guarda o que ainda não foi pago; o que está em pedido aberto fica reservado e volta sozinho se cancelar */
@@ -831,18 +831,116 @@ async function pintaCopias() {
   const e = $('#cp-auto'); if (e) e.innerHTML = l.length ? `<ul class="feito" style="margin-top:14px">${l.map(n => `<li style="align-items:center"><span>${nomeCopia(n)}</span><button class="b" data-a="voltaCopia" data-i="${n}" aria-label="Usar a cópia de ${nomeCopia(n)}">Usar</button></li>`).join('')}</ul>` : '<p class="soft small" style="margin-top:8px">A primeira aparece depois de um dia de uso.</p>';
 }
 
-function telaVendas() {
-  const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
-  const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
-  const barras = (a, f) => a.map(([k, n]) => `<div class="bar"><span>${esc(k)}</span><b>${f(n)}</b><i style="--w:${n / a[0][1] * 100}%"></i></div>`).join('') || '<p class="soft" style="margin-top:8px">Nada ainda</p>';
-  const nf = v => !v.nota ? `<button class="b" data-a="emitir" data-i="${v.id}">${ic('nota')}Emitir nota</button>` : v.nota.canc ? '<span class="st off">Nota cancelada</span>' : `<button class="b nu" data-a="verNota" data-i="${v.id}">${ic('ok')}Nota ${v.nota.num}</button>`;
-  const a = apura(l, ui.per === 'tudo' ? db.movs : entre(db.movs, zero)), rende = junta(l.flatMap(v => v.itens).filter(i => custoDe(i) != null), i => [i.nome, i.q * (i.preco - custoDe(i))]).filter(x => x[1] > 0).slice(0, 5);
-  return `${abas('vendas')}<div class="topo"><div class="seg">${[['hoje','Hoje'],['tudo','Todos os dias']].map(([k, t]) => `<button data-a="per" data-i="${k}" aria-pressed="${ui.per === k}">${t}</button>`).join('')}</div></div>
-  <section class="caixa kpis"><div><h3 class="soft">Vendido</h3><p class="big">${din(tot)}</p></div><div><h3 class="soft">Lucro</h3>${lucroGrande(a)}</div><div><h3 class="soft">Vendas</h3><p class="big">${l.length}</p></div><div><h3 class="soft">Média por venda</h3><p class="big">${l.length ? din(Math.round(tot / l.length)) : '-'}</p></div></section>
-  <section class="caixa sete"><h2>Últimos 7 dias, em reais</h2>${ultimos7()}${a.sabe && (l.length || a.gastos) ? `<details><summary>Como chegou no lucro</summary>${contaLucro(a)}</details>` : ''}</section>
-  <div class="res"><section class="caixa"><h3>Por pagamento</h3>${barras(junta(l, v => [pag(v.pg), v.total]), din)}</section><section class="caixa"><h3>Mais vendidos</h3>${barras(junta(l.flatMap(v => v.itens), i => [i.nome, i.q]).slice(0, 5), n => n)}</section><section class="caixa"><h3>Dão mais lucro</h3>${barras(rende, din)}</section></div>${avisoCusto(a) ? `<div style="margin-bottom:14px">${avisoCusto(a)}</div>` : ''}
-  ${l.length ? `<div class="caixa lista v">${l.slice(0, ui.nv).map(v => `<div><span class="soft">${ui.per === 'tudo' ? `<span class="small">${ddmm(v.em)}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>${l.length > ui.nv ? `<div class="pe" style="margin-top:14px"><button class="b" data-a="maisV">Ver mais vendas</button></div>` : ''}` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Cobre um pedido e ele aparece aqui.</p></div>'}`;
+/* ---------- visão geral ---------- */
+/* o período vale na visão geral e nas vendas. ui.pn conta quantos dias, semanas, meses ou anos para trás */
+const PER = [['dia','Dia'],['semana','Semana'],['mes','Mês'],['ano','Ano'],['tudo','Tudo'],['livre','Escolher datas']];
+const diaEm = (y, m, d) => new Date(y, m, d, +db.loja.vira).getTime(), nDias = (de, ate) => Math.round((ate - de) / 864e5);
+const iso = t => { const d = new Date(t); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+const deIso = t => { const [y, m, d] = t.split('-').map(Number); return diaEm(y, m - 1, d); };
+const dataTxt = t => new Date(t).toLocaleDateString('pt-BR'), mesTxt = t => new Date(t).toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+const segunda = t => maisDias(t, -(new Date(t).getDay() + 6) % 7);
+function periodo(per = ui.per, n = ui.pn) {
+  const hj = inicio(Date.now()), a = new Date(hj), y = a.getFullYear(), m = a.getMonth(), d = a.getDate(), p = {per};
+  if (per === 'dia') { const t = diaEm(y, m, d + n); Object.assign(p, {de:t, ate:diaEm(y, m, d + n + 1), nome:n === 0 && meiaNoite(hj) === meiaNoite() ? 'Hoje' : maiu(semana(t)), sub:dataTxt(t), antes:[maisDias(t, -7), maisDias(t, -6)], que:'que uma semana antes'}); }
+  else if (per === 'semana') { const t = maisDias(segunda(hj), 7 * n), f = maisDias(t, 7); Object.assign(p, {de:t, ate:f, nome:n === 0 ? 'Esta semana' : n === -1 ? 'Semana passada' : 'Semana', sub:`${dataTxt(t)} a ${dataTxt(maisDias(t, 6))}`, antes:[maisDias(t, -7), t], que:'que na semana anterior'}); }
+  else if (per === 'mes') { const t = diaEm(y, m + n, 1); Object.assign(p, {de:t, ate:diaEm(y, m + n + 1, 1), nome:maiu(mesTxt(t)), sub:n === 0 ? 'Este mês' : '', antes:[diaEm(y, m + n - 1, 1), t], que:'que no mês anterior'}); }
+  else if (per === 'ano') Object.assign(p, {de:diaEm(y + n, 0, 1), ate:diaEm(y + n + 1, 0, 1), nome:String(y + n), sub:n === 0 ? 'Este ano' : '', antes:[diaEm(y + n - 1, 0, 1), diaEm(y + n, 0, 1)], que:'que no ano anterior'});
+  else if (per === 'livre') { const [i, f] = [ui.de || iso(hj), ui.ate || iso(hj)].sort().map(deIso), q = nDias(i, f) + 1; Object.assign(p, {de:i, ate:maisDias(f, 1), nome:q === 1 ? dataTxt(i) : `${dataTxt(i)} a ${dataTxt(f)}`, sub:plural(q, 'dia', 'dias'), antes:[maisDias(i, -q), i], que:q === 1 ? 'que no dia anterior' : `que nos ${q} dias anteriores`}); }
+  else { const t = inicio([...db.vendas, ...db.movs].reduce((x, v) => Math.min(x, v.em), Date.now())); Object.assign(p, {de:t, ate:Infinity, nome:'Desde o começo', sub:`${dataTxt(t)} até hoje`}); }
+  p.fim = Math.min(p.ate, maisDias(hj, 1)); p.agora = p.de <= Date.now() && Date.now() < p.ate; return p;
 }
+/* quantos passos para trás está um dia, para trocar de mês para dia sem perder o lugar */
+function passos(per, t) {
+  const hj = inicio(Date.now()), a = new Date(hj), b = new Date(inicio(t));
+  return Math.min(0, per === 'dia' ? nDias(hj, +b) : per === 'semana' ? nDias(segunda(hj), segunda(+b)) / 7 : per === 'mes' ? (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() : per === 'ano' ? b.getFullYear() - a.getFullYear() : 0);
+}
+const barraPer = () => { const p = periodo(), anda = !['tudo', 'livre'].includes(p.per), cedo = periodo('tudo').de;
+  return `<div class="per"><div class="chips" role="group" aria-label="Período">${PER.map(([k, t]) => `<button data-a="per" data-i="${k}" aria-pressed="${ui.per === k}">${t}</button>`).join('')}</div>
+  <div class="row">${p.per === 'livre' ? `<label>De <input type="date" id="pd-de" data-pd="de" value="${esc(ui.de)}"></label><label>até <input type="date" id="pd-ate" data-pd="ate" value="${esc(ui.ate)}"></label>`
+    : `${anda ? `<button class="b ico" data-a="perAnda" data-i="-1" aria-label="Anterior" ${p.de <= cedo ? 'disabled' : ''}>${ic('volta')}</button>` : ''}<p class="qual" aria-live="polite"><strong>${p.nome}</strong>${p.sub ? `<span class="soft small">${p.sub}</span>` : ''}</p>${anda ? `<button class="b ico" data-a="perAnda" data-i="1" aria-label="Próximo" ${ui.pn >= 0 ? 'disabled' : ''}>${ic('vai')}</button>${ui.pn < 0 ? '<button class="b nu" data-a="perAnda" data-i="0">Voltar para hoje</button>' : ''}` : ''}`}</div></div>`; };
+
+/* o mesmo produto junta mesmo se mudou de nome; item avulso junta pelo nome */
+const chaveI = i => i.pid ? 'p' + i.pid : 'a' + i.nome.trim().toLowerCase();
+function saida(vs) {
+  const m = new Map(db.prod.map(p => ['p' + p.id, {k:'p' + p.id, p, nome:p.nome, cat:p.cat, q:0, tot:0, luc:0}]));
+  for (const v of vs) for (const i of v.itens) { const k = chaveI(i), c = custoDe(i); let x = m.get(k); if (!x) m.set(k, x = {k, nome:i.nome, cat:'Fora do cardápio', q:0, tot:0, luc:0}); x.q += i.q; x.tot += i.q * i.preco; x.luc = c == null || x.luc == null ? null : x.luc + i.q * (i.preco - c); }
+  return [...m.values()];
+}
+const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+const ORD = [['mais','Mais saíram',(a, b) => b.q - a.q || b.tot - a.tot],['menos','Menos saíram',(a, b) => a.q - b.q || a.tot - b.tot],['tot','Mais dinheiro',(a, b) => b.tot - a.tot],['luc','Mais lucro',(a, b) => (b.luc ?? -Infinity) - (a.luc ?? -Infinity)]];
+function pagamentos(vs) { const m = {}; for (const v of vs) { const k = pag(v.pg); (m[k] ||= {nome:k, n:0, tot:0}).n++; m[k].tot += v.total; } return Object.values(m).sort((a, b) => b.n - a.n || b.tot - a.tot); }
+const pct = (a, b) => { const x = b ? a / b * 100 : 0; return x > 0 && x < 1 ? 'menos de 1%' : Math.round(x) + '%'; };
+/* o período em pedaços: horas em um dia, dias em até dois meses, depois meses e anos */
+function fatias(p) {
+  const n = nDias(p.de, p.per === 'tudo' ? p.fim : p.ate), a = new Date(p.de), y = a.getFullYear(), m = a.getMonth(), d = a.getDate(), tipo = n <= 1 ? 'hora' : n <= 62 ? 'dia' : n <= 1100 ? 'mes' : 'ano', l = [], ate = p.per === 'tudo' ? p.fim : p.ate;
+  for (let t = p.de, i = 1; t < ate; i++) {
+    const f = tipo === 'hora' ? t + 36e5 : tipo === 'dia' ? diaEm(y, m, d + i) : tipo === 'mes' ? diaEm(y, m + i, 1) : diaEm(y + i, 0, 1), x = new Date(t), h = x.getHours();
+    l.push({de:t, ate:Math.min(f, ate), vai:tipo === 'hora' ? '' : tipo, ...(tipo === 'hora' ? {rot:h + 'h', nome:`Das ${h}h às ${(h + 1) % 24}h`} : tipo === 'dia' ? {rot:n <= 7 ? `${maiu(semana(t)).slice(0, 3)}<br>${ddmm(t)}` : p.per === 'mes' ? x.getDate() : ddmm(t), nome:`${maiu(semana(t))}, ${dataTxt(t)}`} : tipo === 'mes' ? {rot:x.toLocaleDateString('pt-BR', {month:'short'}).replace('.', '') + (n > 366 ? '<br>' + x.getFullYear() : ''), nome:maiu(mesTxt(t))} : {rot:x.getFullYear(), nome:String(x.getFullYear())})}); t = f;
+  }
+  return {tipo, l};
+}
+function mede(l, vs) { for (const x of l) { const v = entre(vs, x.de, x.ate); x.n = v.length; x.tot = v.reduce((s, v) => s + v.total, 0); x.q = v.reduce((s, v) => s + qtd(v.itens), 0); } return l; }
+/* no gráfico por hora, corta as horas vazias das pontas */
+const semPontas = l => { const c = l.map((x, i) => x.n ? i : -1).filter(i => i >= 0); return c.length ? l.slice(Math.max(0, c[0] - 1), c.at(-1) + 2) : l; };
+const curto = c => { const v = c / 100; return v >= 1e4 ? (v / 1e3).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' mil' : Math.round(v).toLocaleString('pt-BR'); };
+function colunas(l, k, longo, breve = longo) {
+  const mx = Math.max(...l.map(x => x[k])) || 1, pico = l.findIndex(x => x[k] === mx), cada = Math.ceil(l.length / 8), muitas = l.length > 12;
+  return `<div class="gr ${muitas ? 'mt' : ''}" style="--n:${l.length}">${l.map((x, i) => { const vai = x.vai && x.n, onde = i < l.length / 4 ? 'e' : i >= l.length * 3 / 4 ? 'd' : '', diz = longo(x[k], x);
+    return `<${vai ? 'button type="button"' : 'div role="img"'} class="${onde}" ${vai ? `data-a="verPer" data-i="${x.vai}:${x.de}"` : ''} aria-label="${x.nome}: ${diz}"><span class="tt" aria-hidden="true"><b>${x.nome}</b>${diz}</span><span class="cx">${x[k] && (!muitas || i === pico) ? `<small>${breve(x[k])}</small>` : ''}<i style="--v:${x[k] / mx}"></i></span><span class="x">${!muitas || i % cada === 0 ? x.rot : ''}</span></${vai ? 'button' : 'div'}>`; }).join('')}</div>`;
+}
+const unid = n => plural(n, 'unidade', 'unidades');
+function cartoes(p, l, a) {
+  const q = l.reduce((s, v) => s + qtd(v.itens), 0); let comp = '';
+  if (p.antes) { const [i, f] = p.antes, era = entre(db.vendas, i, p.agora ? Math.min(f, i + Date.now() - p.de) : f).reduce((s, v) => s + v.total, 0), dif = a.tot - era; if (era && a.tot) comp = (dif ? `${pct(Math.abs(dif), era)} a ${dif > 0 ? 'mais' : 'menos'} ${p.que}` : `Igual ao período anterior`) + (p.agora ? ', até este ponto' : ''); }
+  return `<section class="caixa kpis" aria-label="Resumo do período"><div><h2>Vendido</h2><p class="big">${din(a.tot)}</p>${comp ? `<p class="soft small">${comp}</p>` : ''}</div><div><h2>Lucro</h2>${lucroGrande(a)}</div><div><h2>Vendas</h2><p class="big">${l.length.toLocaleString('pt-BR')}</p>${l.length ? `<p class="soft small">${din(Math.round(a.tot / l.length))} por venda, em média</p>` : ''}</div><div><h2>Produtos que saíram</h2><p class="big">${q.toLocaleString('pt-BR')}</p>${l.length ? `<p class="soft small">${(q / l.length).toLocaleString('pt-BR', {maximumFractionDigits:1})} por venda, em média</p>` : ''}</div></section>`;
+}
+/* as respostas rápidas: o que mais e menos saiu, como pagaram e quando vendeu mais */
+function fatos(l, partes, tipo) {
+  const s = saida(l), saiu = s.filter(x => x.q).sort(ORD[0][2]), card = s.filter(x => x.p && x.p.disp).sort(ORD[1][2]), pg = pagamentos(l), pico = partes.reduce((a, x) => !a || x.tot > a.tot ? x : a, null);
+  const cel = (t, n, d) => `<div><h3>${t}</h3><p class="nm">${n}</p><p class="soft small">${d}</p></div>`, iguais = (c, x) => { const n = c.filter(y => y.q === x.q).length - 1; return n > 0 ? `, empatado com mais ${n}` : ''; };
+  return `<div class="fatos">${cel('Mais saiu', esc(saiu[0].nome), unid(saiu[0].q) + iguais(saiu, saiu[0]))}${card.length > 1 ? cel('Menos saiu', esc(card[0].nome), (card[0].q ? unid(card[0].q) : 'Não saiu nenhuma vez') + iguais(card, card[0])) : ''}${cel('Pagamento mais usado', esc(pg[0].nome), `${plural(pg[0].n, 'venda', 'vendas')}, ${pct(pg[0].n, l.length)} do total`)}${cel({hora:'Melhor horário', dia:'Melhor dia', mes:'Melhor mês', ano:'Melhor ano'}[tipo], pico.nome, din(pico.tot))}</div>`;
+}
+function tabProd(l) {
+  const s = saida(l), tq = s.reduce((a, x) => a + x.q, 0), o = ORD.find(x => x[0] === ui.ord), lista = s.filter(x => x.q || x.p && ui.ord === 'menos').sort((a, b) => o[2](a, b) || porNome(a, b)), k = {tot:'tot', luc:'luc'}[ui.ord] || 'q', mx = Math.max(1, ...lista.map(x => x[k] || 0)), ver = ui.todosP ? lista : lista.slice(0, 10), zero = s.filter(x => x.p && !x.q).length;
+  return `<section class="caixa bloco"><div class="row fim"><h2>Saída por produto</h2><div class="chips" role="group" aria-label="Ordenar">${ORD.map(([k, t]) => `<button data-a="ord" data-i="${k}" aria-pressed="${ui.ord === k}">${t}</button>`).join('')}</div></div>
+  <table class="tb"><thead><tr><th scope="col">Produto</th><th scope="col">Saíram</th><th scope="col" class="so-l">Parte do total</th><th scope="col">Vendido</th><th scope="col" class="so-l">Lucro</th></tr></thead><tbody>${ver.map(x => `<tr style="--h:${tom(x.cat)}"><th scope="row"><div>${mini(x.p || x)}<span><strong>${esc(x.nome)}</strong><small class="soft">${esc(x.cat)}</small><i style="--w:${Math.max(0, x[k] || 0) / mx * 100}%"></i></span></div></th><td><b>${x.q.toLocaleString('pt-BR')}</b></td><td class="so-l">${pct(x.q, tq)}</td><td>${din(x.tot)}</td><td class="so-l">${!x.q ? '-' : x.luc == null ? '<span class="soft small">falta o custo</span>' : `<span class="${x.luc < 0 ? 'neg' : ''}">${din(x.luc)}</span>`}</td></tr>`).join('')}</tbody></table>
+  ${lista.length > 10 ? `<button class="b" data-a="todosP">${ui.todosP ? 'Ver só os 10 primeiros' : `Ver todos os ${lista.length}`}</button>` : ''}${zero && ui.ord !== 'menos' ? `<p class="soft small">${zero === 1 ? 'Um produto do cardápio não saiu' : `${zero} produtos do cardápio não saíram`} neste período. Veja em Menos saíram.</p>` : ''}</section>`;
+}
+function corpoResumo() {
+  const p = periodo(), l = entre(db.vendas, p.de, p.ate), a = apura(l, entre(db.movs, p.de, p.ate)), {tipo, l:partes} = fatias(p), lucro = a.sabe && (l.length || a.gastos) ? `<details><summary>Como chegou no lucro</summary>${contaLucro(a)}</details>` : '';
+  if (!l.length) return `${cartoes(p, l, a)}${lucro ? `<section class="caixa bloco">${lucro}</section>` : ''}<div class="vazio"><h2>${db.vendas.length ? 'Nenhuma venda neste período' : 'Nenhuma venda ainda'}</h2><p class="soft">${db.vendas.length ? 'Escolha outro período ali em cima.' : 'Cobre um pedido e os números aparecem aqui.'}</p></div>`;
+  mede(partes, l); const s = saida(l), opc = s.slice().sort(porNome), um = opc.find(x => x.k === ui.gp), k = ui.gm;
+  const g = tipo === 'hora' ? semPontas(partes) : partes, dl = um ? mede(g.map(x => ({...x})), l.map(v => { const it = v.itens.filter(i => chaveI(i) === um.k); return {em:v.em, itens:it, total:soma(it)}; }).filter(v => v.itens.length)) : g, soma2 = q => dl.reduce((s, x) => s + x[q], 0);
+  const diz = (v, x) => `${din(x.tot)}, ${unid(x.q)}, ${plural(x.n, 'venda', 'vendas')}`, com1 = dl.filter(x => x.n);
+  const pg = pagamentos(l), ct = Object.values(s.reduce((o, x) => { if (x.q) { const c = o[x.cat] ||= {nome:x.cat, q:0, tot:0}; c.q += x.q; c.tot += x.tot; } return o; }, Object.create(null))).sort((x, y) => y.tot - x.tot);
+  const barras = (c, parte, sub) => c.map(x => `<div class="bar"><span>${esc(x.nome)}<small class="soft">${sub(x)}</small></span><b>${pct(parte(x), c.reduce((s, y) => s + parte(y), 0))}</b><i style="--w:${parte(x) / Math.max(1, ...c.map(parte)) * 100}%"></i></div>`).join('');
+  /* média de cada dia da semana e movimento por hora, quando o período tem mais de um dia */
+  const de = Math.max(p.de, periodo('tudo').de), nd = nDias(de, p.fim), sem = Array.from({length:7}, (_, i) => ({w:(i + 1) % 7, tot:0, n:0, dias:0}));
+  if (nd >= 14) { for (let i = 0; i < nd; i++) sem.find(x => x.w === new Date(maisDias(de, i)).getDay()).dias++; for (const v of l) { const x = sem.find(x => x.w === new Date(inicio(v.em)).getDay()); x.tot += v.total; x.n++; } for (const x of sem) { x.med = x.dias ? Math.round(x.tot / x.dias) : 0; x.nome = maiu(semana(new Date(2024, 0, 7 + x.w))); x.rot = x.nome.slice(0, 3); } }
+  const v0 = +db.loja.vira, horas = Array.from({length:24}, (_, i) => { const h = (v0 + i) % 24; return {h, rot:h + 'h', nome:`Das ${h}h às ${(h + 1) % 24}h`, n:0, tot:0}; }); for (const v of l) { const x = horas[(new Date(v.em).getHours() - v0 + 24) % 24]; x.n++; x.tot += v.total; }
+  return `${cartoes(p, l, a)}
+  <section class="caixa bloco">${fatos(l, partes, tipo)}</section>
+  <section class="caixa bloco"><div class="row fim"><h2>Quanto saiu ${{hora:'em cada hora', dia:'em cada dia', mes:'em cada mês', ano:'em cada ano'}[tipo]}</h2><div class="row"><select id="gp" data-gp aria-label="Produto do gráfico"><option value="">Todos os produtos</option>${opc.map(x => `<option value="${esc(x.k)}" ${x === um ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><div class="seg" role="group" aria-label="Medida">${[['tot','Reais'],['q','Quantidade']].map(([i, t]) => `<button data-a="gm" data-i="${i}" aria-pressed="${k === i}">${t}</button>`).join('')}</div></div></div>
+    ${um ? `<p class="soft">${esc(um.nome)}: ${unid(soma2('q'))}, ${din(soma2('tot'))}</p>` : ''}${com1.length ? colunas(dl, k, diz, k === 'q' ? n => n.toLocaleString('pt-BR') : curto) : '<p class="soft">Não saiu nenhuma vez neste período.</p>'}
+    <details><summary>Ver em tabela</summary><table class="tb"><thead><tr><th scope="col">${{hora:'Hora', dia:'Data', mes:'Mês', ano:'Ano'}[tipo]}</th><th scope="col">Vendas</th><th scope="col">Saíram</th><th scope="col">Vendido</th></tr></thead><tbody>${com1.map(x => `<tr><th scope="row">${x.nome}</th><td>${x.n}</td><td>${x.q}</td><td>${din(x.tot)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td>${soma2('n')}</td><td>${soma2('q')}</td><td>${din(soma2('tot'))}</td></tr></tfoot></table></details>${lucro}</section>
+  ${tabProd(l)}
+  <div class="dia"><section class="caixa"><h2>Formas de pagamento</h2><div>${barras(pg, x => x.n, x => `${plural(x.n, 'venda', 'vendas')}, ${din(x.tot)}`)}</div></section><section class="caixa"><h2>Vendido por categoria</h2><div>${barras(ct, x => x.tot, x => `${unid(x.q)}, ${din(x.tot)}`)}</div></section>
+  ${nd >= 14 ? `<section class="caixa"><h2>Média por dia da semana, em reais</h2>${colunas(sem, 'med', (v, x) => `${din(v)} em média, ${plural(x.n, 'venda', 'vendas')} no total`, curto)}</section>` : ''}${tipo !== 'hora' ? `<section class="caixa"><h2>Vendas por horário</h2>${colunas(semPontas(horas), 'n', (v, x) => `${plural(v, 'venda', 'vendas')}, ${din(x.tot)}`, n => n)}</section>` : ''}</div>
+  ${avisoCusto(a) ? `<div style="margin-top:16px">${avisoCusto(a)}</div>` : ''}`;
+}
+const telaResumo = () => `${abas('resumo', [['dia','Início'],['resumo','Visão geral']])}${barraPer()}<div id="rel">${corpoResumo()}</div>`;
+const pintaRel = () => { const f = alvo(document.activeElement); $('#rel').innerHTML = rota().v === 'vendas' ? listaVendas() : corpoResumo(); if (f) $(f)?.focus({preventScroll:true}); };
+function cartaoSemana() {
+  const hj = inicio(Date.now()), de = maisDias(hj, -6), l = entre(db.vendas, de); if (!l.length) return '';
+  return `<section class="caixa sete" style="margin-top:16px"><div class="row fim"><h2>Últimos 7 dias, em reais</h2><a class="lk" href="#resumo">Ver visão geral${ic('vai')}</a></div>${ultimos7()}${fatos(l, mede(fatias({per:'livre', de, ate:maisDias(hj, 1)}).l, l), 'dia')}</section>`;
+}
+function listaVendas() {
+  const p = periodo(), l = entre(db.vendas, p.de, p.ate).sort((a, b) => b.em - a.em), ano = new Date().getFullYear();
+  const nf = v => !v.nota ? `<button class="b" data-a="emitir" data-i="${v.id}">${ic('nota')}Emitir nota</button>` : v.nota.canc ? '<span class="st off">Nota cancelada</span>' : `<button class="b nu" data-a="verNota" data-i="${v.id}">${ic('ok')}Nota ${v.nota.num}</button>`;
+  return `${cartoes(p, l, apura(l, entre(db.movs, p.de, p.ate)))}
+  ${l.length ? `<div class="caixa lista v">${l.slice(0, ui.nv).map(v => `<div><span class="soft">${p.per !== 'dia' ? `<span class="small">${ddmm(v.em)}${new Date(v.em).getFullYear() !== ano ? '/' + String(new Date(v.em).getFullYear()).slice(2) : ''}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>${l.length > ui.nv ? `<div class="pe" style="margin-top:14px"><button class="b" data-a="maisV">Ver mais vendas</button></div>` : ''}` : `<div class="vazio"><h2>${db.vendas.length ? 'Nenhuma venda neste período' : 'Nenhuma venda ainda'}</h2><p class="soft">${db.vendas.length ? 'Escolha outro período ali em cima.' : 'Cobre um pedido e ele aparece aqui.'}</p></div>`}`;
+}
+const telaVendas = () => `${abas('vendas')}${barraPer()}<div id="rel">${listaVendas()}</div>`;
 
 /* ---------- caixa ---------- */
 const MOV = {gasto:'Gasto', tira:'Retirada', poe:'Dinheiro colocado'};
@@ -1210,7 +1308,9 @@ const A = {
   x: () => janela(null),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
-  st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => { ui.per = i; tela(); }, tab: i => { ui.tab = i; tela(); scrollTo(0, 0); },
+  st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => { const p = periodo(); if (i === 'livre' && ui.per !== 'livre') { ui.de = iso(p.de); ui.ate = iso(maisDias(p.fim, -1)); } ui.pn = p.agora ? 0 : passos(i, p.de); ui.per = i; ui.nv = 200; tela(); },
+  perAnda: i => { ui.pn = +i ? Math.min(0, ui.pn + +i) : 0; ui.nv = 200; tela(); }, verPer: i => { const [per, t] = i.split(':'); ui.per = per; ui.pn = passos(per, +t); tela(); $('#main').focus({preventScroll:true}); scrollTo(0, 0); },
+  ord: i => { ui.ord = i; pintaRel(); }, gm: i => { ui.gm = i; pintaRel(); }, todosP: () => { ui.todosP = !ui.todosP; pintaRel(); }, tab: i => { ui.tab = i; tela(); scrollTo(0, 0); },
   pronta: i => { const c = com(i), a = c.status; c.status = a === 'pronta' ? 'preparo' : 'pronta'; if (c.status === 'pronta') c.cham = Date.now(); muda(); if (c.status === 'pronta') avisa(`${quem(c)}: pronto`, () => c.status = a); },
   chama: i => { const c = com(i); c.cham = Date.now(); salva(); avisa(`Chamando ${c.nome ? `a senha ${c.senha}, ${c.nome}` : 'a senha ' + c.senha}`); },
   entregue: i => { const c = com(i), volta = tiraCom(c); salva(); vai(casa()); avisa(`${quem(c)}: entregue`, volta); },
@@ -1322,6 +1422,8 @@ document.addEventListener('input', e => {
   if (t.id === 'busca') { ui.q = v; $('#grade').innerHTML = r.v === 'pedido' ? grade(r.c) : r.v === 'estoque' ? listaEst() : listaProd(); return; }
   if (s.r) { ui.rap[s.r] = v; return; }
   if (s.x) { ui[s.x] = v; return; }
+  if (s.pd) { if (+v.slice(0, 4) >= 2000) { ui[s.pd] = v; ui.nv = 200; pintaRel(); } return; } /* enquanto digita o ano, a data ainda não vale */
+  if ('gp' in s) { ui.gp = v; pintaRel(); return; }
   if (s.n) { ui.nd[s.n] = v; return; }
   if (s.c) { ui.cid[s.c] = v; return; }
   if (s.l) { r.c[s.l] = s.l === 'mesa' ? +v : v; salva(); return; }
