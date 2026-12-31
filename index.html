@@ -624,7 +624,27 @@ function gaveta(c) {
 const contaGaveta = (c, g) => `<dl class="conta-l">${linha('Troco inicial', c.troco)}${linha('Vendas em dinheiro', g.vivo)}${g.poe ? linha('Dinheiro colocado', g.poe) : ''}${g.tira ? linha('Retiradas', -g.tira) : ''}${g.gasto ? linha('Gastos pagos em dinheiro', -g.gasto) : ''}${linha('Deve ter na gaveta', g.deve, 'fecha')}</dl>`;
 const quando = t => (meiaNoite(t) === meiaNoite() ? 'hoje' : meiaNoite(t) === maisDias(meiaNoite(), -1) ? 'ontem' : ddmm(t)) + ' às ' + hora(t);
 const sobra = d => d === 0 ? '<span class="st ok">Bateu certinho</span>' : d > 0 ? `<span class="st">Sobrou ${din(d)}</span>` : `<span class="st mal">Faltou ${din(-d)}</span>`;
-const cats = () => [...new Set(db.prod.map(p => p.cat))];
+/* categorias dentro de categorias: p.cat é a de fora e p.sub, as de dentro, em ordem. db.temas guarda as criadas à mão, que existem mesmo vazias.
+   A chave junta tudo: "Crepes › Doce › Nutella" */
+const SEP = ' › ', NIV = 4, rumo = p => [p.cat, ...(p.sub || [])], chv = c => c.join(SEP), decifra = k => k.split(SEP), dentro = (c, k) => { const x = chv(c); return x === k || x.startsWith(k + SEP); };
+const cats = () => [...new Set([...db.prod.map(p => p.cat), ...db.temas.map(t => t[0])])];
+/* a árvore em lista, de cima para baixo: k é a chave, n o nível e p os produtos que estão direto nela */
+function nos(l = db.prod, vazias = true) {
+  const topo = {f:new Map()}, acha = c => c.reduce((x, nome, i) => { if (!x.f.has(nome)) x.f.set(nome, {nome, k:chv(c.slice(0, i + 1)), n:i, f:new Map(), p:[]}); return x.f.get(nome); }, topo), r = [], tem = new Set(vazias ? [] : l.map(p => p.cat));
+  cats().forEach(k => { if (vazias || tem.has(k)) acha([k]); }); l.forEach(p => acha(rumo(p)).p.push(p)); if (vazias) db.temas.forEach(acha);
+  const anda = x => { for (const y of x.f.values()) { r.push(y); anda(y); } }; anda(topo); return r;
+}
+/* aceita "Crepes > Doce" e usa o nome que já existe, mesmo com maiúscula ou acento diferente */
+const emPartes = t => String(t).split(/\s*[>›]\s*/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, NIV);
+function acerta(c) { const l = nos(), r = []; for (const nome of c) { const pai = chv(r), x = l.find(x => x.n === r.length && (!r.length || x.k.startsWith(pai + SEP)) && chao(x.nome) === chao(nome)); r.push(x ? x.nome : nome); } return r; }
+const poeRumo = (p, c) => { p.cat = c[0]; if (c.length > 1) p.sub = c.slice(1); else delete p.sub; };
+/* muda uma categoria de nome ou de lugar, com tudo o que está dentro; devolve como desfazer */
+function levaCat(de, para) {
+  const era = {temas:db.temas, prod:db.prod.map(p => [p, rumo(p)]), adic:db.adic.map(a => [a, a.em])}, n = decifra(de).length, troca = c => dentro(c, de) ? [...para, ...c.slice(n)] : c, um = new Map();
+  db.prod.forEach(p => poeRumo(p, troca(rumo(p)))); db.temas.map(troca).filter(c => c.length).forEach(c => um.set(chv(c), c)); db.temas = [...um.values()]; db.adic.forEach(a => a.em = [...new Set(a.em.map(k => k === '*' ? k : chv(troca(decifra(k)))).filter(Boolean))]);
+  if (ui.rap.cat) ui.rap.cat = chv(troca(decifra(ui.rap.cat)));
+  return () => { db.temas = era.temas; era.prod.forEach(([p, c]) => poeRumo(p, c)); era.adic.forEach(([a, em]) => a.em = em); };
+}
 const TONS = [48,232,92,158,345,290,195,20], tom = k => TONS[Math.max(0, cats().indexOf(k)) % 8];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
@@ -689,11 +709,18 @@ function telaPedidos() {
 }
 
 const chao = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const achados = () => { const q = chao(ui.q.trim()); return db.prod.filter(p => (!ui.cat || p.cat === ui.cat) && (!q || chao(p.nome).includes(q))); };
+const achados = () => { const q = chao(ui.q.trim()); return db.prod.filter(p => (!ui.cat || dentro(rumo(p), ui.cat)) && (!q || chao(p.nome).includes(q) || rumo(p).some(x => chao(x).startsWith(q)))); };
 function grade(c) {
   const l = achados();
   if (!l.length) return `<div class="vazio"><p>Nada encontrado no cardápio.</p><button class="b" data-a="avulso">${ic('mais')}Lançar item avulso</button></div>`;
-  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<h3 class="cat">${esc(k)}</h3><div class="prods" style="--h:${tom(k)}">${g.map(p => { const n = qtd(c.itens.filter(i => i.pid === p.id)); return `<button data-a="add" data-i="${p.id}" ${p.disp ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<span class="nm">${esc(p.nome)}</span><span class="pr ${precoGrade(p)[0]}" data-pr="${p.id}">${precoGrade(p)[1]}</span><span class="q" data-q="${p.id}" ${n ? '' : 'hidden'}>${n}</span></button>`; }).join('')}</div>` : ''; }).join('');
+  return nos(l, false).map(x => `${x.n ? x.p.length ? `<h4 class="cat sb">${esc(chv(decifra(x.k).slice(1)))}</h4>` : '' : `<h3 class="cat">${esc(x.nome)}</h3>`}${x.p.length ? `<div class="prods" style="--h:${tom(decifra(x.k)[0])}">${x.p.map(p => { const n = qtd(c.itens.filter(i => i.pid === p.id)); return `<button data-a="add" data-i="${p.id}" ${p.disp ? '' : 'disabled'}>${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ''}<span class="nm">${esc(p.nome)}</span><span class="pr ${precoGrade(p)[0]}" data-pr="${p.id}">${esc(precoGrade(p)[1])}</span><span class="q" data-q="${p.id}" ${n ? '' : 'hidden'}>${n}</span></button>`; }).join('')}</div>` : ''}`).join('');
+}
+/* uma linha de botões por nível: escolher Crepes abre Salgado e Doce, e assim por diante */
+function chipsCat() {
+  const l = nos(db.prod, false), c = ui.cat ? decifra(ui.cat) : [], bt = (k, t, on, cor) => `<button data-a="cat" data-i="${esc(k)}" aria-pressed="${on}">${cor ? `<i style="--h:${tom(k)}"></i>` : ''}${esc(t)}</button>`;
+  let h = `<div class="chips" role="group" aria-label="Categoria">${bt('', 'Tudo', !ui.cat)}${l.filter(x => !x.n).map(x => bt(x.k, x.nome, c[0] === x.nome, true)).join('')}</div>`;
+  c.forEach((nome, i) => { const k = chv(c.slice(0, i + 1)), f = l.filter(x => x.n === i + 1 && x.k.startsWith(k + SEP)); if (f.length) h += `<div class="chips sb" role="group" aria-label="Dentro de ${esc(nome)}">${bt(k, 'Tudo de ' + nome, ui.cat === k)}${f.map(x => bt(x.k, x.nome, c[i + 1] === x.nome)).join('')}</div>`; });
+  return h;
 }
 function conta(c) {
   const trava = c.pago;
@@ -711,7 +738,7 @@ function telaPedido(c) {
   return `<div class="topo row ab"><a class="b ico" href="#pedidos" aria-label="Voltar para pedidos">${ic('volta')}</a><h1>Senha ${c.senha}</h1>
     <div class="quem"><input id="quem" data-l="nome" maxlength="40" autocomplete="off" placeholder="Nome (opcional)" aria-label="Nome da pessoa" value="${esc(c.nome)}">${maior ? `<select id="onde" data-l="mesa" aria-label="Lugar">${Array.from({length:maior + 1}, (_, m) => `<option value="${m}" ${c.mesa === m ? 'selected' : ''}>${esc(lugar(m))}</option>`).join('')}</select>` : ''}</div></div>
   <div class="duo" data-tab="${c.pago ? 'conta' : ui.tab}">${c.pago ? '<div class="menu"></div>' : `<section class="menu" aria-label="Produtos"><div class="campo">${ic('busca')}<input id="busca" type="search" autocomplete="off" placeholder="Buscar e apertar Enter para lançar" aria-label="Buscar produto" value="${esc(ui.q)}"></div>
-    <div class="chips" role="group" aria-label="Categoria">${['', ...cats()].map(k => `<button data-a="cat" data-i="${esc(k)}" aria-pressed="${ui.cat === k}">${k ? `<i style="--h:${tom(k)}"></i>` : ''}${esc(k || 'Tudo')}</button>`).join('')}</div><div id="grade">${grade(c)}</div></section>`}
+    ${chipsCat()}<div id="grade">${grade(c)}</div></section>`}
     <aside class="caixa conta" id="conta" aria-label="Itens do pedido">${conta(c)}</aside>${c.pago ? '' : `<button class="b go barra" id="barra" data-a="tab" data-i="conta">${barra(c)}</button>`}</div>`;
 }
 /* lançar item só redesenha a conta, para responder na hora */
@@ -724,17 +751,18 @@ function atualizaConta(c) {
 }
 
 const ganho = p => p.custo == null ? '<span>Lucro</span><b><small>falta o custo</small></b>' : `<span>Lucro</span><b class="${p.preco < p.custo ? 'neg' : ''}">${p.preco < p.custo ? '-' : ''}${num(Math.abs(p.preco - p.custo))} <small>${Math.round((p.preco - p.custo) / p.preco * 100)}%</small></b>`;
-const datal = () => `<datalist id="cats">${cats().map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+const datal = () => `<datalist id="cats">${nos().map(x => `<option value="${esc(x.k)}">`).join('')}</datalist>`;
+const opsCat = (sel, l = nos()) => l.map(x => `<option value="${esc(x.k)}" ${sel === x.k ? 'selected' : ''}>${'\u00a0\u00a0\u00a0'.repeat(x.n)}${esc(x.nome)}</option>`).join('');
 function listaProd() {
-  const l = achados();
-  if (!l.length) return `<div class="vazio"><h2>${db.prod.length ? 'Nenhum produto encontrado' : 'Seu cardápio está vazio'}</h2><p class="soft">Preencha nome, preço e categoria ali em cima e aperte Enter.</p></div>`;
-  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<div class="cat lp"><h2>${esc(k)}<button class="b ico nu" data-a="renCat" data-i="${esc(k)}" aria-label="Renomear categoria ${esc(k)}">${ic('lapis')}</button></h2>${['Custo','Preço','Lucro','À venda'].map(x => `<span aria-hidden="true">${x}</span>`).join('')}</div><div class="caixa lista p" style="--h:${tom(k)}">${g.map(p => `<div>
+  const l = achados(), t = nos(l, !ui.q);
+  if (!t.length) return `<div class="vazio"><h2>${db.prod.length ? 'Nenhum produto encontrado' : 'Seu cardápio está vazio'}</h2><p class="soft">Preencha nome, preço e categoria ali em cima e aperte Enter.</p></div>`;
+  return t.map(x => { const {k, p:g} = x, pai = decifra(k).slice(0, -1); return `<div class="nivel" style="--n:${x.n};--h:${tom(decifra(k)[0])}"><div class="cat lp ${g.length ? '' : 'so'}"><h2>${pai.length ? `<span class="soft pai">${esc(chv(pai))} ›&nbsp;</span>` : ''}${esc(x.nome)}<button class="b ico nu" data-a="renCat" data-i="${esc(k)}" aria-label="Editar categoria ${esc(k)}">${ic('lapis')}</button><button class="lk" data-a="novoEm" data-i="${esc(k)}" aria-label="Novo produto em ${esc(k)}">${ic('mais')}Produto</button>${x.n < NIV - 1 ? `<button class="lk" data-a="novaSub" data-i="${esc(k)}" aria-label="Nova subcategoria em ${esc(k)}">${ic('mais')}Subcategoria</button>` : ''}</h2>${g.length ? ['Custo','Preço','Lucro','À venda'].map(x => `<span aria-hidden="true">${x}</span>`).join('') : ''}</div>${g.length ? `<div class="caixa lista p">${g.map(p => `<div>
     <label class="foto" title="Trocar foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ic('foto')}<input type="file" id="ft-${p.id}" accept="image/*" data-img="prod" data-i="${p.id}" aria-label="Foto de ${esc(p.nome)}"></label>
     <input type="text" id="nm-${p.id}" data-p="nome" data-i="${p.id}" value="${esc(p.nome)}" maxlength="60" autocomplete="off" aria-label="Nome do produto">
     ${[['custo','cu','Custo'],['preco','pr','Preço']].map(([k, id, t]) => `<div class="mini"><span>${t}</span><div class="din"><span>R$</span><input type="text" id="${id}-${p.id}" data-p="${k}" data-i="${p.id}" value="${p[k] == null ? '' : num(p[k])}" ${k === 'custo' ? 'placeholder="?"' : ''} inputmode="decimal" autocomplete="off" aria-label="${t} de ${esc(p.nome)}"></div></div>`).join('')}
     <div class="mini" id="lu-${p.id}">${ganho(p)}</div>
     <label class="sw"><input type="checkbox" id="disp-${p.id}" data-p="disp" data-i="${p.id}" ${p.disp ? 'checked' : ''} aria-label="${esc(p.nome)} disponível"><span>${p.disp ? 'À venda' : 'Esgotado'}</span></label>
-    <div class="ac"><button class="b ico nu" data-a="editProd" data-i="${p.id}" aria-label="Editar tudo de ${esc(p.nome)}">${ic('lapis')}</button><button class="b ico nu" data-a="dupProd" data-i="${p.id}" aria-label="Duplicar ${esc(p.nome)}">${ic('copia')}</button><button class="b ico nu del" data-a="delProd" data-i="${p.id}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : ''; }).join('');
+    <div class="ac"><button class="b ico nu" data-a="editProd" data-i="${p.id}" aria-label="Editar tudo de ${esc(p.nome)}">${ic('lapis')}</button><button class="b ico nu" data-a="dupProd" data-i="${p.id}" aria-label="Duplicar ${esc(p.nome)}">${ic('copia')}</button><button class="b ico nu del" data-a="delProd" data-i="${p.id}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : ''}</div>`; }).join('');
 }
 const mini = p => p.foto ? `<span class="sem"><img src="${esc(p.foto)}" alt=""></span>` : `<span class="sem" aria-hidden="true">${esc((p.nome.trim()[0] || '').toUpperCase())}</span>`;
 const ABP = [['cardapio','Produtos'],['estoque','Estoque']];
@@ -758,8 +786,8 @@ const leUsa = (d, e) => db.ing.flatMap(x => { const t = String(d['usa' + x.id] ?
 function telaCardapio() {
   const r = ui.rap;
   return `${abas('cardapio', ABP)}<div class="topo"><p class="soft">Mude nome, custo, preço e foto direto na lista. Salva sozinho.</p></div>
-  <form class="caixa rapido" data-s="rapido" novalidate><label>Novo produto<input id="r-nome" data-r="nome" value="${esc(r.nome)}" maxlength="60" autocomplete="off"></label><label>Custo (R$)<input id="r-custo" data-r="custo" value="${esc(r.custo)}" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label>Preço (R$)<input id="r-preco" data-r="preco" value="${esc(r.preco)}" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><label>Categoria<input id="r-cat" data-r="cat" value="${esc(r.cat)}" list="cats" maxlength="30" autocomplete="off"></label><button class="b go">${ic('mais')}Adicionar</button></form>${datal()}
-  <div class="row"><div class="campo grow" style="flex-basis:200px">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div><button class="b" data-a="reajuste" ${db.prod.length ? '' : 'disabled'}>${ic('pct')}Reajustar preços</button></div>
+  <form class="caixa rapido" data-s="rapido" novalidate><label>Novo produto<input id="r-nome" data-r="nome" value="${esc(r.nome)}" maxlength="60" autocomplete="off"></label><label>Custo (R$)<input id="r-custo" data-r="custo" value="${esc(r.custo)}" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label>Preço (R$)<input id="r-preco" data-r="preco" value="${esc(r.preco)}" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><label>Categoria<input id="r-cat" data-r="cat" value="${esc(r.cat)}" list="cats" maxlength="120" placeholder="Ex.: Crepes > Doce" autocomplete="off"></label><button class="b go">${ic('mais')}Adicionar</button></form>${datal()}
+  <div class="row"><div class="campo grow" style="flex-basis:200px">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div><button class="b" data-a="reajuste" ${db.prod.length ? '' : 'disabled'}>${ic('pct')}Reajustar preços</button><button class="b" data-a="novaSub" data-i="">${ic('mais')}Categoria</button></div>
   <div id="grade">${listaProd()}</div>`;
 }
 
@@ -1331,8 +1359,9 @@ function cupom(v) {
 const J = {
   item: d => `<form data-s="salvaItem" novalidate>${cab(d.novo ? 'Item avulso' : esc(d.titulo))}${d.novo ? campo(d, 'nome', 'O que é', 'maxlength="60" autofocus placeholder="Ex.: Bacon extra"') : ''}<div class="duas">${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal" placeholder="0,00"')}${campo(d, 'q', 'Quantidade', 'type="number" min="1" max="999" inputmode="numeric"')}</div>${d.novo ? campo(d, 'custo', 'Quanto custa para você? (opcional)', 'inputmode="decimal" placeholder="0,00"') : ''}
     <div class="f"><label for="f-obs">Observação</label><textarea id="f-obs" data-f="obs" maxlength="120" placeholder="Ex.: sem cebola" ${d.novo ? '' : 'autofocus'}>${esc(d.obs)}</textarea></div>${d.novo ? '' : '<p class="soft small">O preço muda só neste pedido, não no cardápio.</p>'}<button class="b go alto">${d.novo ? 'Lançar' : 'Salvar'}</button></form>`,
+  sub: d => `<form data-s="salvaSub" novalidate>${cab(d.em ? 'Nova subcategoria' : 'Nova categoria')}${d.em ? `<p class="soft">Dentro de <strong>${esc(d.em)}</strong></p>` : ''}${campo(d, 'nome', 'Nome', `maxlength="30" autofocus placeholder="${d.em ? 'Ex.: Doce' : 'Ex.: Crepes'}"`, 'Depois, ponha produtos ou outras subcategorias dentro dela.')}<button class="b go alto">Criar</button></form>`,
   prod: d => `<form data-s="salvaProd" novalidate>${cab('Editar produto')}<div class="imgs"><div class="pv">${d.foto ? `<img src="${esc(d.foto)}" alt="" style="object-fit:cover">` : ic('foto')}</div><div class="row"><label class="b up">${d.foto ? 'Trocar foto' : 'Escolher foto'}<input type="file" id="f-foto" accept="image/*" data-img="dlg" aria-label="Foto do produto"></label>${d.foto ? '<button type="button" class="b del" data-a="tiraImg" data-i="dlg">Tirar</button>' : ''}</div></div>
-    ${campo(d, 'nome', 'Nome', 'maxlength="60"')}<div class="duas">${campo(d, 'custo', 'Custo (R$)', 'inputmode="decimal"', 'Quanto você gasta para fazer ou comprar um.')}${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal"')}</div>${campo(d, 'cat', 'Categoria', 'list="cats" maxlength="30"')}${campo(d, 'desc', 'Descrição (opcional)', 'maxlength="90"')}
+    ${campo(d, 'nome', 'Nome', 'maxlength="60"')}<div class="duas">${campo(d, 'custo', 'Custo (R$)', 'inputmode="decimal"', 'Quanto você gasta para fazer ou comprar um.')}${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal"')}</div><div class="f"><label for="f-cat">Categoria</label><select id="f-cat" data-f="cat" data-re>${opsCat(d.cat)}<option value="+" ${d.cat === '+' ? 'selected' : ''}>Criar outra…</option></select></div>${d.cat === '+' ? campo(d, 'nova', 'Nome da categoria nova', 'maxlength="120" placeholder="Ex.: Crepes > Doce"', 'O sinal > cria uma dentro da outra.') : ''}${campo(d, 'desc', 'Descrição (opcional)', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="f-disp" data-f="disp" ${d.disp ? 'checked' : ''}>Disponível para vender</label>
     <details ${d.ncm || d.cfop ? 'open' : ''}><summary>Dados para a nota fiscal</summary><div class="duas">${campo(d, 'ncm', 'NCM', 'inputmode="numeric" maxlength="10"')}${campo(d, 'cfop', 'CFOP', 'inputmode="numeric" maxlength="5"')}</div><p class="soft small">O contador passa esses códigos. Dá para preencher depois.</p></details><button class="b go alto">Salvar</button></form>`,
   ajuste: d => `<form data-s="salvaAj" novalidate>${cab('Ajustar tamanho')}<div class="tv aj" id="aj-tv"><iframe id="aj" src="painel.html?previa&ajuste=${encodeURIComponent(d.i)}" title="Como fica no painel"></iframe></div>
@@ -1340,8 +1369,8 @@ const J = {
     <div class="f"><label for="aj-tam">Tamanho: <output id="aj-pct"></output></label><input type="range" id="aj-tam" data-aj min="0" max="100" step="any"></div>
     <div class="row ajb"><button type="button" class="b" id="aj-inteira" data-a="ajPoe" data-i="0" aria-pressed="false">Mostrar inteira</button><button type="button" class="b" id="aj-cobre" data-a="ajPoe" data-i="1" aria-pressed="false">Preencher a tela</button><button type="button" class="b" data-a="ajPoe" data-i="meio">Centralizar</button></div>
     <div class="pe">${d.tinha ? '<button type="button" class="b" data-a="ajTira">Tirar ajuste</button>' : '<button type="button" class="b" data-a="x">Cancelar</button>'}<button class="b go">Salvar</button></div></form>`,
-  cat: d => `<form data-s="salvaCat" novalidate>${cab('Renomear categoria')}${campo(d, 'nome', 'Nome', 'maxlength="30" autofocus')}<button class="b go alto">Salvar</button></form>`,
-  reaj: d => `<form data-s="reajusta" novalidate>${cab('Reajustar preços')}<div class="duas"><div class="f"><label for="f-cat">Onde</label><select id="f-cat" data-f="cat"><option value="">Cardápio todo</option>${cats().map(c => `<option ${d.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>${campo(d, 'pct', 'Porcentagem', 'inputmode="text" placeholder="10" autofocus')}</div><p class="soft small">Use menos para baixar, como -5.</p>
+  cat: d => { const l = nos(), eu = decifra(d.de), alt = Math.max(...l.filter(x => dentro(decifra(x.k), d.de)).map(x => x.n)) - eu.length + 2, cheia = db.prod.some(p => dentro(rumo(p), d.de)); return `<form data-s="salvaCat" novalidate>${cab('Editar categoria')}${campo(d, 'nome', 'Nome', 'maxlength="30" autofocus')}<div class="f"><label for="f-em">Fica dentro de</label><select id="f-em" data-f="em"><option value="">Nenhuma, é principal</option>${opsCat(d.em, l.filter(x => !dentro(decifra(x.k), d.de) && x.n + 1 + alt <= NIV))}</select></div><p class="soft small">Os produtos e as subcategorias vão junto.</p><div class="pe">${eu.length > 1 || !cheia ? `<button type="button" class="b del" data-a="delCat" data-i="${esc(d.de)}">Excluir</button>` : ''}<button class="b go">Salvar</button></div></form>`; },
+  reaj: d => `<form data-s="reajusta" novalidate>${cab('Reajustar preços')}<div class="duas"><div class="f"><label for="f-cat">Onde</label><select id="f-cat" data-f="cat"><option value="">Cardápio todo</option>${opsCat(d.cat)}</select></div>${campo(d, 'pct', 'Porcentagem', 'inputmode="text" placeholder="10" autofocus')}</div><p class="soft small">Use menos para baixar, como -5. Os adicionais não mudam.</p>
     <label class="sw"><input type="checkbox" id="f-arr" data-f="arr" ${d.arr ? 'checked' : ''}>Arredondar de 50 em 50 centavos</label><button class="b go alto">Reajustar</button></form>`,
   aviso: d => `<div class="dl">${cab(d.t)}<p>${d.p}</p><div class="pe"><button class="b go" data-a="x" autofocus>Entendi</button></div></div>`,
   conf: d => `<div class="dl">${cab(d.t)}<p>${d.p}</p><div class="pe"><button class="b" data-a="x" autofocus>Voltar</button><button class="b go" data-a="${d.a}" data-i="${esc(d.i)}">${d.b}</button></div></div>`,
@@ -1464,10 +1493,14 @@ const A = {
   cobrar: i => { const c = com(i); cobra([c], 'Cobrar'); },
   cobraMesa: () => cobra(db.com.filter(c => c.mesa === ui.mesa && !c.pago), 'Fechar ' + esc(lugar(ui.mesa))),
   receb: i => { ui.dlg.recebido = num(+i); janela(); },
-  editProd: i => { const p = pro(i); janela({j:'prod', ...p, preco:num(p.preco), custo:p.custo == null ? '' : num(p.custo)}); },
+  editProd: i => { const p = pro(i); janela({j:'prod', ...p, ...deUsa(p), cat:chv(rumo(p)), nova:'', preco:num(p.preco), custo:p.custo == null ? '' : num(p.custo)}); },
   dupProd: i => { const p = pro(i), n = {...p, id:db.prox++, nome:p.nome + ' (cópia)', est:null}; db.prod.splice(db.prod.indexOf(p) + 1, 0, n); muda(); const e = $('#nm-' + n.id); e?.focus(); e?.select(); },
   delProd: i => { const p = pro(i), k = db.prod.indexOf(p); db.prod.splice(k, 1); muda(); avisa(p.nome + ' excluído', () => db.prod.splice(k, 0, p)); },
-  renCat: i => janela({j:'cat', de:i, nome:i}),
+  renCat: i => { const c = decifra(i); janela({j:'cat', de:i, nome:c.at(-1), em:chv(c.slice(0, -1))}); },
+  novaSub: i => janela({j:'sub', em:i, nome:''}),
+  novoEm: i => { ui.rap.cat = i; tela(); $('#r-nome').scrollIntoView({block:'center'}); $('#r-nome').focus({preventScroll:true}); },
+  /* o que estava dentro sobe um nível */
+  delCat: i => { const pai = decifra(i).slice(0, -1), volta = levaCat(i, pai); if (pai.length && !db.temas.some(c => chv(c) === chv(pai))) db.temas = [...db.temas, pai]; janela(null); muda(); avisa('Categoria excluída', volta); },
   reajuste: () => janela({j:'reaj', cat:'', pct:'', arr:true}),
   pnTela: i => { $('#tv').classList.toggle('pe-tv', i === 'pe'); document.querySelectorAll('[data-a=pnTela]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i)); },
   pnAjusta: i => { const m = db.loja.pnMidia.find(m => m.id === i); if (m) janela({j:'ajuste', i, tinha:!!m.aj, aj:null}); },
@@ -1525,13 +1558,15 @@ function poeAj(aj, t) { const i = ui.dlg.i, m = db.loja.pnMidia.find(m => m.id =
 const S = {
   salvaAj: d => d.aj ? poeAj(d.aj, 'Tamanho salvo') : janela(null),
   rapido: d => { const r = ui.rap, e = errosProd(r); const k = ['nome', 'custo', 'preco'].find(x => e[x]); if (k) { avisa(e[k]); return $('#r-' + k).focus(); }
-    const p = {id:db.prox++, nome:r.nome.trim(), cat:r.cat.trim() || 'Outros', preco:cent(r.preco), custo:valorOuNada(r.custo), desc:'', foto:'', disp:true, est:null, min:5, ncm:'', cfop:''}; db.prod.push(p); ui.rap = {nome:'', custo:'', preco:'', cat:r.cat}; ui.q = ''; muda(); $('#r-nome').focus(); avisa(p.nome + ' adicionado', () => db.prod.splice(db.prod.indexOf(p), 1)); },
+    const c = acerta(emPartes(r.cat)); if (!c.length) c.push('Outros'); const p = {id:db.prox++, nome:r.nome.trim(), cat:c[0], ...(c.length > 1 && {sub:c.slice(1)}), preco:cent(r.preco), custo:valorOuNada(r.custo), desc:'', foto:'', disp:true, est:null, min:5, ncm:'', cfop:''}; db.prod.push(p); ui.rap = {nome:'', custo:'', preco:'', cat:r.cat.trim() && chv(c)}; ui.q = ''; muda(); $('#r-nome').focus(); avisa(p.nome + ' adicionado', () => db.prod.splice(db.prod.indexOf(p), 1)); },
   salvaItem: d => { const e = {}, q = parseInt(d.q), preco = cent(d.preco); if (d.novo && !d.nome.trim()) e.nome = 'Escreva o que é.'; if (isNaN(preco)) e.preco = 'Digite um preço, como 12,50.'; if (!(q > 0)) e.q = 'Pelo menos 1.'; if (d.novo && d.custo.trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor ou deixe vazio.'; if (falha(d, e)) return;
     const c = rota().c, n = {nome:d.nome.trim(), preco, q, obs:d.obs.trim()}; d.novo ? c.itens.push({pid:0, custo:valorOuNada(d.custo), ...n}) : Object.assign(c.itens[d.i], n); if (d.novo) c.status = 'preparo'; janela(null); atualizaConta(c); if (!d.novo) avisaEst(pro(c.itens[d.i].pid)); },
-  salvaProd: d => { const e = errosProd(d); if (!d.cat.trim()) e.cat = 'Escolha ou crie uma categoria.'; if (falha(d, e)) return; const p = pro(d.id), antes = {...p};
-    Object.assign(p, {nome:d.nome.trim(), cat:d.cat.trim(), preco:cent(d.preco), custo:valorOuNada(d.custo), desc:d.desc.trim(), foto:d.foto || '', disp:d.disp, ncm:d.ncm, cfop:d.cfop}); if (!salva()) return Object.assign(p, antes); janela(null); tela(); avisa('Produto salvo', () => Object.assign(p, antes)); },
-  salvaCat: d => { const n = d.nome.trim(); if (falha(d, n ? {} : {nome:'Escreva o nome.'})) return; const l = db.prod.filter(p => p.cat === d.de); l.forEach(p => p.cat = n); if (ui.rap.cat === d.de) ui.rap.cat = n; janela(null); muda(); avisa('Categoria renomeada', () => l.forEach(p => p.cat = d.de)); },
-  reajusta: d => { const x = parseFloat(String(d.pct).replace(',', '.')); if (falha(d, x && x > -100 && x <= 500 ? {} : {pct:'Digite um número, como 10 ou -5.'})) return; const l = db.prod.filter(p => !d.cat || p.cat === d.cat), antes = l.map(p => p.preco);
+  salvaProd: d => { const e = errosProd(d), usa = leUsa(d, e), c = d.cat === '+' ? acerta(emPartes(d.nova)) : decifra(d.cat); if (!c.length) e.nova = 'Escreva o nome da categoria.'; if (falha(d, e)) return; const p = pro(d.id), antes = {...p}, volta = () => { delete p.sub; Object.assign(p, antes); };
+    Object.assign(p, {nome:d.nome.trim(), preco:cent(d.preco), custo:valorOuNada(d.custo), desc:d.desc.trim(), foto:d.foto || '', disp:d.disp, ncm:d.ncm, cfop:d.cfop, usa}); poeRumo(p, c); if (!salva()) return volta(); janela(null); tela(); avisa('Produto salvo', volta); },
+  salvaSub: d => { const [nome] = emPartes(d.nome), c = nome ? acerta([...(d.em ? decifra(d.em) : []), nome]) : []; if (falha(d, !nome ? {nome:'Escreva o nome.'} : nos().some(x => x.k === chv(c)) ? {nome:'Essa já existe.'} : {})) return;
+    const era = db.temas; db.temas = [...era, c]; ui.rap.cat = chv(c); ui.q = ''; janela(null); muda(); avisa(`${nome} criada`, () => db.temas = era); $(`[data-a=novoEm][data-i="${CSS.escape(chv(c))}"]`)?.focus(); },
+  salvaCat: d => { const [nome] = emPartes(d.nome); if (falha(d, nome ? {} : {nome:'Escreva o nome.'})) return; const pai = d.em ? decifra(d.em) : [], c = chao(nome) === chao(decifra(d.de).at(-1)) && chv(pai) === chv(decifra(d.de).slice(0, -1)) ? [...pai, nome] : acerta([...pai, nome]), volta = levaCat(d.de, c); janela(null); muda(); avisa('Categoria salva', volta); },
+  reajusta: d => { const x = parseFloat(String(d.pct).replace(',', '.')); if (falha(d, x && x > -100 && x <= 500 ? {} : {pct:'Digite um número, como 10 ou -5.'})) return; const l = db.prod.filter(p => !d.cat || dentro(rumo(p), d.cat)), antes = l.map(p => p.preco);
     l.forEach(p => { const v = p.preco * (1 + x / 100); p.preco = Math.max(1, d.arr ? Math.max(50, Math.round(v / 50) * 50) : Math.round(v)); }); janela(null); muda(); avisa(plural(l.length, 'preço reajustado', 'preços reajustados'), () => l.forEach((p, i) => p.preco = antes[i])); },
   abre: () => abreCom(totAb()),
   salvaRepor: d => { const p = coisa(d.i), q = p.un ? qtde(d.q) : inteiro(d.q); if (falha(d, q > 0 ? {} : {q:'Digite um número, como 24.'})) return; const antes = p.est ?? null, base = antes == null ? preso(p) : Math.max(antes, preso(p)); p.est = redondo(base + q); janela(null); muda(); avisa(`${p.nome}: agora tem ${comUn(p, livre(p))}`, () => p.est = antes); },
@@ -1607,7 +1642,7 @@ document.addEventListener('keydown', e => {
   const t = e.target, digita = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
   if (e.key === 'Enter' && t.dataset.ab) { e.preventDefault(); const l = [...document.querySelectorAll('[data-ab]')]; (l[l.indexOf(t) + 1] || $('#ab-go')).focus(); return; }
   if (e.key === 'Enter' && t.dataset.p) { e.preventDefault(); const l = [...document.querySelectorAll(`[data-p="${t.dataset.p}"]`)], n = l[l.indexOf(t) + 1]; n ? n.focus() : t.blur(); return; }
-  if (e.key === 'Enter' && t.id === 'busca' && rota().v === 'pedido') { e.preventDefault(); const p = ui.q.trim() && achados().find(x => x.disp); if (p) { A.add(p.id); ui.q = t.value = ''; $('#grade').innerHTML = grade(rota().c); } return; }
+  if (e.key === 'Enter' && t.id === 'busca' && rota().v === 'pedido') { e.preventDefault(); const q = chao(ui.q.trim()), l = q ? achados().filter(x => x.disp) : [], p = l.find(x => chao(x.nome).includes(q)) || l[0]; if (p) { ui.q = t.value = ''; $('#grade').innerHTML = grade(rota().c); A.add(p.id); } return; }
   if (digita || e.ctrlKey || e.metaKey || e.altKey || $('#dlg').open) return;
   if (e.key.toLowerCase() === 'n') { e.preventDefault(); A.novo(); } else if (e.key === '/' && $('#busca')) { e.preventDefault(); $('#busca').focus(); }
 });
