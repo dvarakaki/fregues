@@ -55,6 +55,7 @@ ptbr.ClickNext=
 ptbr.WizardInstalling=Instalando
 ptbr.InstallingLabel=Só um instante.
 ptbr.FinishedHeadingLabel=Tudo pronto
+ptbr.ConfirmUninstall=Remover o Freguês deste computador?%n%nOs dados da loja continuam guardados, para o caso de instalar de novo.
 
 [CustomMessages]
 ptbr.Abrir=Abrir o Freguês agora
