@@ -180,22 +180,22 @@ textarea{resize:vertical;min-height:76px}
 .cols li:hover i{background:color-mix(in oklab,var(--ac) 78%,var(--card))}.cols li:last-child i{background:var(--ac)}.cols li:last-child{color:var(--ink);font-weight:650}
 
 /* meu dia */
-.frase{font-size:20px;line-height:1.4;font-weight:600;max-width:62ch;margin:0 0 18px}
-.dia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.dia>section{padding:18px;display:grid;gap:12px}
-#tempo{grid-column:1/-1}
-.horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:6px}
-.horas>div{display:grid;justify-items:center;gap:3px;padding:10px 2px;border-radius:8px;background:var(--fill);font-size:15px}
-.horas b{font-size:18px}.horas .molha{background:light-dark(#dbe8ff,#1c3157);color:light-dark(#14356f,#cfe0ff)}
-.dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:12px}
-.dias>div{display:grid;justify-items:center;gap:3px;font-size:15px}.dias>div>:first-child{font-weight:600}.dias>div>:last-child{color:var(--soft);white-space:nowrap}
-.datas{list-style:none;margin:0;padding:0}.datas li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;padding:6px 0;border-top:1px solid var(--line)}
-.datas li:first-child{border:0}.datas .q{font-weight:700}
-.nova{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nova input:first-child{grid-column:1/-1}
-
-/* estoque */
-.lista.e>div{grid-template-columns:minmax(0,1fr) 104px 104px auto}.lista.e .mini input{width:100%}.lista.e>div>.b{align-self:end}
-.repor{list-style:none;margin:0;padding:0}.repor li{display:flex;align-items:center;gap:12px;min-height:54px;padding:5px 0;border-top:1px solid var(--line)}.repor li:first-child{border-top:0}.repor li>div{flex:1;min-width:0}
-.prods .pr.pouco{color:var(--wait);font-weight:600}.prods .pr.zero{color:var(--bad);font-weight:600}
+.frase{font-size:18px;line-height:1.45;max-width:68ch;margin:-12px 0 22px;color:var(--soft)}
+.dia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dia.ab{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.baixo{margin-top:16px}.lad{display:grid;gap:16px;grid-template-rows:auto 1fr}
+:is(.dia,.lad)>section{padding:20px;display:grid;gap:14px;align-content:start}
+.par{display:flex;flex-wrap:wrap;gap:10px 40px}.par>div:first-child .big{font-size:clamp(40px,4.6vw,58px)}.par>div:last-child{align-self:end}
+.horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:4px;padding-bottom:12px;background-position:bottom}
+.horas>div{display:grid;justify-items:center;gap:4px;padding:10px 2px;border-radius:var(--rc);font-size:14px;color:var(--soft)}
+.horas b{font-size:24px;font-weight:700;font-stretch:88%;line-height:1.1;color:var(--ink)}.horas svg{width:26px;height:26px;color:var(--ink)}
+.horas .molha{background:var(--agua);color:var(--agua-t)}.horas .molha :is(b,svg){color:inherit}
+.regua.horas{background-size:100% 1px,100% 9px,100% 5px;background-position:0 100%}
+.dias>div{display:grid;grid-template-columns:minmax(0,1fr) 24px 92px 88px;gap:8px;align-items:center;min-height:36px;font-size:15px}.dias>div>:first-child{font-weight:600}.dias>div>:nth-child(n+3){text-align:right;white-space:nowrap}.dias>div>:last-child{color:var(--soft)}
+.datas,.repor{list-style:none;margin:-6px 0 0;padding:0}.datas li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 0}
+.datas .q{display:grid;place-items:center;align-content:center;height:52px;border-radius:12px;background:var(--fill);font-size:13px;line-height:1.1;color:var(--soft);font-weight:600}.datas .q b{font-size:22px;font-weight:750;font-stretch:85%;color:var(--ink)}
+.datas .ja .q{background:var(--ac);color:var(--on)}.datas .ja .q b{color:inherit}
+.nova+p{margin-top:10px}.nova{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nova input:first-child{grid-column:1/-1}
+.repor li{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0}.repor li+li{border-top:1px solid var(--line)}.repor li>div{flex:1;min-width:0}
 
 /* contagem de cédulas e moedas */
 dialog:has(.cont){width:min(860px,calc(100vw - 24px))}
