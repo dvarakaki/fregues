@@ -20,7 +20,7 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 </div>
 
 > [!NOTE]
-> O Freguês é um **protótipo** e funciona **sem internet**. Não há servidor, banco de dados nem login: tudo fica salvo no próprio computador. A nota fiscal é só uma simulação, sem valor fiscal.
+> O Freguês funciona **sem internet**. Não há servidor, banco de dados nem login: tudo fica salvo no próprio computador. A nota fiscal ainda é só uma simulação, sem valor fiscal.
 
 ## O que já faz
 
