@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Passa a Régua</title>
-<meta name="claude:search" content="Protótipo de sistema de gestão para food truck, lanchonete e loja pequena, em português. A tela Meu dia mostra previsão do tempo no horário de trabalho, datas importantes, vendas e lucro. Abre e fecha o caixa, lança pedidos, abre e fecha mesas e comandas, registra a forma de pagamento e simula a nota fiscal. O cardápio é editado na lista e cada loja põe nome, logo, fotos e cor. Visual neutro. PDV, frente de caixa, comanda.">
+<meta name="claude:search" content="Protótipo de sistema de gestão para food truck, lanchonete e loja pequena, em português. A tela inicial mostra as próximas chamadas, o dinheiro do dia, notícias, previsão do tempo no horário de trabalho, datas importantes, vendas e lucro. Abre e fecha o caixa, lança pedidos, abre e fecha mesas e comandas, registra a forma de pagamento e simula a nota fiscal. O cardápio é editado na lista e cada loja põe nome, logo, fotos e cor. Visual neutro. PDV, frente de caixa, comanda.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
 <style>
@@ -503,8 +503,7 @@ function telaPedidos() {
   let l = ui.mesa === null ? todos : naMesa(ui.mesa); const deve = aberto(l);
   const seg = [['todas','Todos'],['preparo','Em preparo'],['pronta','Prontos']].map(([k, t]) => `<button data-a="st" data-i="${k}" aria-pressed="${ui.st === k}">${t} ${k === 'todas' ? l.length : l.filter(c => c.status === k).length}</button>`).join('');
   if (ui.st !== 'todas') l = l.filter(c => c.status === ui.st);
-  return `${db.loja.capa ? `<img class="capa" src="${esc(db.loja.capa)}" alt="Foto da loja">` : ''}
-  <div class="topo row fim"><h1>Pedidos abertos</h1><p class="vale soft">A receber<b style="color:var(--ink)">${din(aberto(todos))}</b></p></div>
+  return `<div class="topo row fim"><h1>Pedidos abertos</h1><p class="vale soft">A receber<b style="color:var(--ink)">${din(aberto(todos))}</b></p></div>
   ${db.caixa ? '' : `<p class="dica row" style="margin-bottom:14px"><span class="grow">O caixa está fechado.</span><a href="#caixa">Abrir caixa</a></p>`}
   ${maior ? `<div class="mesas"><button data-a="mesa" data-i="" aria-pressed="${ui.mesa === null}">Todos<b>${todos.length}</b></button>${tile(0)}${Array.from({length:maior}, (_, i) => tile(i + 1)).join('')}</div>` : ''}
   <div class="row fim"><div class="seg" role="group" aria-label="Filtrar por situação">${seg}</div>${ui.mesa ? `<button class="b" data-a="novo" data-i="${ui.mesa}">${ic('mais')}Outro pedido na mesa ${ui.mesa}</button><button class="b go" data-a="cobraMesa" ${deve ? '' : 'disabled'}>Fechar mesa: ${din(deve)}</button>` : ''}</div>
@@ -612,7 +611,7 @@ function telaCaixa() {
   ${fs.length ? `<h2 class="cat">Caixas anteriores</h2><div class="caixa lista h">${fs.map(f => `<div><div><strong>${maiu(semana(f.abriu))}, ${ddmm(f.abriu)}</strong><p class="soft small">${hora(f.abriu)} às ${hora(f.fechou)}, contou ${din(f.contado)}</p></div>${sobra(f.contado - f.esperado)}<button class="b" data-a="verCaixa" data-i="${f.id}">Ver</button></div>`).join('')}</div>` : ''}`;
 }
 
-/* ---------- meu dia ---------- */
+/* ---------- início ---------- */
 const ddmm = t => new Date(t).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'});
 const semana = t => new Date(t).toLocaleDateString('pt-BR', {weekday:'long'}).replace('-feira', '');
 const maiu = t => t[0].toUpperCase() + t.slice(1);
@@ -724,22 +723,27 @@ function cartaoChamadas() {
 
 function cartaoEst() {
   const l = repor(), usa = db.prod.some(temEst); if (!db.prod.length) return '';
-  return `<section class="caixa"><div class="row fim"><h2>Estoque</h2><a class="lk" href="#estoque">${usa ? 'Ver estoque' : 'Pôr quantidades'}${ic('vai')}</a></div>${!usa ? '<p class="soft">Ponha a quantidade dos produtos para eu avisar quando estiver acabando.</p>' : !l.length ? '<p>Nada acabando agora.</p>' : `<ul class="repor">${l.slice(0, 5).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></li>`).join('')}</ul>${l.length > 5 ? `<p class="soft small">E mais ${l.length - 5}.</p>` : ''}`}</section>`;
+  return `<section class="caixa" style="--o:4"><div class="row fim"><h2>Estoque</h2><a class="lk" href="#estoque">${usa ? 'Ver estoque' : 'Pôr quantidades'}${ic('vai')}</a></div>${!usa ? '<p class="soft">Ponha a quantidade dos produtos para eu avisar quando estiver acabando.</p>' : !l.length ? '<p>Nada acabando agora.</p>' : `<ul class="repor">${l.slice(0, 5).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></li>`).join('')}</ul>${l.length > 5 ? `<p class="soft small">E mais ${l.length - 5}.</p>` : ''}`}</section>`;
 }
 function telaDia() {
   const ini = inicio(Date.now()), dias = Array.from({length:8}, (_, i) => maisDias(ini, -i)), tot = dias.map((d, i) => db.vendas.filter(v => v.em >= d && v.em < maisDias(d, 1)).reduce((s, v) => s + v.total, 0));
   const a = apura(entre(db.vendas, ini), entre(db.movs, ini)), n = a.n, cx = db.caixa, mx = Math.max(1, ...tot.slice(0, 7)), deve = db.com.filter(c => !c.pago).reduce((s, c) => s + soma(c.itens), 0), ds = datas().filter((d, i, l) => d[3] || l.findIndex(x => x[1] === d[1]) === i), f = frase(), madruga = new Date(ini).setHours(0, 0, 0, 0) !== meiaNoite();
-  return `<div class="topo"><h1>${maiu(new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}))}</h1></div><p class="frase" id="frase" ${f ? '' : 'hidden'}>${esc(f)}</p>
-  <div class="dia ab"><section class="caixa"><div class="row fim"><h2>Vendas e lucro</h2><a class="lk" href="#vendas">Ver todas${ic('vai')}</a></div>
-    <div><div class="par"><div><p class="soft">${madruga ? `Vendido ${semana(ini)}, até as ${db.loja.vira}h` : 'Vendido hoje'}</p><p class="big">${din(tot[0])}</p></div><div><p class="soft">Lucro</p>${lucroGrande(a)}</div></div><p class="soft">${plural(n, 'venda', 'vendas')}${n ? ', média de ' + din(Math.round(tot[0] / n)) : ''}${tot[7] ? `. Há uma semana foram ${din(tot[7])} no dia todo.` : ''}</p></div>
-    <div><h3>Últimos 7 dias, em reais</h3><ul class="cols">${dias.slice(0, 7).map((d, i) => `<li title="${maiu(semana(d))}, ${ddmm(d)}: ${din(tot[i])}"><div><span>${Math.round(tot[i] / 100).toLocaleString('pt-BR')}</span><i style="--v:${tot[i] / mx}"></i></div><span>${!madruga && i === 0 ? 'Hoje' : maiu(semana(d)).slice(0, 3)}<br>${ddmm(d)}</span></li>`).reverse().join('')}</ul></div>
-    ${a.sabe && (n || a.gastos) ? `<details><summary>Como chegou nesse lucro</summary>${contaLucro(a)}</details>` : ''}${avisoCusto(a)}${deve ? `<p><a href="#pedidos">${din(deve)} a receber</a> em pedidos abertos</p>` : ''}</section>
-  <section class="caixa" id="tempo">${cartaoTempo()}</section></div>
-  <div class="dia ab baixo"><div class="lad"><section class="caixa"><div class="row fim"><h2>Caixa ${cx ? 'aberto' : 'fechado'}</h2>${cx ? `<a class="lk" href="#caixa">Ver caixa${ic('vai')}</a>` : ''}</div>${cx ? `<div><p class="soft">Deve ter na gaveta</p><p class="big">${din(gaveta(cx).deve)}</p><p class="soft">Aberto ${quando(cx.abriu)}</p></div><div class="pe"><button class="b" data-a="mov" data-i="gasto">Registrar gasto</button><button class="b" data-a="fechaCaixa">Fechar caixa</button></div>` : abreForm()}</section>
-  ${cartaoEst()}</div>
-  <section class="caixa"><h2>Datas importantes</h2><ul class="datas">${ds.slice(0, 5).concat(ds.slice(5).filter(d => d[3])).map(d => `<li class="${falta(d[0]) === 'hoje' ? 'ja' : ''}"><span class="q"><b>${new Date(d[0]).getDate()}</b>${new Date(d[0]).toLocaleDateString('pt-BR', {month:'short'}).replace('.', '')}</span><div><strong>${esc(d[1])}</strong><p class="soft small">${maiu(semana(d[0]))}, ${falta(d[0])}. ${d[2]}</p></div>${d[3] ? `<button class="b ico nu del" data-a="delData" data-i="${d[3]}" aria-label="Excluir ${esc(d[1])}">${ic('lixo')}</button>` : ''}</li>`).join('')}</ul>
+  const h = new Date().getHours(), oi = h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite', abertos = db.com.filter(c => !c.pago && c.itens.length).length;
+  return `${db.loja.capa ? `<img class="capa" src="${esc(db.loja.capa)}" alt="Foto da loja">` : ''}<div class="topo row fim"><h1>${oi}</h1><p class="soft">${maiu(new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}))}</p></div><p class="frase" id="frase" ${f ? '' : 'hidden'}>${esc(f)}</p>
+  ${cx ? '' : `<section class="caixa abre"><h2>O caixa está fechado</h2>${abreForm()}</section>`}
+  <section class="caixa kpis" aria-label="Dinheiro do dia"><div><h3 class="soft">${madruga ? `Vendido ${semana(ini)}, até as ${db.loja.vira}h` : 'Vendido hoje'}</h3><p class="big">${din(tot[0])}</p><p class="soft small">${plural(n, 'venda', 'vendas')}${tot[7] ? `. Há uma semana, ${din(tot[7])}` : ''}</p></div>
+    <div><h3 class="soft">Lucro</h3>${lucroGrande(a)}<p class="soft small">${n ? 'Média de ' + din(Math.round(tot[0] / n)) + ' por venda' : 'Aparece com a primeira venda'}</p></div>
+    <div><h3 class="soft">Na gaveta</h3><p class="big">${cx ? din(gaveta(cx).deve) : '-'}</p><p class="small"><a href="#caixa">${cx ? 'Ver caixa' : 'Caixa fechado'}</a></p></div>
+    <div><h3 class="soft">A receber</h3><p class="big">${din(deve)}</p><p class="small">${abertos ? `<a href="#pedidos">${plural(abertos, 'pedido aberto', 'pedidos abertos')}</a>` : '<span class="soft">Nada em aberto</span>'}</p></div></section>
+  <div class="ini"><div>${cartaoChamadas()}
+    <section class="caixa" id="noticias" style="--o:3">${cartaoNoticias()}</section>
+    <section class="caixa" style="--o:6"><div class="row fim"><h2>Últimos 7 dias, em reais</h2><a class="lk" href="#vendas">Ver vendas${ic('vai')}</a></div><ul class="cols">${dias.slice(0, 7).map((d, i) => `<li title="${maiu(semana(d))}, ${ddmm(d)}: ${din(tot[i])}"><div><span>${Math.round(tot[i] / 100).toLocaleString('pt-BR')}</span><i style="--v:${tot[i] / mx}"></i></div><span>${!madruga && i === 0 ? 'Hoje' : maiu(semana(d)).slice(0, 3)}<br>${ddmm(d)}</span></li>`).reverse().join('')}</ul>
+    ${a.sabe && (n || a.gastos) ? `<details><summary>Como chegou no lucro ${madruga ? 'de ' + semana(ini) : 'de hoje'}</summary>${contaLucro(a)}</details>` : ''}${avisoCusto(a)}</section></div>
+  <div><section class="caixa" id="tempo" style="--o:2">${cartaoTempo()}</section>
+    ${cartaoEst()}
+    <section class="caixa" style="--o:5"><h2>Datas importantes</h2><ul class="datas">${ds.slice(0, 4).concat(ds.slice(4).filter(d => d[3])).map(d => `<li class="${falta(d[0]) === 'hoje' ? 'ja' : ''}"><span class="q"><b>${new Date(d[0]).getDate()}</b>${new Date(d[0]).toLocaleDateString('pt-BR', {month:'short'}).replace('.', '')}</span><div><strong>${esc(d[1])}</strong><p class="soft small">${maiu(semana(d[0]))}, ${falta(d[0])}. ${d[2]}</p></div>${d[3] ? `<button class="b ico nu del" data-a="delData" data-i="${d[3]}" aria-label="Excluir ${esc(d[1])}">${ic('lixo')}</button>` : ''}</li>`).join('')}</ul>
     <details><summary>Adicionar uma data</summary><form class="nova" data-s="novaData" novalidate><input id="d-nome" data-n="nome" value="${esc(ui.nd.nome)}" maxlength="50" placeholder="Ex.: festa da cidade" aria-label="Nome da data" autocomplete="off"><input id="d-dia" data-n="d" type="date" value="${esc(ui.nd.d)}" aria-label="Dia"><button class="b">${ic('mais')}Adicionar</button></form>
-    <p class="soft small">Feriado da sua cidade ou estado e jogos não aparecem sozinhos: adicione aqui.</p></details></section></div>`;
+    <p class="soft small">Feriado da sua cidade ou estado e jogos não aparecem sozinhos: adicione aqui.</p></details></section></div></div>`;
 }
 
 function telaLoja() {
@@ -826,7 +830,7 @@ function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
   $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, pedidos:telaPedidos}[r.v]();
-  if (r.v === 'dia') { buscaTempo(); achaLocal(); }
+  if (r.v === 'dia') { buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
 function janela(d = ui.dlg) {
@@ -1037,7 +1041,7 @@ document.addEventListener('keydown', e => {
 $('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; });
 addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); });
 setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
-setInterval(() => { if (rota().v === 'dia' && !ui.cid.troca) { buscaTempo(); pintaTempo(); achaLocal(); } }, 3e5);
+setInterval(() => { if (rota().v === 'dia' && !ui.cid.troca) { buscaTempo(); pintaTempo(); achaLocal(); buscaNoticias(); } }, 3e5);
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ui);
