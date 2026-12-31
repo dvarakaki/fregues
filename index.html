@@ -641,7 +641,18 @@ const cobra = (l, titulo) => janela({j:'cobrar', ids:l.map(c => c.id), titulo, s
 const limpaVazios = fica => { db.com = db.com.filter(c => { const sai = c !== fica && !c.itens.length && !c.nome && !c.mesa; if (sai && c.senha === db.senha) db.senha--; return !sai; }); };
 const tiraCom = c => { const k = db.com.indexOf(c); db.com.splice(k, 1); return () => db.com.splice(k, 0, c); };
 
-const poeLocal = ({nome, lat, lon}) => { db.loja.local = {nome, lat:+lat.toFixed(2), lon:+lon.toFixed(2)}; ui.cid = {q:'', res:null, msg:'', troca:false}; salva(); pintaTempo(); buscaTempo(); };
+/* sem cidade escolhida à mão, a localização vem do aparelho: ao abrir e a cada 30 min, porque o ponto pode mudar */
+let achouEm = 0, achando = false, vez = 0;
+function achaLocal(pedido) {
+  const l = db.loja.local; if (achando || !pedido && (l?.fixa || Date.now() - achouEm < 18e5)) return;
+  const diz = m => { achando = false; if (!pedido && db.loja.local?.fixa) return; ui.cid.msg = db.loja.local && !ui.cid.troca ? 'Não consegui atualizar sua localização. Esta é a previsão do último lugar.' : m; pintaTempo(); };
+  if (!navigator.geolocation) { achouEm = Infinity; return diz('Este navegador não informa a localização. Digite a cidade.'); }
+  achando = true; if (!l || pedido) { ui.cid.msg = 'Procurando sua localização. Se o navegador perguntar, clique em Permitir.'; ui.cid.res = null; pintaTempo(); }
+  const eu = ++vez;
+  navigator.geolocation.getCurrentPosition(p => { if (eu !== vez) return; achando = false; achouEm = Date.now(); if (!pedido && (db.loja.local?.fixa || ui.cid.troca)) return; poeLocal({nome:'', lat:p.coords.latitude, lon:p.coords.longitude}); },
+    e => { if (eu !== vez) return; achouEm = Infinity; diz(e.code === 1 ? 'A localização não foi liberada. Libere no cadeado ao lado do endereço do site ou digite a cidade.' : 'Não consegui achar sua localização. Digite a cidade.'); }, {timeout:12000, maximumAge:6e5});
+}
+const poeLocal = ({nome, lat, lon, fixa = false}) => { db.loja.local = {nome, fixa, lat:+lat.toFixed(2), lon:+lon.toFixed(2)}; ui.cid = {q:'', res:null, msg:'', troca:false}; salva(); pintaTempo(); buscaTempo(); };
 
 const A = {
   x: () => janela(null),
@@ -677,14 +688,10 @@ const A = {
   verCaixa: i => janela({j:'verCx', i:+i}),
   reabre: () => { const c = db.caixas.pop(); db.caixa = {id:c.id, abriu:c.abriu, troco:c.troco}; janela(null); muda(); avisa('Caixa reaberto'); },
   trocaCid: () => { ui.cid = {q:'', res:null, msg:'', troca:true}; pintaTempo(); $('#cid')?.focus(); },
-  voltaTempo: () => { ui.cid.troca = false; pintaTempo(); },
+  voltaTempo: () => { ui.cid.troca = false; ui.cid.msg = ''; pintaTempo(); },
   tentaTempo: () => buscaTempo(),
-  escolheCid: i => { const r = ui.cid.res[i]; if (r) poeLocal(r); },
-  aqui: () => {
-    const diz = m => { ui.cid.msg = m; pintaTempo(); }; if (!navigator.geolocation) return diz('Este navegador não informa a localização. Digite a cidade.');
-    diz('Procurando você…');
-    navigator.geolocation.getCurrentPosition(p => poeLocal({nome:'', lat:p.coords.latitude, lon:p.coords.longitude}), e => diz(e.code === 1 ? 'A localização não foi liberada. Digite a cidade.' : 'Não consegui achar sua localização. Digite a cidade.'), {timeout:12000, maximumAge:6e5});
-  },
+  escolheCid: i => { const r = ui.cid.res[i]; if (r) { vez++; achando = false; poeLocal({...r, fixa:true}); } },
+  aqui: () => achaLocal(true),
   delData: i => { const l = db.loja.datas, k = l.findIndex(d => d.id == i), [d] = l.splice(k, 1); muda(); avisa(d.nome + ' excluída', () => l.splice(k, 0, d)); },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.', b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
