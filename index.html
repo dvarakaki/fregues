@@ -433,6 +433,7 @@ const CH = 'food-truck-v1';
 let db; try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db ||= exemplo();
 db.loja = {...lojaNova(), ...db.loja}; db.dia ||= new Date().toDateString(); db.movs ||= []; db.caixas ||= []; db.caixa ||= null;
+try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
 
 let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, troco:'', nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
