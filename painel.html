@@ -63,8 +63,12 @@ body.midia.cheia #topo{order:1}body.midia.cheia #marca2,body.midia.cheia #prepar
 /* chamada nova: três batidas lentas, no máximo uma por segundo */
 @keyframes bate{0%,100%{scale:1}40%{scale:1.07}}
 @keyframes acende{0%,100%{background:var(--cor)}40%{background:color-mix(in oklab,var(--cor) 72%,var(--on))}}
-#agora.nova{animation:acende 1s ease-out 3}#agora.nova .n{animation:bate 1s ease-out 3}
-@media(prefers-reduced-motion:reduce){#agora.nova,#agora.nova .n{animation:none}}
+@keyframes pisca{0%,100%{background:var(--cor);color:var(--on)}30%,60%{background:var(--on);color:var(--cor)}}
+@keyframes sobe{0%{translate:0 60cqh;opacity:0}}
+#agora.nova.pulsa{animation:acende 1s ease-out 3}#agora.nova.pulsa .n{animation:bate 1s ease-out 3}
+#agora.nova.pisca{animation:pisca 1.2s ease-in-out 3}
+#agora.nova.sobe .n{animation:sobe .7s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){#agora.nova,#agora.nova .n{animation:none!important}#midia>*{transition:none}}
 
 /* tela em pé: tablet ou celular */
 @media(max-aspect-ratio:1/1){
