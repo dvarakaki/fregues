@@ -13,14 +13,14 @@ namespace Fregues;
 /* os dados da loja em arquivo. Fica compactado porque é regravado a cada mudança; o gzip também acusa arquivo estragado.
    loja.json.gz      o que vale agora
    loja-anterior...  como estava uma gravação antes
-   Copias\           uma por dia */
+   Copias\           uma por dia, e uma antes de cada mudança que troca ou apaga tudo */
 static class Dados
 {
-    const int Dias = 30;
+    const int Dias = 30, Antes = 10;
     static readonly string Atual = Path.Combine(Programa.Pasta, "loja.json.gz");
     static readonly string Anterior = Path.Combine(Programa.Pasta, "loja-anterior.json.gz");
     static readonly string Copias = Path.Combine(Programa.Pasta, "Copias");
-    static readonly Regex NomeCopia = new(@"^\d{4}-\d\d-\d\d$");
+    static readonly Regex NomeCopia = new(@"^\d{4}-\d\d-\d\d(_\d{6}_antes)?$");
 
     /* um pedido por vez, na ordem em que a página mandou */
     static readonly object trava = new();
@@ -46,13 +46,16 @@ static class Dados
         _ => NomeCopia.IsMatch(nome) ? Abre(Path.Combine(Copias, nome + ".json.gz")) : null
     });
 
-    public static Task<bool> Grava(byte[] json) => NaFila(() =>
+    public static Task<bool> Grava(byte[] json, bool copiaAntes) => NaFila(() =>
     {
         if (json.Length < 2 || json[0] != '{' || json[json.Length - 1] != '}') throw new InvalidDataException("Os dados chegaram pela metade.");
         Directory.CreateDirectory(Copias);
         if (File.Exists(Atual))
-            /* falhar aqui não pode parar a loja */
-            try { Copia(DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        {
+            /* sem esta cópia não dá para voltar atrás, então aqui a falha impede a troca; a do dia não pode parar a loja */
+            if (copiaAntes) Copia(DateTime.Now.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture) + "_antes");
+            else try { Copia(DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
 
         /* grava ao lado e só depois troca: se faltar luz no meio, o arquivo que vale continua inteiro */
         var novo = Atual + ".novo";
@@ -71,7 +74,8 @@ static class Dados
         if (File.Exists(destino)) return;
         File.Copy(Atual, destino + ".novo", true);
         File.Move(destino + ".novo", destino);
-        foreach (var velha in Nomes().OrderByDescending(n => n, StringComparer.Ordinal).Skip(Dias).ToArray()) File.Delete(Path.Combine(Copias, velha + ".json.gz"));
+        var todas = Nomes().OrderByDescending(n => n, StringComparer.Ordinal).ToLookup(n => n.EndsWith("_antes"));
+        foreach (var velha in todas[false].Skip(Dias).Concat(todas[true].Skip(Antes))) File.Delete(Path.Combine(Copias, velha + ".json.gz"));
     }
 
     static IEnumerable<string> Nomes() => !Directory.Exists(Copias) ? [] :
