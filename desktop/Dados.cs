@@ -46,6 +46,9 @@ static class Dados
         _ => NomeCopia.IsMatch(nome) ? Abre(Path.Combine(Copias, nome + ".json.gz")) : null
     });
 
+    /* os nomes das cópias, da mais nova para a mais velha */
+    public static Task<string[]> Lista() => NaFila(() => Nomes().OrderByDescending(n => n, StringComparer.Ordinal).ToArray());
+
     public static Task<bool> Grava(byte[] json, bool copiaAntes) => NaFila(() =>
     {
         if (json.Length < 2 || json[0] != '{' || json[json.Length - 1] != '}') throw new InvalidDataException("Os dados chegaram pela metade.");
