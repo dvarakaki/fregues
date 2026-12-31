@@ -431,6 +431,7 @@ const contaGaveta = (c, g) => `<dl class="conta-l">${linha('Troco inicial', c.tr
 const quando = t => (meiaNoite(t) === meiaNoite() ? 'hoje' : meiaNoite(t) === maisDias(meiaNoite(), -1) ? 'ontem' : ddmm(t)) + ' às ' + hora(t);
 const sobra = d => d === 0 ? '<span class="st ok">Bateu certinho</span>' : d > 0 ? `<span class="st">Sobrou ${din(d)}</span>` : `<span class="st" style="color:var(--bad)">Faltou ${din(-d)}</span>`;
 const cats = () => [...new Set(db.prod.map(p => p.cat))];
+const TONS = [48,232,92,158,345,290,195,20], tom = k => TONS[Math.max(0, cats().indexOf(k)) % 8];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
 const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja'].includes(h) ? h : 'pedidos'}; };
