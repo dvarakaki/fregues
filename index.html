@@ -431,6 +431,9 @@ const somaCont = (c, l = VALE) => l.reduce((s, v) => s + v * (+c?.[v] || 0), 0);
 const quebra = t => { const c = {}; for (const v of VALE.slice(1)) { const n = Math.floor(t / v); if (n) { c[v] = n; t -= n * v; } } return c; };
 
 /* ---------- dados ---------- */
+/* fotos de exemplo, do Unsplash, abertas direto do site deles; cada loja troca pelas suas */
+const un = (id, w, h) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=70&auto=format`, CAPA = un('1561758033-d89a9ad46330', 1600, 640);
+const FOTOS = Object.fromEntries(Object.entries({'X-Burger':'1568901346375-23c9450c58cd', 'X-Salada':'1571091718767-18b5b1457add', 'X-Bacon':'1553979459-d2229ba7433b', 'X-Tudo':'1586190848861-99aa4a171e90', 'Smash duplo':'1607013251379-e6eecfffe234', 'Dog simples':'1541214113241-21578d2d9b62', 'Dog completo':'1619740455993-9e612b1af08a', 'Batata frita':'1576107232684-1279f390859f', 'Batata cheddar e bacon':'1573080496219-bb080dd4f877', 'Anéis de cebola':'1639024471283-03518883512d', 'Refrigerante lata':'1581636625402-29b2a704ef13', 'Água':'1616118132534-381148898bb4', 'Suco de laranja':'1600271886742-f049cd451bba', 'Brownie':'1606313564200-e75d5e30476c', 'Churros':'1624371414361-e670edf4898d'}).map(([n, id]) => [n, un(id, 480, 360)]));
 function exemplo() {
   const prod = [
     ['X-Burger','Lanches',2200,'Pão, hambúrguer 120 g e queijo'],['X-Salada','Lanches',2400,'Com alface, tomate e maionese da casa'],
@@ -439,7 +442,7 @@ function exemplo() {
     ['Batata frita','Porções',1800,'300 g'],['Batata cheddar e bacon','Porções',2700,'400 g'],['Anéis de cebola','Porções',2200,'10 unidades'],
     ['Refrigerante lata','Bebidas',700,'350 ml'],['Água','Bebidas',400,'500 ml'],['Suco de laranja','Bebidas',1000,'400 ml'],
     ['Brownie','Doces',1200,''],['Churros','Doces',1000,'Doce de leite']
-  ].map(([nome,cat,preco,desc], i) => ({id:i+1, nome, cat, preco, custo:[850,920,1130,1450,1280,450,680,520,980,700,320,120,380,480,null][i], desc, foto:'', disp:nome !== 'Anéis de cebola', est:{'Refrigerante lata':29, 'Água':4, 'Suco de laranja':9, 'Brownie':0}[nome] ?? null, min:5, ncm:'', cfop:''}));
+  ].map(([nome,cat,preco,desc], i) => ({id:i+1, nome, cat, preco, custo:[850,920,1130,1450,1280,450,680,520,980,700,320,120,380,480,null][i], desc, foto:FOTOS[nome] || '', disp:nome !== 'Anéis de cebola', est:{'Refrigerante lata':29, 'Água':4, 'Suco de laranja':9, 'Brownie':0}[nome] ?? null, min:5, ncm:'', cfop:''}));
   const L = (...a) => a.map(([id,q,obs='']) => { const p = prod[id-1]; return {pid:id, nome:p.nome, preco:p.preco, custo:p.custo, q, obs}; });
   const n = Date.now(), zero = inicio(Date.now(), 4), ha = m => Math.max(zero, n - m * 6e4);
   const C = (senha,nome,mesa,min,status,itens,pago) => ({id:senha, senha, nome, mesa, em:ha(min), status, itens, pago:!!pago});
@@ -451,7 +454,7 @@ function exemplo() {
     for (let k = 0; k < nv; k++) { const it = L([1 + (d + k) % 7, 1 + (d * k) % 2], [8 + (d + 2 * k) % 2, 1], [11 + k % 3, 1 + k % 2]); antigas.push({id:101 + antigas.length, em:ini + 14 * 36e5 + k * 17e5, com:[{senha:k + 1, nome:gente[(d + k) % 10], mesa:k % 5}], itens:it, total:it.reduce((s, i) => s + i.q * i.preco, 0), pg:pgs[(d + k) % 5], cx:d < 4 ? 4 - d : 0, nota:null}); } }
   const caixas = [3, 2, 1].map((d, i) => { const vivo = antigas.filter(v => v.cx === 4 - d && v.pg === 'dinheiro').reduce((s, v) => s + v.total, 0), esperado = 10000 + vivo; return {id:4 - d, abriu:maisDias(zero, -d) + 135e5 * 3.7, troco:10000, fechou:maisDias(zero, -d) + 19.2 * 36e5, esperado, contado:esperado + [0, -500, 200][i], cont:quebra(esperado + [0, -500, 200][i])}; });
   return {
-    loja:lojaNova(), prod, com:[
+    fotosEx:true, loja:{...lojaNova(), capa:CAPA}, prod, com:[
       C(41,'Marina',3,38,'pronta',L([3,1,'sem cebola'],[8,1],[11,1])), C(42,'Rafael',3,36,'pronta',L([5,2],[11,2])),
       C(43,'Dona Célia',0,17,'pronta',L([7,2],[13,1])), C(44,'',1,12,'preparo',L([4,1],[9,1],[11,2])),
       C(45,'Bia',6,8,'preparo',L([2,1,'sem tomate'],[12,1])), C(46,'Juliano',0,3,'preparo',jul,true)],
@@ -465,6 +468,8 @@ const CH = 'food-truck-v1';
 let db; try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db ||= exemplo();
 db.loja = {...lojaNova(), ...db.loja}; db.dia ||= new Date().toDateString(); db.movs ||= []; db.caixas ||= []; db.caixa ||= null;
+/* quem já tinha os exemplos sem foto ganha as fotos uma vez só */
+if (!db.fotosEx) { db.fotosEx = true; let n = 0; db.prod.forEach(p => { if (!p.foto && FOTOS[p.nome]) { p.foto = FOTOS[p.nome]; n++; } }); if (n && !db.loja.capa) db.loja.capa = CAPA; }
 try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
 
@@ -942,7 +947,7 @@ function telaLoja() {
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
-  ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
+  ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
 }
 
 /* ---------- janelas ---------- */
@@ -1119,7 +1124,7 @@ const A = {
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.', b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.', b:'Apagar tudo', a:'limpaJa', i:''}),
-  limpaJa: () => { Object.assign(db, {prod:[], com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0}); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
+  limpaJa: () => { if (db.loja.capa === CAPA) db.loja.capa = ''; Object.assign(db, {prod:[], com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0}); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
 };
 const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = err; janela(); return true; };
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
