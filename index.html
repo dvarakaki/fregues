@@ -327,6 +327,11 @@ function cupom(v) {
   <p class="falta">A chave de acesso e o QR Code aparecem aqui quando a Sefaz autorizar a nota.</p></div>`;
 }
 
+const J = {
+  abrir: d => `<form data-s="${d.id ? 'salvaCom' : 'criaCom'}" novalidate>${cab(d.id ? 'Editar comanda' : 'Abrir comanda')}<div class="pagar"><span>Senha</span><b>${d.senha}</b></div>${campo(d, 'nome', 'Nome da pessoa', 'maxlength="40" autofocus')}${opsMesa(d)}<button class="b go wide">${d.id ? 'Salvar' : 'Abrir e lançar pedido'}</button></form>`,
+  obs: d => `<form data-s="salvaObs">${cab('Observação')}<div class="f"><label for="f-obs">${esc(d.nome)}</label><textarea id="f-obs" data-f="obs" maxlength="120" placeholder="Ex.: sem cebola, bem passado" autofocus>${esc(d.obs)}</textarea></div><button class="b go wide">Salvar observação</button></form>`,
+};
+
 }
 </script>
 </body>
