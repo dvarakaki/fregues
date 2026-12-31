@@ -100,7 +100,7 @@ body.midia.cheia #topo{order:1}body.midia.cheia #marca2,body.midia.cheia #prepar
 const CH = location.hostname === 'fregues.localhost' ? 'food-truck-painel' : 'food-truck-v1', PQ = new URLSearchParams(location.search), PREVIA = PQ.has('previa'), AJUSTE = PREVIA && PQ.get('ajuste');
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const onde = c => c.mesa ? 'Mesa ' + c.mesa : 'Retire no balcão';
+const onde = c => c.mesa ? (loja.mesaNome?.trim() || 'Mesa') + ' ' + c.mesa : 'Retire no balcão';
 /* no arquivo aberto direto do disco, o navegador não dá um endereço para comparar */
 const ORG = location.protocol === 'file:' ? '*' : location.origin, daqui = e => e.source === parent && (ORG === '*' || e.origin === ORG);
 let bruto = null, loja = {}, com = [], visto = null, foco = null, fila = [], chamando = false, audio = null, trava = null, tela = '';
