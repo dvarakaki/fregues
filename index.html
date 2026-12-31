@@ -881,8 +881,11 @@ async function buscaNoticias(ja) {
 }
 const diaDe = t => { const n = Math.round((meiaNoite() - meiaNoite(t)) / 864e5); return n <= 0 ? 'hoje, ' + hora(t) : n === 1 ? 'ontem' : ddmm(t); };
 function cartaoNoticias() {
-  return `<div class="row fim"><h2>Notícias para lojistas</h2><button class="lk" data-a="noticias" ${newsIndo ? 'disabled' : ''}>${newsIndo ? 'Buscando…' : 'Atualizar'}</button></div>${news?.l?.length ? `<ul class="news">${news.l.map(n => `<li><a href="${esc(linkBom(n.u))}" target="_blank" rel="noopener noreferrer"><span class="tema">${esc(n.tema)}</span><strong>${esc(n.t)}</strong><span class="soft small">${esc(n.de)}, ${diaDe(n.em)}</span>${ic('fora')}</a></li>`).join('')}</ul>${newsErro ? `<p class="soft small">Sem internet agora. Estas são das ${hora(news.em)}.</p>` : ''}`
-    : newsErro ? '<p>Não consegui buscar as notícias. Confira a internet e aperte Atualizar.</p>' : '<p class="soft" style="min-height:220px">Buscando as notícias…</p>'}`;
+  if (!news?.l?.length) return `<h2>Notícias para lojistas</h2>${newsErro ? '<p class="soft">Não consegui buscar as notícias. Confira a internet.</p><button class="b" data-a="noticias" style="justify-self:start">Tentar de novo</button>' : '<p class="soft" style="min-height:220px">Buscando as notícias…</p>'}`;
+  /* uma de cada assunto primeiro, com foto na frente */
+  const uma = new Set(), l = news.l.filter(n => n.f && !uma.has(n.tema) && uma.add(n.tema)), todas = [...l, ...news.l.filter(n => !l.includes(n))];
+  return `<div class="row fim"><h2>Notícias para lojistas</h2>${todas.length > 3 ? `<button class="lk" data-a="maisNews" aria-expanded="${!!ui.news}">${ui.news ? 'Ver menos' : 'Ver mais'}</button>` : ''}</div>
+  <ul class="news">${todas.slice(0, ui.news ? 9 : 3).map(n => `<li><a href="${esc(linkBom(n.u))}" target="_blank" rel="noopener noreferrer"><span class="ft">${n.f ? `<img src="${esc(fotoBoa(n.f))}" alt="" loading="lazy">` : ic('fora')}</span><strong>${esc(n.t)}</strong><span class="soft small">${esc(n.de)}, ${diaDe(n.em)}</span></a></li>`).join('')}</ul>${newsErro ? `<p class="soft small">Sem internet agora. Estas são das ${hora(news.em)}.</p>` : ''}`;
 }
 function pintaNoticias() { const e = $('#noticias'); if (!e) return; const f = alvo(document.activeElement), tinha = f && e.contains(document.activeElement); e.innerHTML = cartaoNoticias(); if (tinha) $(f)?.focus({preventScroll:true}); }
 
@@ -1061,7 +1064,7 @@ const poeLocal = ({nome, lat, lon, fixa = false}) => { db.loja.local = {nome, fi
 
 const semEst = (p, a, i) => janela({j:'conf', t:'Acabou no estoque', p:`Pelo estoque, não tem mais ${esc(p.nome)}. Se ainda tiver aí, pode lançar e acertar a quantidade depois.`, b:'Lançar mesmo assim', a, i});
 const A = {
-  noticias: () => buscaNoticias(true),
+  noticias: () => buscaNoticias(true), maisNews: () => { ui.news = !ui.news; pintaNoticias(); },
   fe: i => { ui.fe = i; tela(); },
   repor: i => { const p = pro(i); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
