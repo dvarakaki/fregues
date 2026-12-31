@@ -630,6 +630,20 @@ function telaPainel() {
   ${sec('Textos', '', `${txt('pnTitulo', 'Palavra em cima do número', 20, 'Senha')}${txt('pnVazio', 'Quando não tem pedido', 50, 'Aguarde a sua senha')}${txt('pnRecado', 'Recado no rodapé', 90, 'Ex.: Siga a gente no Instagram')}${liga('painelNome', 'Mostrar o nome do cliente')}${liga('painelPreparo', 'Mostrar as senhas em preparo')}`)}
   </div></div>`;
 }
+/* atualiza só o que depende dos ajustes, para a prévia não recarregar */
+function pintaPn() {
+  const l = db.loja; if (!$('#pn-midia')) return;
+  document.querySelectorAll('output[data-un]').forEach(o => o.textContent = l[o.id.slice(2)] + (o.dataset.un === 's' ? ' segundos' : '%'));
+  $('#pn-midia').innerHTML = l.pnMidia.map((m, i) => `<li><img src="${esc(m.mini)}" alt=""><span><strong>${esc(m.nome)}</strong><small class="soft">${m.tipo === 'video' ? 'Vídeo' : 'Foto'}</small></span><div>${l.pnMidia.length > 1 ? `<button class="b ico nu" data-a="pnSobe" data-i="${m.id}" aria-label="Subir ${esc(m.nome)}" ${i ? '' : 'disabled'}>${ic('sobe')}</button><button class="b ico nu" data-a="pnDesce" data-i="${m.id}" aria-label="Descer ${esc(m.nome)}" ${i < l.pnMidia.length - 1 ? '' : 'disabled'}>${ic('desce')}</button>` : ''}<button class="b ico nu del" data-a="pnTira" data-i="${m.id}" aria-label="Tirar ${esc(m.nome)}">${ic('lixo')}</button></div></li>`).join('');
+  $('#pn-com').hidden = !l.pnMidia.length; $('#pn-som').hidden = !l.painelSom; $('#pn-fala').hidden = !l.painelVoz; $('#pn-cor').hidden = !l.pnCor;
+  $('#pn-sons').innerHTML = [...SONS, ...(l.pnMeu ? [['meu', l.pnMeu.nome]] : [])].map(([v, n]) => `<div><label><input type="radio" name="pnSom" id="l-pnSom-${v}" data-k="pnSom" value="${v}" ${l.pnSom === v ? 'checked' : ''}><span>${esc(n)}</span></label>${v === 'meu' ? `<button class="b ico nu del" data-a="pnTiraSom" aria-label="Tirar ${esc(n)}">${ic('lixo')}</button>` : ''}<button class="b ico nu" data-a="pnOuve" data-i="${v}" aria-label="Ouvir ${esc(n)}">${ic('toca')}</button></div>`).join('');
+  $('#pn-meu-t').textContent = l.pnMeu ? 'Trocar o meu áudio' : 'Usar um áudio meu';
+  $('#pn-ex').textContent = 'Vai falar: ' + limpaFrase(l.pnFrase, {senha:12, nome:'Marina', mesa:3});
+  const vs = vozesPt(); $('#pn-voz').hidden = vs.length === 1; $('#pn-voz').innerHTML = vs.length ? `<label for="l-pnVoz">Voz</label><select id="l-pnVoz" data-k="pnVoz"><option value="">Automática</option>${vs.map(v => `<option value="${esc(v.name)}" ${v.name === l.pnVoz ? 'selected' : ''}>${esc(v.name.replace(/^Microsoft /, '').replace(/ - .*/, ''))}</option>`).join('')}</select>` : '<p class="dica">Este aparelho não tem voz em português instalada. Só o som vai tocar.</p>';
+}
+window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (rota().v === 'painel') pintaPn(); });
+const previa = m => $('#previa')?.contentWindow.postMessage(m, location.origin);
+
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
