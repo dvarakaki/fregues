@@ -707,7 +707,7 @@ const A = {
   cobraMesa: () => cobra(db.com.filter(c => c.mesa === ui.mesa && !c.pago), 'Fechar mesa ' + ui.mesa),
   receb: i => { ui.dlg.recebido = num(+i); janela(); },
   editProd: i => { const p = pro(i); janela({j:'prod', ...p, preco:num(p.preco), custo:p.custo == null ? '' : num(p.custo)}); },
-  dupProd: i => { const p = pro(i), n = {...p, id:db.prox++, nome:p.nome + ' (cópia)'}; db.prod.splice(db.prod.indexOf(p) + 1, 0, n); muda(); const e = $('#nm-' + n.id); e?.focus(); e?.select(); },
+  dupProd: i => { const p = pro(i), n = {...p, id:db.prox++, nome:p.nome + ' (cópia)', est:null}; db.prod.splice(db.prod.indexOf(p) + 1, 0, n); muda(); const e = $('#nm-' + n.id); e?.focus(); e?.select(); },
   delProd: i => { const p = pro(i), k = db.prod.indexOf(p); db.prod.splice(k, 1); muda(); avisa(p.nome + ' excluído', () => db.prod.splice(k, 0, p)); },
   renCat: i => janela({j:'cat', de:i, nome:i}),
   reajuste: () => janela({j:'reaj', cat:'', pct:'', arr:true}),
@@ -739,7 +739,7 @@ const inteiro = t => /^\d{1,5}$/.test(String(t).trim()) ? +t : NaN;
 const valorOuNada = t => { const c = cent(t ?? ''); return isNaN(c) ? null : c; };
 const S = {
   rapido: d => { const r = ui.rap, e = errosProd(r); const k = ['nome', 'custo', 'preco'].find(x => e[x]); if (k) { avisa(e[k]); return $('#r-' + k).focus(); }
-    const p = {id:db.prox++, nome:r.nome.trim(), cat:r.cat.trim() || 'Outros', preco:cent(r.preco), custo:valorOuNada(r.custo), desc:'', foto:'', disp:true, ncm:'', cfop:''}; db.prod.push(p); ui.rap = {nome:'', custo:'', preco:'', cat:r.cat}; ui.q = ''; muda(); $('#r-nome').focus(); avisa(p.nome + ' adicionado', () => db.prod.splice(db.prod.indexOf(p), 1)); },
+    const p = {id:db.prox++, nome:r.nome.trim(), cat:r.cat.trim() || 'Outros', preco:cent(r.preco), custo:valorOuNada(r.custo), desc:'', foto:'', disp:true, est:null, min:5, ncm:'', cfop:''}; db.prod.push(p); ui.rap = {nome:'', custo:'', preco:'', cat:r.cat}; ui.q = ''; muda(); $('#r-nome').focus(); avisa(p.nome + ' adicionado', () => db.prod.splice(db.prod.indexOf(p), 1)); },
   salvaItem: d => { const e = {}, q = parseInt(d.q), preco = cent(d.preco); if (d.novo && !d.nome.trim()) e.nome = 'Escreva o que é.'; if (isNaN(preco)) e.preco = 'Digite um preço, como 12,50.'; if (!(q > 0)) e.q = 'Pelo menos 1.'; if (d.novo && d.custo.trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor ou deixe vazio.'; if (falha(d, e)) return;
     const c = rota().c, n = {nome:d.nome.trim(), preco, q, obs:d.obs.trim()}; d.novo ? c.itens.push({pid:0, custo:valorOuNada(d.custo), ...n}) : Object.assign(c.itens[d.i], n); if (d.novo) c.status = 'preparo'; janela(null); atualizaConta(c); if (!d.novo) avisaEst(pro(c.itens[d.i].pid)); },
   salvaProd: d => { const e = errosProd(d); if (!d.cat.trim()) e.cat = 'Escolha ou crie uma categoria.'; if (falha(d, e)) return; const p = pro(d.id), antes = {...p};
