@@ -484,14 +484,17 @@ const serve = d => !!d && ['prod', 'com', 'vendas'].every(k => Array.isArray(d[k
 
 /* onde os dados ficam: no programa de Windows, em um arquivo, sem limite de vendas; no navegador, no localStorage, onde cabem uns 5 MB */
 const CPN = 'food-truck-painel';
-let db, gravado = '', sujo = false, gravando = false, falhou = false;
+let db, achado = '', gravado = '', sujo = false, gravando = false, falhou = false;
 const pede = (metodo, u, corpo) => { const x = new XMLHttpRequest(); x.open(metodo, 'dados/' + u, false); x.send(corpo); return x; };
 if (APP) {
-  const le = u => { const x = pede('GET', u); if (x.status === 404) return null; const d = x.status === 200 && JSON.parse(x.responseText); if (!serve(d)) throw Error('dados estragados'); return d; };
+  let ruim = false;
+  const le = u => { try { const x = pede('GET', u); if (x.status === 404) return null; const d = x.status === 200 && JSON.parse(x.responseText); if (serve(d)) return d; } catch {} ruim = true; return null; };
   db = le('loja');
+  if (!db && (db = le('loja-anterior'))) achado = 'anterior';
+  if (!db && ruim) achado = 'nada';
 }
 /* até a versão 0.14 o programa também guardava no localStorage */
-if (!db) try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
+if (!db && !achado) try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db = arruma(db || exemplo());
 const deixaPn = () => { try { localStorage.setItem(CPN, JSON.stringify({loja:db.loja, com:db.com})); } catch {} };
 const gravou = t => { gravado = t; falhou = false; if (localStorage.getItem(CH) !== null) { localStorage.removeItem(CH); deixaPn(); } };
