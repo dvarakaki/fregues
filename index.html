@@ -434,11 +434,16 @@ const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
 const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja'].includes(h) ? h : 'pedidos'}; };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const luz = h => { const l = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
+const contr = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const mescla = (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+const ate = (c, fundo, min, para) => { for (let p = 0; p < 1; p += .05) { const x = mescla(c, para, p); if (contr(x, fundo) >= min) return x; } return para; };
+const sobre = c => contr(c, '#ffffff') >= 4.5 || contr(c, '#ffffff') > contr(c, '#14171f') ? '#ffffff' : '#14171f';
 function cor() {
-  const c = db.loja.cor, r = document.documentElement.style;
-  if (!/^#[0-9a-f]{6}$/i.test(c)) { r.removeProperty('--ac'); r.removeProperty('--on'); return; }
-  const l = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-  r.setProperty('--ac', c); r.setProperty('--on', .2126 * l[0] + .7152 * l[1] + .0722 * l[2] > .18 ? '#111' : '#fff');
+  const c = /^#[0-9a-f]{6}$/i.test(db.loja.cor) ? db.loja.cor : AZUL, d = ate(c, '#191c22', 3, '#ffffff'), par = (k, a, b) => document.documentElement.style.setProperty(k, `light-dark(${a},${b})`);
+  par('--ac', c, d); par('--on', sobre(c), sobre(d)); par('--at', ate(c, '#ffffff', 5.8, '#000000'), ate(c, '#191c22', 6.5, '#ffffff'));
+  const l = mescla(c, '#0b0d11', .66); const aqui = (x, y) => { const e = mescla(x, '#000000', .26); return contr(e, x) > 1.25 && contr(e, y) >= 4.5 ? e : mescla(x, y, .1); }; par('--lado-aqui', aqui(c, sobre(c)), mescla(l, '#ffffff', .15)); par('--lado', c, l); par('--lado-on', sobre(c), '#ffffff');
 }
 
 /* ---------- telas ---------- */
