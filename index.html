@@ -1062,7 +1062,8 @@ function telaLoja() {
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
   ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button><label class="b up">Abrir uma cópia<input type="file" id="cp-arq" accept=".fregues" data-cp aria-label="Abrir uma cópia"></label></div>${APP ? '<details><summary>Cópias automáticas</summary><p class="soft small" style="margin-top:8px">O programa guarda uma por dia, dos últimos 30 dias, só neste computador. Elas não levam as fotos e os vídeos do painel.</p><div id="cp-auto"></div></details>' : ''}`)}
-  ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
+  ${APP ? sec('Zerar', 'Para apagar o que foi só teste antes de começar de verdade.', `<div class="pe"><button class="b" data-a="limparVendas">Zerar vendas e pedidos</button><button class="b" data-a="limpar">Apagar tudo</button></div><p class="soft small">Zerar vendas e pedidos não mexe no cardápio nem no estoque.</p>`)
+    : sec('Dados da demonstração', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
 }
 
 /* ---------- janelas ---------- */
@@ -1183,6 +1184,7 @@ function achaLocal(pedido) {
 const poeLocal = ({nome, lat, lon, fixa = false}) => { db.loja.local = {nome, fixa, lat:+lat.toFixed(2), lon:+lon.toFixed(2)}; ui.cid = {q:'', res:null, msg:'', troca:false}; salva(); pintaTempo(); buscaTempo(); };
 
 const semEst = (p, a, i) => janela({j:'conf', t:'Acabou no estoque', p:`Pelo estoque, não tem mais ${esc(p.nome)}. Se ainda tiver aí, pode lançar e acertar a quantidade depois.`, b:'Lançar mesmo assim', a, i});
+const zeraVendas = () => { ui.mesa = null; ui.ab = {base:0, cont:{}}; Object.assign(db, {com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0}); };
 const ficaCopia = APP ? ' Antes, o programa guarda como está agora nas cópias automáticas.' : '';
 const A = {
   noticias: () => buscaNoticias(true), maisNews: () => { ui.news = !ui.news; pintaNoticias(); },
@@ -1247,8 +1249,10 @@ const A = {
     db = arruma(c.d); db.copiaEm = c.em; antesDe = true; if (!salva()) { db = era; return; } tela(); avisa('Pronto, a cópia está no lugar', () => { db = era; }); },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.' + ficaCopia, b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { antesDe = true; db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
-  limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
-  limpaJa: () => { antesDe = true; if (db.loja.capa === CAPA) db.loja.capa = ''; Object.assign(db, {prod:[], com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0}); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
+  limparVendas: () => janela({j:'conf', t:'Zerar vendas e pedidos?', p:'Apaga as vendas, os pedidos abertos, os caixas e as notas, e a senha volta para o 1. O cardápio, o estoque e os ajustes da loja ficam.' + ficaCopia, b:'Zerar', a:'zeraVendasJa', i:''}),
+  zeraVendasJa: () => { antesDe = true; zeraVendas(); janela(null); salva(); vai('dia'); avisa('Pronto. Vendas e pedidos zerados.'); },
+  limpar: () => janela({j:'conf', t:APP ? 'Apagar tudo?' : 'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
+  limpaJa: () => { antesDe = true; if (db.loja.capa === CAPA) db.loja.capa = ''; db.prod = []; zeraVendas(); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
 };
 const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = err; janela(); return true; };
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
