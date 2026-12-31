@@ -454,6 +454,19 @@ function cartaoTempo() {
 }
 function pintaTempo() { const e = $('#tempo'); if (!e) return; const f = alvo(document.activeElement); e.innerHTML = cartaoTempo(); $('#frase').textContent = frase(); $('#frase').hidden = !frase(); if (f && e.querySelector(f)) $(f).focus({preventScroll:true}); }
 
+function telaDia() {
+  const ini = inicio(Date.now()), dias = Array.from({length:8}, (_, i) => maisDias(ini, -i)), tot = dias.map((d, i) => db.vendas.filter(v => v.em >= d && v.em < maisDias(d, 1)).reduce((s, v) => s + v.total, 0));
+  const n = db.vendas.filter(v => v.em >= ini).length, mx = Math.max(1, ...tot.slice(0, 7)), deve = db.com.filter(c => !c.pago).reduce((s, c) => s + soma(c.itens), 0), ds = datas().slice(0, 7), f = frase(), madruga = new Date(ini).setHours(0, 0, 0, 0) !== meiaNoite();
+  const rot = (d, i) => !madruga && i === 0 ? 'Hoje' : !madruga && i === 1 ? 'Ontem' : maiu(semana(d)) + ', ' + ddmm(d);
+  return `<div class="topo"><h1>${maiu(new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}))}</h1></div><p class="frase" id="frase" ${f ? '' : 'hidden'}>${esc(f)}</p>
+  <div class="dia"><section class="caixa" id="tempo">${cartaoTempo()}</section>
+  <section class="caixa"><div class="row fim"><h2>Vendas</h2><a class="b" href="#vendas">Ver todas</a></div><div><p class="soft">${madruga ? `${maiu(semana(ini))}, ${ddmm(ini)}, até as ${db.loja.vira}h de hoje` : 'Vendido hoje'}</p><p class="big">${din(tot[0])}</p><p class="soft">${plural(n, 'venda', 'vendas')}${n ? ', média de ' + din(Math.round(tot[0] / n)) : ''}</p></div>
+    ${deve ? `<p><a href="#pedidos">${din(deve)} a receber</a> em pedidos abertos</p>` : ''}${tot[7] ? `<p>${maiu(semana(dias[7]))} da semana passada: <strong>${din(tot[7])}</strong> no dia todo</p>` : ''}
+    <div><h3>Últimos 7 dias</h3>${dias.slice(0, 7).map((d, i) => `<div class="bar"><span>${rot(d, i)}</span><b>${din(tot[i])}</b><i style="--w:${tot[i] / mx * 100}%"></i></div>`).join('')}</div></section>
+  <section class="caixa"><h2>Datas importantes</h2><ul class="datas">${ds.map(d => `<li><span class="q">${ddmm(d[0])}</span><div><strong>${esc(d[1])}</strong><p class="soft small">${maiu(semana(d[0]))}, ${falta(d[0])}. ${d[2]}</p></div>${d[3] ? `<button class="b ico del" data-a="delData" data-i="${d[3]}" aria-label="Excluir ${esc(d[1])}">${ic('lixo')}</button>` : ''}</li>`).join('')}</ul>
+    <form class="nova" data-s="novaData" novalidate><input id="d-nome" data-n="nome" value="${esc(ui.nd.nome)}" maxlength="50" placeholder="Ex.: festa da cidade" aria-label="Nome da data" autocomplete="off"><input id="d-dia" data-n="d" type="date" value="${esc(ui.nd.d)}" aria-label="Dia"><button class="b">${ic('mais')}Adicionar</button></form>
+    <p class="soft small">Feriado da sua cidade ou estado e jogos não aparecem sozinhos: adicione aqui.</p></section></div>`;
+}
 
 function telaLoja() {
   const l = db.loja, cp = (k, r, a = '') => `<div class="f"><label for="l-${k}">${r}</label><input id="l-${k}" data-k="${k}" value="${esc(l[k])}" autocomplete="off" ${a}></div>`;
