@@ -402,6 +402,8 @@ const A = {
   verNota: i => janela({j:'pago', i:+i}),
   cancNota: i => janela({j:'conf', t:'Cancelar nota?', p:`A nota ${ven(i).nota.num} fica marcada como cancelada. A venda continua registrada.`, b:'Cancelar nota', a:'cancNotaMesmo', i}),
   cancNotaMesmo: i => { ven(i).nota.canc = true; janela(null); muda(); avisa('Nota cancelada (simulação)'); },
+  zerar: () => janela({j:'conf', t:'Restaurar exemplo?', p:'Tudo o que você lançou neste protótipo será apagado.', b:'Restaurar', a:'zeraMesmo', i:''}),
+  zeraMesmo: () => { db = exemplo(); janela(null); muda(); avisa('Dados de exemplo restaurados'); }
 };
 }
 </script>
