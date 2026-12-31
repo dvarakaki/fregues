@@ -312,6 +312,13 @@ function telaVendas() {
   <p class="nota-ex soft small">Protótipo com dados de exemplo, salvos só neste aparelho. <button class="link" data-a="zerar">Restaurar exemplo</button></p>`];
 }
 
+/* ---------- janelas ---------- */
+const cab = t => `<div class="cab"><h2 id="dt">${t}</h2><button type="button" class="b ico" data-a="x" aria-label="Fechar janela">${ic('x')}</button></div>`;
+const campo = (d, k, rot, attr = '', dica = '') => `<div class="f"><label for="f-${k}">${rot}</label><input id="f-${k}" data-f="${k}" value="${esc(d[k])}" autocomplete="off" ${attr} ${d.err?.[k] ? 'aria-invalid="true"' : ''} aria-describedby="e-${k}"><span class="err" id="e-${k}">${d.err?.[k] || ''}</span>${dica ? `<span class="soft small">${dica}</span>` : ''}</div>`;
+const opsMesa = d => `<fieldset><legend>Onde</legend><div class="ops" style="grid-template-columns:repeat(3,minmax(0,1fr))">${Array.from({length:MESAS + 1}, (_, m) => `<label><input type="radio" name="mesa" id="m-${m}" data-f="mesa" value="${m}" ${+d.mesa === m ? 'checked' : ''}>${lugar(m)}</label>`).join('')}</div></fieldset>`;
+const campoCpf = d => campo(d, 'cpf', 'CPF do cliente (opcional)', 'inputmode="numeric" placeholder="000.000.000-00" maxlength="14"', 'Deixe vazio se o cliente não quiser.');
+const troco = d => { const r = cent(d.recebido || ''); return isNaN(r) ? 'Digite quanto o cliente entregou.' : r < d.total ? 'Faltam ' + din(d.total - r) : 'Troco: ' + din(r - d.total); };
+
 }
 </script>
 </body>
