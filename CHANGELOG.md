@@ -1,0 +1,124 @@
+# Histórico de versões
+
+Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [0.13.0] - 2026-12-31
+
+**Início mais limpo**
+
+- Tela inicial com menos blocos e com fotos
+- Previsão do tempo refeita
+- Página própria para as datas importantes
+- Notícias com foto
+- Demonstração publicada no GitHub Pages
+
+## [0.12.0] - 2026-12-31
+
+**Marca**
+
+- Logo do Freguês, com o toldo no lugar do acento
+- Ícone na aba do navegador
+
+## [0.11.0] - 2026-12-31
+
+**Caixa refeito**
+
+- Abrir e fechar o caixa em telas próprias, tocando no dinheiro
+- Diferença calculada enquanto conta
+- Moedas mostradas em reais
+
+## [0.10.0] - 2026-12-31
+
+**Freguês**
+
+- O sistema ganhou nome
+- Painel com fotos, vídeos, sons, voz, cores e textos da loja
+- Prévia ao vivo na tela de personalizar
+
+## [0.9.0] - 2026-12-31
+
+**Painel de senhas**
+
+- Tela para TV ou tablet com a senha chamada
+- Som, voz e tela cheia
+- Chamada direto do início e dos pedidos
+
+## [0.8.0] - 2026-12-31
+
+**Tela inicial**
+
+- Próximas chamadas, dinheiro do dia e notícias do varejo
+- Fotos oficiais das cédulas e moedas
+- Menu em ordem de uso
+
+## [0.7.0] - 2026-12-31
+
+**Novo visual**
+
+- Sistema de cores com contraste garantido no claro e no escuro
+- Cada categoria com seu tom
+- Gráfico dos últimos sete dias
+
+## [0.6.0] - 2026-12-31
+
+**Contagem do dinheiro**
+
+- Abertura e fechamento contando cédulas e moedas
+- Contagem guardada em cada caixa
+
+## [0.5.0] - 2026-12-31
+
+**Estoque**
+
+- Quantidade por produto, com baixa a cada venda
+- Aviso quando está acabando
+- Confirmação antes de vender o que acabou
+
+## [0.4.0] - 2026-12-31
+
+**Caixa e lucro**
+
+- Abertura e fechamento do caixa, com gastos e retiradas
+- Custo por produto e taxa da maquininha
+- Lucro do dia
+- Localização automática para a previsão
+
+## [0.3.0] - 2026-12-31
+
+**Meu dia**
+
+- Previsão do tempo no horário de trabalho
+- Feriados, datas comerciais e dias de pagamento
+- Dia de vendas que pode virar de madrugada
+
+## [0.2.0] - 2026-12-31
+
+**Visual neutro e loja personalizável**
+
+- Menu lateral e desenho neutro, para qualquer tipo de loja
+- Edição de nome, preço e foto direto na lista
+- Nome, logo, foto e cor da loja
+- Reajuste de preços em lote
+
+## [0.1.0] - 2026-12-31
+
+**Primeiro protótipo**
+
+- Comandas por mesa e por senha
+- Cardápio com busca e categorias
+- Pagamento registrado por forma, sem ligação com maquininha
+- Nota fiscal simulada
+
+[0.13.0]: https://github.com/dvarakaki/fregues/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/dvarakaki/fregues/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/dvarakaki/fregues/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/dvarakaki/fregues/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/dvarakaki/fregues/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/dvarakaki/fregues/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/dvarakaki/fregues/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/dvarakaki/fregues/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/dvarakaki/fregues/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/dvarakaki/fregues/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/dvarakaki/fregues/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/dvarakaki/fregues/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/dvarakaki/fregues/releases/tag/v0.1.0
