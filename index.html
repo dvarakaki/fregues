@@ -765,18 +765,20 @@ function listaProd() {
     <div class="ac"><button class="b ico nu" data-a="editProd" data-i="${p.id}" aria-label="Editar tudo de ${esc(p.nome)}">${ic('lapis')}</button><button class="b ico nu" data-a="dupProd" data-i="${p.id}" aria-label="Duplicar ${esc(p.nome)}">${ic('copia')}</button><button class="b ico nu del" data-a="delProd" data-i="${p.id}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : ''}</div>`; }).join('');
 }
 const mini = p => p.foto ? `<span class="sem"><img src="${esc(p.foto)}" alt=""></span>` : `<span class="sem" aria-hidden="true">${esc((p.nome.trim()[0] || '').toUpperCase())}</span>`;
-const ABP = [['cardapio','Produtos'],['estoque','Estoque']];
+const ABP = [['cardapio','Produtos'],['adicionais','Adicionais'],['estoque','Estoque']];
+const linhaEst = p => `<div>${mini(p)}<strong>${p.un ? `<button class="link" data-a="editIng" data-i="${p.id}" aria-label="Editar ${esc(p.nome)}">${esc(p.nome)}</button>${p.un === 'un' ? '' : `<small class="soft">em ${UN[p.un][2]}</small>`}` : esc(p.nome)}</strong><span class="selo" id="se-${p.id}">${selo(p)}</span>
+    <label class="mini"><span>Quantidade</span><input type="text" id="es-${p.id}" data-p="est" data-i="${p.id}" value="${temEst(p) ? numQ(Math.max(0, livre(p))) : ''}" placeholder="não conta" inputmode="${p.un ? 'decimal' : 'numeric'}" maxlength="8" autocomplete="off" aria-label="Quantidade de ${esc(p.nome)}"></label>
+    <label class="mini"><span>Avisar com</span><input type="text" id="mi-${p.id}" data-p="min" data-i="${p.id}" value="${numQ(minimo(p))}" inputmode="${p.un ? 'decimal' : 'numeric'}" maxlength="8" autocomplete="off" aria-label="Avisar quando ${esc(p.nome)} chegar a"></label>
+    <button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></div>`;
 function listaEst() {
-  const so = ui.fe === 'repor', l = so ? achados().filter(p => p.disp && pouco(p)) : achados();
-  if (!l.length) return `<div class="vazio"><h2>${!db.prod.length ? 'Seu cardápio está vazio' : so && !ui.q ? 'Nada para repor' : 'Nenhum produto encontrado'}</h2><p class="soft">${!db.prod.length ? '<a href="#cardapio">Cadastre os produtos</a> e depois ponha a quantidade aqui.' : so && !ui.q ? 'Quando algum produto estiver acabando, ele aparece aqui.' : 'Confira o nome.'}</p></div>`;
-  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<div class="cat le"><h2>${esc(k)}</h2>${['Situação','Quantidade','Avisar com',''].map(x => `<span aria-hidden="true">${x}</span>`).join('')}</div><div class="caixa lista e" style="--h:${tom(k)}">${g.map(p => `<div>${mini(p)}<strong>${esc(p.nome)}</strong><span class="selo" id="se-${p.id}">${selo(p)}</span>
-    <label class="mini"><span>Quantidade</span><input type="text" id="es-${p.id}" data-p="est" data-i="${p.id}" value="${temEst(p) ? Math.max(0, livre(p)) : ''}" placeholder="não conta" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Quantidade de ${esc(p.nome)}"></label>
-    <label class="mini"><span>Avisar com</span><input type="text" id="mi-${p.id}" data-p="min" data-i="${p.id}" value="${minimo(p)}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Avisar quando ${esc(p.nome)} chegar a"></label>
-    <button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></div>`).join('')}</div>` : ''; }).join('');
+  const so = ui.fe === 'repor', q = chao(ui.q.trim()), l = achados().filter(p => !so || p.disp && pouco(p)), g = db.ing.filter(p => (!so || pouco(p)) && (!q || chao(p.nome).includes(q))), bloco = (t, l, h, x = '') => `<div class="cat le ${l.length ? '' : 'so'}"><h2>${t}${x}</h2>${l.length ? ['Situação','Quantidade','Avisar com',''].map(x => `<span aria-hidden="true">${x}</span>`).join('') : ''}</div>${l.length ? `<div class="caixa lista e" style="--h:${h}">${l.map(linhaEst).join('')}</div>` : ''}`;
+  if (!l.length && !g.length && (so || q)) return `<div class="vazio"><h2>${so && !q ? 'Nada para repor' : 'Nada encontrado'}</h2><p class="soft">${so && !q ? 'Quando alguma coisa estiver acabando, ela aparece aqui.' : 'Confira o nome.'}</p></div>`;
+  return `${so || q ? g.length ? bloco('Fora do cardápio', g, 95) : '' : bloco('Fora do cardápio', g, 95, `<button class="lk" data-a="novoIng">${ic('mais')}Ingrediente ou material</button>`) + (g.length ? '' : `<p class="soft">Ingrediente, embalagem, gás: o que você precisa controlar, mas não vende.</p>`)}
+  ${nos(l, false).filter(x => x.p.length).map(x => bloco(esc(x.k), x.p, tom(decifra(x.k)[0]))).join('')}${db.prod.length ? '' : '<p class="soft" style="margin-top:20px">Os produtos do <a href="#cardapio">cardápio</a> também aparecem aqui.</p>'}`;
 }
 function telaEstoque() {
   return `${abas('estoque', ABP)}<div class="topo row fim"><div class="grow" style="flex-basis:320px"><p class="soft">Baixa sozinho quando você lança no pedido e volta se cancelar. Deixe vazio o que não quer contar.</p></div><div class="seg">${[['','Todos'],['repor',`Para repor (<span id="n-repor">${repor().length}</span>)`]].map(([k, t]) => `<button data-a="fe" data-i="${k}" aria-pressed="${ui.fe === k}">${t}</button>`).join('')}</div></div>
-  <div class="campo">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div>
+  <div class="row"><div class="campo grow" style="flex-basis:200px">${ic('busca')}<input id="busca" type="search" placeholder="Buscar no estoque" aria-label="Buscar no estoque" value="${esc(ui.q)}"></div><label class="sw"><input type="checkbox" id="l-estSom" data-k="estSom" ${db.loja.estSom ? 'checked' : ''}>Tocar som no alerta</label></div>
   <div id="grade">${listaEst()}</div>`;
 }
 /* quanto o produto ou o adicional gasta de cada coisa do estoque */
@@ -1291,7 +1293,7 @@ function cartaoChamadas() {
 }
 function cartaoEst() {
   const l = repor(); if (!l.length) return '';
-  return `<section class="caixa" style="--o:3"><div class="row fim"><h2>Acabando</h2><a class="lk" href="#estoque">Ver estoque</a></div><ul class="repor">${l.slice(0, 3).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">Chegou</button></li>`).join('')}</ul></section>`;
+  return `<section class="caixa" style="--o:3"><div class="row fim"><h2>Acabando</h2><a class="lk" href="#estoque">Ver estoque</a></div><ul class="repor">${l.slice(0, 4).map(p => `<li style="--h:${p.un ? 95 : tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : maiu(resta(p))}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">Chegou</button></li>`).join('')}</ul></section>`;
 }
 const proximas = () => datas().filter((d, i, l) => d[3] || l.findIndex(x => x[1] === d[1]) === i);
 function ultimos7() {
@@ -1360,10 +1362,14 @@ const J = {
   item: d => `<form data-s="salvaItem" novalidate>${cab(d.novo ? 'Item avulso' : esc(d.titulo))}${d.novo ? campo(d, 'nome', 'O que é', 'maxlength="60" autofocus placeholder="Ex.: Bacon extra"') : ''}<div class="duas">${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal" placeholder="0,00"')}${campo(d, 'q', 'Quantidade', 'type="number" min="1" max="999" inputmode="numeric"')}</div>${d.novo ? campo(d, 'custo', 'Quanto custa para você? (opcional)', 'inputmode="decimal" placeholder="0,00"') : ''}
     <div class="f"><label for="f-obs">Observação</label><textarea id="f-obs" data-f="obs" maxlength="120" placeholder="Ex.: sem cebola" ${d.novo ? '' : 'autofocus'}>${esc(d.obs)}</textarea></div>${d.novo ? '' : '<p class="soft small">O preço muda só neste pedido, não no cardápio.</p>'}<button class="b go alto">${d.novo ? 'Lançar' : 'Salvar'}</button></form>`,
   sub: d => `<form data-s="salvaSub" novalidate>${cab(d.em ? 'Nova subcategoria' : 'Nova categoria')}${d.em ? `<p class="soft">Dentro de <strong>${esc(d.em)}</strong></p>` : ''}${campo(d, 'nome', 'Nome', `maxlength="30" autofocus placeholder="${d.em ? 'Ex.: Doce' : 'Ex.: Crepes'}"`, 'Depois, ponha produtos ou outras subcategorias dentro dela.')}<button class="b go alto">Criar</button></form>`,
+  ing: d => `<form data-s="salvaIng" novalidate>${cab(d.id ? 'Editar item do estoque' : 'Novo item do estoque')}${campo(d, 'nome', 'Nome', 'maxlength="50" autofocus placeholder="Ex.: Nutella"', 'Não aparece no cardápio.')}
+    <div class="f"><label for="f-un">Conta em</label><select id="f-un" data-f="un">${Object.entries(UN).map(([k, [t]]) => `<option value="${k}" ${d.un === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="duas">${campo(d, 'est', 'Quanto tem agora?', 'inputmode="decimal" maxlength="8" placeholder="Ex.: 2,5"')}${campo(d, 'min', 'Avisar quando chegar a', 'inputmode="decimal" maxlength="8" placeholder="Ex.: 1"')}</div>
+    <p class="soft small">Para baixar sozinho a cada venda, abra o produto no Cardápio e preencha O que gasta do estoque.</p><div class="pe">${d.id ? `<button type="button" class="b del" data-a="delIng" data-i="${d.id}">Excluir</button>` : ''}<button class="b go">Salvar</button></div></form>`,
   prod: d => `<form data-s="salvaProd" novalidate>${cab('Editar produto')}<div class="imgs"><div class="pv">${d.foto ? `<img src="${esc(d.foto)}" alt="" style="object-fit:cover">` : ic('foto')}</div><div class="row"><label class="b up">${d.foto ? 'Trocar foto' : 'Escolher foto'}<input type="file" id="f-foto" accept="image/*" data-img="dlg" aria-label="Foto do produto"></label>${d.foto ? '<button type="button" class="b del" data-a="tiraImg" data-i="dlg">Tirar</button>' : ''}</div></div>
     ${campo(d, 'nome', 'Nome', 'maxlength="60"')}<div class="duas">${campo(d, 'custo', 'Custo (R$)', 'inputmode="decimal"', 'Quanto você gasta para fazer ou comprar um.')}${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal"')}</div><div class="f"><label for="f-cat">Categoria</label><select id="f-cat" data-f="cat" data-re>${opsCat(d.cat)}<option value="+" ${d.cat === '+' ? 'selected' : ''}>Criar outra…</option></select></div>${d.cat === '+' ? campo(d, 'nova', 'Nome da categoria nova', 'maxlength="120" placeholder="Ex.: Crepes > Doce"', 'O sinal > cria uma dentro da outra.') : ''}${campo(d, 'desc', 'Descrição (opcional)', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="f-disp" data-f="disp" ${d.disp ? 'checked' : ''}>Disponível para vender</label>
-    <details ${d.ncm || d.cfop ? 'open' : ''}><summary>Dados para a nota fiscal</summary><div class="duas">${campo(d, 'ncm', 'NCM', 'inputmode="numeric" maxlength="10"')}${campo(d, 'cfop', 'CFOP', 'inputmode="numeric" maxlength="5"')}</div><p class="soft small">O contador passa esses códigos. Dá para preencher depois.</p></details><button class="b go alto">Salvar</button></form>`,
+    ${campoUsa(d)}<details ${d.ncm || d.cfop ? 'open' : ''}><summary>Dados para a nota fiscal</summary><div class="duas">${campo(d, 'ncm', 'NCM', 'inputmode="numeric" maxlength="10"')}${campo(d, 'cfop', 'CFOP', 'inputmode="numeric" maxlength="5"')}</div><p class="soft small">O contador passa esses códigos. Dá para preencher depois.</p></details><button class="b go alto">Salvar</button></form>`,
   ajuste: d => `<form data-s="salvaAj" novalidate>${cab('Ajustar tamanho')}<div class="tv aj" id="aj-tv"><iframe id="aj" src="painel.html?previa&ajuste=${encodeURIComponent(d.i)}" title="Como fica no painel"></iframe></div>
     <div class="row fim"><p class="soft small grow">Arraste a imagem para mover. <span id="aj-diz" role="status"></span></p><div class="seg" role="group" aria-label="Formato da tela"><button type="button" data-a="ajTela" data-i="" aria-pressed="true">TV</button><button type="button" data-a="ajTela" data-i="pe" aria-pressed="false">Tela em pé</button></div></div>
     <div class="f"><label for="aj-tam">Tamanho: <output id="aj-pct"></output></label><input type="range" id="aj-tam" data-aj min="0" max="100" step="any"></div>
@@ -1501,6 +1507,9 @@ const A = {
   novoEm: i => { ui.rap.cat = i; tela(); $('#r-nome').scrollIntoView({block:'center'}); $('#r-nome').focus({preventScroll:true}); },
   /* o que estava dentro sobe um nível */
   delCat: i => { const pai = decifra(i).slice(0, -1), volta = levaCat(i, pai); if (pai.length && !db.temas.some(c => chv(c) === chv(pai))) db.temas = [...db.temas, pai]; janela(null); muda(); avisa('Categoria excluída', volta); },
+  novoIng: () => janela({j:'ing', nome:'', un:'un', est:'', min:''}),
+  editIng: i => { const p = ing(i); janela({j:'ing', id:p.id, nome:p.nome, un:p.un, est:temEst(p) ? numQ(Math.max(0, livre(p))) : '', min:numQ(minimo(p))}); },
+  delIng: i => { const p = ing(i), k = db.ing.indexOf(p); db.ing.splice(k, 1); janela(null); muda(); avisa(p.nome + ' excluído', () => db.ing.splice(k, 0, p)); },
   reajuste: () => janela({j:'reaj', cat:'', pct:'', arr:true}),
   pnTela: i => { $('#tv').classList.toggle('pe-tv', i === 'pe'); document.querySelectorAll('[data-a=pnTela]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i)); },
   pnAjusta: i => { const m = db.loja.pnMidia.find(m => m.id === i); if (m) janela({j:'ajuste', i, tinha:!!m.aj, aj:null}); },
@@ -1542,8 +1551,8 @@ const A = {
   zeraJa: () => { antesDe = true; db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limparVendas: () => janela({j:'conf', t:'Zerar vendas e pedidos?', p:'Apaga as vendas, os pedidos abertos, os caixas e as notas, e a senha volta para o 1. O cardápio, o estoque e os ajustes da loja ficam.' + ficaCopia, b:'Zerar', a:'zeraVendasJa', i:''}),
   zeraVendasJa: () => { antesDe = true; zeraVendas(); janela(null); salva(); vai('dia'); avisa('Pronto. Vendas e pedidos zerados.'); },
-  limpar: () => janela({j:'conf', t:APP ? 'Apagar tudo?' : 'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
-  limpaJa: () => { antesDe = true; if (db.loja.capa === CAPA) db.loja.capa = ''; db.prod = []; zeraVendas(); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
+  limpar: () => janela({j:'conf', t:APP ? 'Apagar tudo?' : 'Começar do zero?', p:'Apaga produtos, adicionais, estoque, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
+  limpaJa: () => { antesDe = true; if (db.loja.capa === CAPA) db.loja.capa = ''; Object.assign(db, {prod:[], temas:[], adic:[], ing:[]}); zeraVendas(); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
 };
 const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = err; janela(); return true; };
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
@@ -1566,6 +1575,8 @@ const S = {
   salvaSub: d => { const [nome] = emPartes(d.nome), c = nome ? acerta([...(d.em ? decifra(d.em) : []), nome]) : []; if (falha(d, !nome ? {nome:'Escreva o nome.'} : nos().some(x => x.k === chv(c)) ? {nome:'Essa já existe.'} : {})) return;
     const era = db.temas; db.temas = [...era, c]; ui.rap.cat = chv(c); ui.q = ''; janela(null); muda(); avisa(`${nome} criada`, () => db.temas = era); $(`[data-a=novoEm][data-i="${CSS.escape(chv(c))}"]`)?.focus(); },
   salvaCat: d => { const [nome] = emPartes(d.nome); if (falha(d, nome ? {} : {nome:'Escreva o nome.'})) return; const pai = d.em ? decifra(d.em) : [], c = chao(nome) === chao(decifra(d.de).at(-1)) && chv(pai) === chv(decifra(d.de).slice(0, -1)) ? [...pai, nome] : acerta([...pai, nome]), volta = levaCat(d.de, c); janela(null); muda(); avisa('Categoria salva', volta); },
+  salvaIng: d => { const e = {}, le = k => String(d[k]).trim() ? qtde(d[k]) : null, est = le('est'), min = le('min'); if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (Number.isNaN(est)) e.est = 'Digite um número, como 2,5.'; if (Number.isNaN(min)) e.min = 'Digite um número, como 1.'; if (falha(d, e)) return;
+    const p = ing(d.id), antes = p && {...p}, n = {nome:d.nome.trim(), un:d.un, est:est == null ? null : redondo(est + (p ? preso(p) : 0)), min:min ?? 1}; if (p) Object.assign(p, n); else db.ing.push({id:db.prox++, ...n}); const eu = p || db.ing.at(-1); janela(null); muda(); avisa(p ? 'Item salvo' : n.nome + ' no estoque', () => p ? Object.assign(p, antes) : db.ing.splice(db.ing.indexOf(eu), 1)); },
   reajusta: d => { const x = parseFloat(String(d.pct).replace(',', '.')); if (falha(d, x && x > -100 && x <= 500 ? {} : {pct:'Digite um número, como 10 ou -5.'})) return; const l = db.prod.filter(p => !d.cat || dentro(rumo(p), d.cat)), antes = l.map(p => p.preco);
     l.forEach(p => { const v = p.preco * (1 + x / 100); p.preco = Math.max(1, d.arr ? Math.max(50, Math.round(v / 50) * 50) : Math.round(v)); }); janela(null); muda(); avisa(plural(l.length, 'preço reajustado', 'preços reajustados'), () => l.forEach((p, i) => p.preco = antes[i])); },
   abre: () => abreCom(totAb()),
@@ -1621,11 +1632,11 @@ document.addEventListener('input', e => {
   if ('re' in s) { ui.dlg.err = null; janela(); }
 });
 function mudaEst(t) {
-  const p = pro(t.dataset.i), k = t.dataset.p; if (!p) return; const antes = p[k] ?? null, vazio = !t.value.trim(), n = k === 'est' && vazio ? null : inteiro(t.value), mostra = () => t.value = k === 'min' ? minimo(p) : temEst(p) ? Math.max(0, livre(p)) : '';
-  if (n !== null && isNaN(n)) { mostra(); return avisa('Digite um número inteiro, como 24.'); }
+  const p = coisa(t.dataset.i), k = t.dataset.p; if (!p) return; const antes = p[k] ?? null, vazio = !t.value.trim(), le = p.un ? qtde : inteiro, n = k === 'est' && vazio ? null : le(t.value), mostra = () => t.value = k === 'min' ? numQ(minimo(p)) : temEst(p) ? numQ(Math.max(0, livre(p))) : '';
   const era = k === 'min' ? minimo(p) : temEst(p) ? Math.max(0, livre(p)) : null; if (n === era) return mostra();
-  p[k] = k === 'est' && n !== null ? n + preso(p) : n; mostra(); salva(); $('#se-' + p.id).innerHTML = selo(p); $('#n-repor').textContent = repor().length; lado('estoque');
-  avisa(k === 'min' ? `${p.nome}: aviso quando chegar a ${n}` : n === null ? `${p.nome}: sem controle de estoque` : `${p.nome}: ${n} no estoque`, () => p[k] = antes);
+  if (n !== null && isNaN(n)) { mostra(); return avisa(p.un ? 'Digite um número, como 2,5.' : 'Digite um número inteiro, como 24.'); }
+  p[k] = k === 'est' && n !== null ? redondo(n + preso(p)) : n; mostra(); salva(); $('#se-' + p.id).innerHTML = selo(p); $('#n-repor').textContent = repor().length; lado('estoque');
+  avisa(k === 'min' ? `${p.nome}: aviso quando chegar a ${comUn(p, n)}` : n === null ? `${p.nome}: sem controle de estoque` : `${p.nome}: ${comUn(p, n)} no estoque`, () => p[k] = antes);
 }
 /* edição direto na lista: grava ao sair do campo, sem redesenhar a tela */
 document.addEventListener('change', e => {
