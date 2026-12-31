@@ -405,6 +405,13 @@ const A = {
   zerar: () => janela({j:'conf', t:'Restaurar exemplo?', p:'Tudo o que você lançou neste protótipo será apagado.', b:'Restaurar', a:'zeraMesmo', i:''}),
   zeraMesmo: () => { db = exemplo(); janela(null); muda(); avisa('Dados de exemplo restaurados'); }
 };
+const falha = (d, err) => { d.err = err; janela(); return Object.keys(err).length > 0; };
+const S = {
+  criaCom: d => { if (!d.nome.trim()) return falha(d, {nome:'Escreva o nome para chamar a pessoa.'}); const id = db.prox++; db.com.push({id, senha:++db.senha, nome:d.nome.trim(), mesa:+d.mesa, em:Date.now(), status:'preparo', itens:[]}); janela(null); salva(); location.hash = 'comanda-' + id; },
+  salvaCom: d => { if (!d.nome.trim()) return falha(d, {nome:'Escreva o nome para chamar a pessoa.'}); Object.assign(com(d.id), {nome:d.nome.trim(), mesa:+d.mesa}); janela(null); muda(); avisa('Comanda atualizada'); },
+  salvaObs: d => { rota().c.itens[d.i].obs = d.obs.trim(); janela(null); muda(); },
+};
+
 }
 </script>
 </body>
