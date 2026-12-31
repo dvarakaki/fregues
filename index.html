@@ -131,6 +131,11 @@ textarea{resize:vertical;min-height:72px}
 .datas li:first-child{border:0}.datas .q{font-weight:700}
 .nova{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nova input:first-child{grid-column:1/-1}
 
+/* estoque */
+.lista.e>div{grid-template-columns:minmax(0,1fr) 104px 104px auto}.lista.e .mini input{width:100%}.lista.e>div>.b{align-self:end}
+.repor{list-style:none;margin:0;padding:0}.repor li{display:flex;align-items:center;gap:12px;min-height:54px;padding:5px 0;border-top:1px solid var(--line)}.repor li:first-child{border-top:0}.repor li>div{flex:1;min-width:0}
+.prods .pr.pouco{color:var(--wait);font-weight:600}.prods .pr.zero{color:var(--bad);font-weight:600}
+
 /* caixa e lucro */
 .conta-l{display:grid;gap:2px;margin:0}.conta-l>div{display:flex;justify-content:space-between;gap:12px;min-height:30px;align-items:center}
 .conta-l dt{color:var(--soft)}.conta-l dd{margin:0;font-weight:500}.conta-l .fecha{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}.conta-l .fecha :is(dt,dd){color:var(--ink);font-weight:700}
@@ -138,7 +143,7 @@ textarea{resize:vertical;min-height:72px}
 .lad{display:grid;gap:14px}.lad>section{padding:18px;display:grid;gap:12px}
 .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.par .big{font-size:clamp(26px,3vw,36px)}
 .lista.m>div{grid-template-columns:56px minmax(0,1fr) auto 44px}.lista.h>div{grid-template-columns:minmax(0,1fr) auto auto}
-.mini{display:grid;gap:2px;font-size:13px;color:var(--soft)}.mini>b{font-size:16px;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap}.mini>b small{font-weight:400;color:var(--soft)}.mini>b.neg{color:var(--bad)}
+.mini{display:grid;gap:2px;font-size:13px;color:var(--soft)}.mini input{color:var(--ink)}.mini>b{font-size:16px;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap}.mini>b small{font-weight:400;color:var(--soft)}.mini>b.neg{color:var(--bad)}
 .dica{background:var(--wait-bg);color:var(--wait);border-radius:8px;padding:8px 12px;font-size:15px}
 
 /* minha loja */
@@ -193,7 +198,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center}
   .prods{grid-template-columns:repeat(2,minmax(0,1fr))}
   #aviso{bottom:calc(var(--nav) + 72px)}
 }
-@media(max-width:600px){.dias{grid-template-columns:minmax(0,1fr)}.dias>div{grid-template-columns:minmax(0,1fr) 24px 92px 92px;align-items:center;justify-items:start}.dias>div>:last-child{justify-self:end}nav a{font-size:13px;letter-spacing:-.01em}.res{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 10px;column-gap:8px}.lista.p>div>input{grid-column:2/-1;margin-left:14px;width:auto}.lista.p .mini{grid-column:span 2}.lista.p .sw{grid-column:1/4}.lista.p .ac{grid-column:4/-1}}
+@media(max-width:600px){.lista.e>div{grid-template-columns:repeat(2,minmax(0,1fr)) auto;padding:12px 10px;column-gap:8px}.lista.e>div>:first-child{grid-column:1/-1}.dias{grid-template-columns:minmax(0,1fr)}.dias>div{grid-template-columns:minmax(0,1fr) 24px 92px 92px;align-items:center;justify-items:start}.dias>div>:last-child{justify-self:end}nav a{font-size:13px;letter-spacing:-.01em}.res{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 10px;column-gap:8px}.lista.p>div>input{grid-column:2/-1;margin-left:14px;width:auto}.lista.p .mini{grid-column:span 2}.lista.p .sw{grid-column:1/4}.lista.p .ac{grid-column:4/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
