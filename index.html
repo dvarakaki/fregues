@@ -484,7 +484,7 @@ const serve = d => !!d && ['prod', 'com', 'vendas'].every(k => Array.isArray(d[k
 
 /* onde os dados ficam: no programa de Windows, em um arquivo, sem limite de vendas; no navegador, no localStorage, onde cabem uns 5 MB */
 const CPN = 'food-truck-painel';
-let db, achado = '', gravado = '', sujo = false, gravando = false, falhou = false;
+let db, achado = '', antesDe = false, gravado = '', sujo = false, gravando = false, falhou = false;
 const pede = (metodo, u, corpo) => { const x = new XMLHttpRequest(); x.open(metodo, 'dados/' + u, false); x.send(corpo); return x; };
 if (APP) {
   let ruim = false;
@@ -493,6 +493,7 @@ if (APP) {
   if (!db && (db = le('loja-anterior'))) achado = 'anterior';
   if (!db) { let l = []; try { l = JSON.parse(pede('GET', 'copias').responseText); } catch {} for (const n of l) if (db = le(n)) { achado = n; break; } }
   if (!db && ruim) achado = 'nada';
+  antesDe = ruim; /* o arquivo estragado também vai para as cópias, em vez de sumir */
 }
 /* até a versão 0.14 o programa também guardava no localStorage */
 if (!db && !achado) try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
@@ -503,16 +504,16 @@ const gravou = t => { gravado = t; falhou = false; if (localStorage.getItem(CH) 
 async function grava() {
   if (gravando) return; gravando = true;
   while (sujo) {
-    sujo = false; const t = JSON.stringify(db); if (t === gravado) continue;
-    try { if (!(await fetch('dados/loja', {method:'PUT', body:t})).ok) throw 0; gravou(t); }
-    catch { sujo = true; if (!falhou) avisa('Não consegui salvar. Confira se o computador tem espaço livre. Vou continuar tentando.'); falhou = true; setTimeout(grava, 5000); break; }
+    sujo = false; const t = JSON.stringify(db), a = antesDe; if (t === gravado) continue; antesDe = false;
+    try { if (!(await fetch('dados/loja' + (a ? '?antes' : ''), {method:'PUT', body:t})).ok) throw 0; gravou(t); }
+    catch { sujo = true; antesDe ||= a; if (!falhou) avisa('Não consegui salvar. Confira se o computador tem espaço livre. Vou continuar tentando.'); falhou = true; setTimeout(grava, 5000); break; }
   }
   gravando = false;
 }
 const salva = APP ? () => { sujo = true; deixaPn(); Promise.resolve().then(grava); return true; }
   : () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
 /* o programa chama ao fechar */
-if (APP) window.salvaAgora = () => { const t = JSON.stringify(db); if (t === gravado) return true; try { if (pede('PUT', 'loja', t).status !== 200) return false; gravou(t); return true; } catch { return false; } };
+if (APP) window.salvaAgora = () => { const t = JSON.stringify(db); if (t === gravado) return true; try { if (pede('PUT', 'loja' + (antesDe ? '?antes' : ''), t).status !== 200) return false; antesDe = false; gravou(t); return true; } catch { return false; } };
 if (APP) { deixaPn(); salva(); }
 else try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
