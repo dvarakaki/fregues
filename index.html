@@ -346,6 +346,33 @@ const J = {
     <div class="pe">${v.nota ? (d.novo ? '' : `<button class="b del" data-a="cancNota" data-i="${v.id}">Cancelar nota</button>`) : `<button class="b" data-a="emitir" data-i="${v.id}">${ic('nota')}Emitir nota</button>`}<button class="b go" data-a="x">Concluir</button></div></div>`; }
 };
 
+/* ---------- desenhar ---------- */
+const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[data-a="${e.dataset.a}"][data-i="${CSS.escape(e.dataset.i ?? '')}"]` : null;
+function tela() {
+  const r = rota(), foco = alvo(document.activeElement), dlgAberto = $('#dlg').open;
+  const [lead, main] = r.v === 'comanda' ? telaComanda(r.c) : r.v === 'cardapio' ? telaCardapio() : r.v === 'vendas' ? telaVendas() : telaComandas();
+  $('#lead').innerHTML = lead; $('#main').innerHTML = main;
+  $('#nav').innerHTML = [['comandas','Comandas','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa']].map(([h, t, i]) => `<a href="#${h}" ${h === r.v || (h === 'comandas' && r.v === 'comanda') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('');
+  if (foco && !dlgAberto) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
+}
+function janela(d = ui.dlg) {
+  const el = $('#dlg'), nova = d !== ui.dlg || !el.open; ui.dlg = d;
+  if (!d) { if (el.open) el.close(); return; }
+  const foco = !nova && alvo(document.activeElement), y = el.scrollTop;
+  el.innerHTML = J[d.j](d);
+  if (!el.open) el.showModal(); else if (nova) (el.querySelector('[autofocus]') || el.querySelector('input,button'))?.focus();
+  el.scrollTop = nova ? 0 : y;
+  const ruim = el.querySelector('[aria-invalid=true]');
+  if (d.err && ruim) ruim.focus(); else if (foco) $(foco)?.focus({preventScroll:true});
+}
+let relogio;
+function avisa(t, desfaz) {
+  clearTimeout(relogio); const a = $('#aviso'); a.innerHTML = `<div><span></span>${desfaz ? '<button>Desfazer</button>' : ''}</div>`; a.querySelector('span').textContent = t;
+  if (desfaz) a.querySelector('button').onclick = () => { desfaz(); salva(); tela(); a.innerHTML = ''; };
+  relogio = setTimeout(() => a.innerHTML = '', desfaz ? 6000 : 3500);
+}
+const muda = () => { salva(); tela(); };
+
 }
 </script>
 </body>
