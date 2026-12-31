@@ -47,6 +47,18 @@ CloseApplications=no
 [Languages]
 Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
+[Messages]
+ptbr.SetupWindowTitle=Instalador do Freguês
+ptbr.WelcomeLabel1=Instalar o Freguês
+ptbr.WelcomeLabel2=Pedidos, caixa, cardápio e estoque em um lugar só.%n%nÉ rápido e não pede senha de administrador.
+ptbr.ClickNext=
+ptbr.WizardInstalling=Instalando
+ptbr.InstallingLabel=Só um instante.
+ptbr.FinishedHeadingLabel=Tudo pronto
+
+[CustomMessages]
+ptbr.Abrir=Abrir o Freguês agora
+
 [Tasks]
 Name: "desktop"; Description: "{cm:CreateDesktopIcon}"
 
@@ -58,7 +70,7 @@ Name: "{autoprograms}\Freguês"; Filename: "{app}\Fregues.exe"
 Name: "{autodesktop}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: desktop
 
 [Run]
-Filename: "{app}\Fregues.exe"; Description: "{cm:LaunchProgram,Freguês}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Fregues.exe"; Description: "{cm:Abrir}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 function Pasta: String;
