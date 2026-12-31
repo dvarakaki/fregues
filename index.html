@@ -269,7 +269,7 @@ db ||= exemplo();
 db.loja = {...lojaNova(), ...db.loja}; db.dia ||= new Date().toDateString();
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
 
-let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', rap:{nome:'', preco:'', cat:''}, dlg:null};
+let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', rap:{nome:'', preco:'', cat:''}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
 const com = id => db.com.find(c => c.id == id), ven = id => db.vendas.find(v => v.id == id), pro = id => db.prod.find(p => p.id == id);
 const soma = it => it.reduce((s, i) => s + i.q * i.preco, 0), qtd = it => it.reduce((s, i) => s + i.q, 0);
 const cats = () => [...new Set(db.prod.map(p => p.cat))];
@@ -373,8 +373,16 @@ function telaVendas() {
   return `<div class="topo row fim"><h1>Vendas</h1><div class="seg">${[['hoje','Hoje'],['tudo','Todos os dias']].map(([k, t]) => `<button data-a="per" data-i="${k}" aria-pressed="${ui.per === k}">${t}</button>`).join('')}</div></div>
   <div class="res"><section class="caixa"><h3>${ui.per === 'hoje' ? 'Vendido hoje' : 'Total vendido'}</h3><p class="big">${din(tot)}</p><p class="soft">${plural(l.length, 'venda', 'vendas')}${l.length ? ', média de ' + din(Math.round(tot / l.length)) : ''}</p></section>
   <section class="caixa"><h3>Por pagamento</h3>${barras(junta(l, v => [pag(v.pg), v.total]), din)}</section><section class="caixa"><h3>Mais vendidos</h3>${barras(junta(l.flatMap(v => v.itens), i => [i.nome, i.q]).slice(0, 5), n => n)}</section></div>
-  ${l.length ? `<div class="caixa lista v">${l.map(v => `<div><span class="soft">${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Cobre um pedido e ele aparece aqui.</p></div>'}`;
+  ${l.length ? `<div class="caixa lista v">${l.map(v => `<div><span class="soft">${ui.per === 'tudo' ? `<span class="small">${ddmm(v.em)}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Cobre um pedido e ele aparece aqui.</p></div>'}`;
 }
+
+/* ---------- meu dia ---------- */
+const ddmm = t => new Date(t).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'});
+const semana = t => new Date(t).toLocaleDateString('pt-BR', {weekday:'long'}).replace('-feira', '');
+const maiu = t => t[0].toUpperCase() + t.slice(1);
+const meiaNoite = (t = Date.now()) => new Date(t).setHours(0, 0, 0, 0);
+const falta = t => { const n = Math.round((t - meiaNoite()) / 864e5); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias'; };
+
 
 function telaLoja() {
   const l = db.loja, cp = (k, r, a = '') => `<div class="f"><label for="l-${k}">${r}</label><input id="l-${k}" data-k="${k}" value="${esc(l[k])}" autocomplete="off" ${a}></div>`;
