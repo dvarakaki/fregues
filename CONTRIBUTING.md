@@ -25,7 +25,7 @@ feat(stock): warn when a product is running low
 
 ## Versões
 
-O projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Cada versão tem uma tag `vX.Y.Z`, uma release com o `Fregues.exe` e uma entrada no [CHANGELOG](CHANGELOG.md).
+O projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Cada versão tem uma tag `vX.Y.Z`, uma release com o instalador e o `Fregues.exe` e uma entrada no [CHANGELOG](CHANGELOG.md).
 
 Para lançar, atualize o CHANGELOG e a `Version` em `desktop/Fregues.csproj` e envie a tag. O GitHub compila o programa e publica a release sozinho.
 
