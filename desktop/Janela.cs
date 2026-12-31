@@ -68,6 +68,7 @@ class Janela : Form
         c.AddWebResourceRequestedFilter(Endereco + "*", CoreWebView2WebResourceContext.All);
         c.WebResourceRequested += (_, e) => e.Response = Responde(c.Environment, new Uri(e.Request.Uri).AbsolutePath);
 
+        c.DocumentTitleChanged += (_, _) => Text = c.DocumentTitle;
         c.NavigationStarting += (_, e) => { if (!Daqui(e.Uri)) { e.Cancel = true; if (e.IsUserInitiated) AbreFora(e.Uri); } };
     }
 
