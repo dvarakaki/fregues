@@ -1,0 +1,34 @@
+; Instalador do Freguês, feito com o Inno Setup 6 (https://jrsoftware.org/isinfo.php).
+; Instala só para o usuário atual, então não pede senha de administrador.
+; Os dados da loja ficam em outra pasta (%LOCALAPPDATA%\Fregues) e nunca são tocados daqui.
+
+#define Programa "..\dist\Fregues.exe"
+#define Versao GetFileProductVersion(Programa)
+
+[Setup]
+; não mude: é por este código que uma versão nova encontra a que já está instalada
+AppId={{36999A67-4A7D-48A8-821C-6F11DCEFCD4A}
+AppName=Freguês
+AppVersion={#Versao}
+AppPublisher=Freguês
+VersionInfoVersion={#Versao}
+VersionInfoDescription=Instalador do Freguês
+PrivilegesRequired=lowest
+MinVersion=10.0
+DefaultDirName={autopf}\Fregues
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+ShowLanguageDialog=no
+WizardStyle=modern
+SetupIconFile=fregues.ico
+OutputDir=..\dist
+OutputBaseFilename=Fregues-Instalador
+
+[Languages]
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+
+[Files]
+Source: "{#Programa}"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\Freguês"; Filename: "{app}\Fregues.exe"
