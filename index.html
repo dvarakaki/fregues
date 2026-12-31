@@ -762,6 +762,12 @@ const troca2 = (id, d) => { const l = [...db.loja.pnMidia], i = l.findIndex(m =>
 if (!achado) setTimeout(async () => { try { const usa = new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id]); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
 
 /* ---------- cópia de segurança ---------- */
+/* o arquivo .fregues: uma linha com os tamanhos, os dados em JSON e, em seguida, as fotos, os vídeos e o áudio do painel */
+async function fazCopia() {
+  const midia = []; for (const id of new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id])) { const b = id && await noBanco(m => m.get(id)); if (b) midia.push([id, b]); }
+  const d = new Blob([JSON.stringify(db)]);
+  return new Blob([JSON.stringify({fregues:1, em:Date.now(), dados:d.size, midia:midia.map(([id, b]) => ({id, tipo:b.type, tam:b.size}))}) + '\n', d, ...midia.map(m => m[1])], {type:'application/octet-stream'});
+}
 /* 2026-12-31 é a cópia do dia; 2026-12-31_140533_antes foi feita antes de trocar ou apagar tudo */
 const nomeCopia = n => { const [a, m, d] = n.slice(0, 10).split('-'), h = n.slice(11, 15); return `${d}/${m}/${a}${h ? ` às ${h.slice(0, 2)}:${h.slice(2)}, antes de trocar tudo` : ', como o dia começou'}`; };
 
