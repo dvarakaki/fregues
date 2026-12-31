@@ -2,6 +2,15 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.14.0] - 2026-12-31
+
+**Programa de Windows**
+
+- Freguês em um único `Fregues.exe`, sem instalação e sem internet
+- Painel de senhas abre direto na TV ligada como segunda tela
+- Letra e fotos de exemplo guardadas no projeto
+- Sem internet, a previsão do tempo e as notícias somem em vez de mostrar erro
+
 ## [0.13.0] - 2026-12-31
 
 **Início mais limpo**
