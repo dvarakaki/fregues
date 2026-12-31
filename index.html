@@ -314,7 +314,8 @@ button.lk{border:0;background:none;padding:0;cursor:pointer}button.lk:disabled{c
 .segr label:hover{border-color:var(--soft)}.segr input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.segr label:has(:checked){background:var(--tinge);border-color:var(--at);color:var(--at)}.segr label:has(:focus-visible){outline:3px solid var(--at);outline-offset:2px}
 .pn input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--at);cursor:pointer}
 .sons>div{display:flex;align-items:center;gap:2px}.sons>div+div{border-top:1px solid var(--line)}.sons label{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:550}.sons label span{overflow-wrap:anywhere}.sons input{width:20px;height:20px;margin:0;accent-color:var(--at);flex:none}
-.mid{list-style:none;margin:0;padding:0}.mid:empty,#pn-st:empty{display:none}.mid li{display:flex;align-items:center;gap:12px;padding:8px 0}.mid li+li{border-top:1px solid var(--line)}.mid img{width:80px;height:45px;object-fit:cover;border-radius:6px;flex:none}.mid li>span{flex:1;display:grid}.mid strong{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.mid li>div{display:flex;flex:none}.mid :disabled{opacity:.35;cursor:default}
+.mid{list-style:none;margin:0;padding:0}.mid:empty,#pn-st:empty{display:none}.mid li{display:flex;align-items:center;gap:12px;padding:8px 0}.mid li+li{border-top:1px solid var(--line)}.mid .th{position:relative;padding:0;border:0;background:none;flex:none;cursor:pointer;line-height:0}.mid .th svg{position:absolute;inset:0;margin:auto;color:#fff;filter:drop-shadow(0 1px 3px #000a)}.mid img{width:80px;height:45px;object-fit:cover;border-radius:6px}.mid .aj{justify-self:start;min-height:32px;font-size:15px;color:var(--at)}
+dialog:has(#aj){width:min(780px,calc(100vw - 24px))}.tv.aj{width:min(100%,calc((100dvh - 390px)*16/9));min-width:min(100%,300px)}.tv.aj.pe-tv{width:min(100%,calc((100dvh - 390px)*10/16));min-width:0}.tv.aj iframe{pointer-events:auto}#aj-tam{width:100%;height:32px;margin:0;accent-color:var(--at);cursor:pointer}.ajb{gap:8px}.ajb [aria-pressed=true]{background:var(--tinge);border-color:var(--at);color:var(--at)}.mid li>span{flex:1;display:grid}.mid strong{font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.mid li>div{display:flex;flex:none}.mid :disabled{opacity:.35;cursor:default}
 
 /* janelas */
 dialog{border:0;padding:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:thin;box-shadow:var(--alta)}
@@ -767,7 +768,15 @@ function pintaPn() {
   const vs = vozesPt(); $('#pn-voz').hidden = vs.length === 1; $('#pn-voz').innerHTML = vs.length ? `<label for="l-pnVoz">Voz</label><select id="l-pnVoz" data-k="pnVoz"><option value="">Automática</option>${vs.map(v => `<option value="${esc(v.name)}" ${v.name === l.pnVoz ? 'selected' : ''}>${esc(v.name.replace(/^Microsoft /, '').replace(/ - .*/, ''))}</option>`).join('')}</select>` : '<p class="dica">Este aparelho não tem voz em português instalada. Só o som vai tocar.</p>';
 }
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (rota().v === 'painel') pintaPn(); });
-const previa = m => $('#previa')?.contentWindow.postMessage(m, location.origin);
+const ORG = location.protocol === 'file:' ? '*' : location.origin, previa = m => $('#previa')?.contentWindow.postMessage(m, ORG);
+/* ajuste de uma foto: quem mede e move é o próprio painel, aberto dentro da janela; aqui ficam os botões e o que ele responde */
+const noAj = m => $('#aj')?.contentWindow.postMessage(m, ORG);
+addEventListener('message', e => {
+  const d = ui.dlg, m = e.data; if (d?.j !== 'ajuste' || e.source !== $('#aj')?.contentWindow || ORG !== '*' && e.origin !== ORG || m?.ajuste !== d.i) return; if (m.fecha) return janela(null);
+  d.aj = m.aj; if (document.activeElement !== $('#aj-tam')) $('#aj-tam').value = m.tam; $('#aj-pct').textContent = m.pct + '%';
+  for (const [k, z] of [['inteira', 0], ['cobre', 1]]) $('#aj-' + k).setAttribute('aria-pressed', m.aj.z === z);
+  $('#aj-diz').textContent = `${m.ve > .995 ? 'Aparece inteira' : `Aparecem ${Math.round(m.ve * 100)}% da imagem`}${m.sobra ? ', com espaço em volta.' : ', sem espaço em volta.'}`;
+});
 
 /* vídeo é grande demais para ir junto com os dados: os arquivos vão para o IndexedDB e aqui fica só a lista */
 let banco; const abreBanco = () => banco ||= new Promise((ok, no) => { const r = indexedDB.open('food-truck-midia', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => ok(r.result); r.onerror = () => { banco = null; no(r.error); }; });
@@ -1291,6 +1300,11 @@ const J = {
     ${campo(d, 'nome', 'Nome', 'maxlength="60"')}<div class="duas">${campo(d, 'custo', 'Custo (R$)', 'inputmode="decimal"', 'Quanto você gasta para fazer ou comprar um.')}${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal"')}</div>${campo(d, 'cat', 'Categoria', 'list="cats" maxlength="30"')}${campo(d, 'desc', 'Descrição (opcional)', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="f-disp" data-f="disp" ${d.disp ? 'checked' : ''}>Disponível para vender</label>
     <details ${d.ncm || d.cfop ? 'open' : ''}><summary>Dados para a nota fiscal</summary><div class="duas">${campo(d, 'ncm', 'NCM', 'inputmode="numeric" maxlength="10"')}${campo(d, 'cfop', 'CFOP', 'inputmode="numeric" maxlength="5"')}</div><p class="soft small">O contador passa esses códigos. Dá para preencher depois.</p></details><button class="b go alto">Salvar</button></form>`,
+  ajuste: d => `<form data-s="salvaAj" novalidate>${cab('Ajustar tamanho')}<div class="tv aj" id="aj-tv"><iframe id="aj" src="painel.html?previa&ajuste=${encodeURIComponent(d.i)}" title="Como fica no painel"></iframe></div>
+    <div class="row fim"><p class="soft small grow">Arraste a imagem para mover. <span id="aj-diz" role="status"></span></p><div class="seg" role="group" aria-label="Formato da tela"><button type="button" data-a="ajTela" data-i="" aria-pressed="true">TV</button><button type="button" data-a="ajTela" data-i="pe" aria-pressed="false">Tela em pé</button></div></div>
+    <div class="f"><label for="aj-tam">Tamanho: <output id="aj-pct"></output></label><input type="range" id="aj-tam" data-aj min="0" max="100" step="any"></div>
+    <div class="row ajb"><button type="button" class="b" id="aj-inteira" data-a="ajPoe" data-i="0" aria-pressed="false">Mostrar inteira</button><button type="button" class="b" id="aj-cobre" data-a="ajPoe" data-i="1" aria-pressed="false">Preencher a tela</button><button type="button" class="b" data-a="ajPoe" data-i="meio">Centralizar</button></div>
+    <div class="pe">${d.tinha ? '<button type="button" class="b" data-a="ajTira">Tirar ajuste</button>' : '<button type="button" class="b" data-a="x">Cancelar</button>'}<button class="b go">Salvar</button></div></form>`,
   cat: d => `<form data-s="salvaCat" novalidate>${cab('Renomear categoria')}${campo(d, 'nome', 'Nome', 'maxlength="30" autofocus')}<button class="b go alto">Salvar</button></form>`,
   reaj: d => `<form data-s="reajusta" novalidate>${cab('Reajustar preços')}<div class="duas"><div class="f"><label for="f-cat">Onde</label><select id="f-cat" data-f="cat"><option value="">Cardápio todo</option>${cats().map(c => `<option ${d.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>${campo(d, 'pct', 'Porcentagem', 'inputmode="text" placeholder="10" autofocus')}</div><p class="soft small">Use menos para baixar, como -5.</p>
     <label class="sw"><input type="checkbox" id="f-arr" data-f="arr" ${d.arr ? 'checked' : ''}>Arredondar de 50 em 50 centavos</label><button class="b go alto">Reajustar</button></form>`,
@@ -1421,6 +1435,9 @@ const A = {
   renCat: i => janela({j:'cat', de:i, nome:i}),
   reajuste: () => janela({j:'reaj', cat:'', pct:'', arr:true}),
   pnTela: i => { $('#tv').classList.toggle('pe-tv', i === 'pe'); document.querySelectorAll('[data-a=pnTela]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i)); },
+  pnAjusta: i => { const m = db.loja.pnMidia.find(m => m.id === i); if (m) janela({j:'ajuste', i, tinha:!!m.aj, aj:null}); },
+  ajTela: i => { $('#aj-tv').classList.toggle('pe-tv', i === 'pe'); document.querySelectorAll('[data-a=ajTela]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i)); },
+  ajPoe: i => noAj({aj:i === 'meio' ? {x:.5, y:.5} : {z:+i}}), ajTira: () => poeAj(null, 'Ajuste tirado'),
   pnTesta: () => previa({chama:1}), pnOuve: i => previa({som:i}),
   pnSobe: i => troca2(i, -1), pnDesce: i => troca2(i, 1),
   pnTira: i => { const a = db.loja.pnMidia; db.loja.pnMidia = a.filter(m => m.id !== i); salva(); pintaPn(); avisa('Tirado do painel', () => db.loja.pnMidia = a); },
@@ -1468,7 +1485,10 @@ const abreCom = v => {
   const id = db.prox++, antes = ui.ab; db.caixa = {id, abriu:Date.now(), troco:v}; ui.ab = {base:0, cont:{}}; if (location.hash === '#fechar') history.replaceState(null, '', '#caixa'); muda(); scrollTo(0, 0);
   avisa(v ? 'Caixa aberto com ' + din(v) : 'Caixa aberto sem troco', () => { if (db.caixa?.id === id && !db.vendas.some(x => x.cx === id) && !db.movs.some(x => x.cx === id)) { db.caixa = null; ui.ab = antes; } });
 };
+/* guarda o ajuste de uma foto e devolve o foco para o botão dela */
+function poeAj(aj, t) { const i = ui.dlg.i, m = db.loja.pnMidia.find(m => m.id === i), antes = m?.aj; janela(null); if (!m) return; const poe = a => { const m = db.loja.pnMidia.find(m => m.id === i); if (!m) return; if (a) m.aj = a; else delete m.aj; }; poe(aj); salva(); pintaPn(); $(`.link[data-a=pnAjusta][data-i="${CSS.escape(i)}"]`)?.focus({preventScroll:true}); avisa(t, () => poe(antes)); }
 const S = {
+  salvaAj: d => d.aj ? poeAj(d.aj, 'Tamanho salvo') : janela(null),
   rapido: d => { const r = ui.rap, e = errosProd(r); const k = ['nome', 'custo', 'preco'].find(x => e[x]); if (k) { avisa(e[k]); return $('#r-' + k).focus(); }
     const p = {id:db.prox++, nome:r.nome.trim(), cat:r.cat.trim() || 'Outros', preco:cent(r.preco), custo:valorOuNada(r.custo), desc:'', foto:'', disp:true, est:null, min:5, ncm:'', cfop:''}; db.prod.push(p); ui.rap = {nome:'', custo:'', preco:'', cat:r.cat}; ui.q = ''; muda(); $('#r-nome').focus(); avisa(p.nome + ' adicionado', () => db.prod.splice(db.prod.indexOf(p), 1)); },
   salvaItem: d => { const e = {}, q = parseInt(d.q), preco = cent(d.preco); if (d.novo && !d.nome.trim()) e.nome = 'Escreva o que é.'; if (isNaN(preco)) e.preco = 'Digite um preço, como 12,50.'; if (!(q > 0)) e.q = 'Pelo menos 1.'; if (d.novo && d.custo.trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor ou deixe vazio.'; if (falha(d, e)) return;
@@ -1508,6 +1528,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('submit', e => { e.preventDefault(); S[e.target.dataset.s](ui.dlg); });
 document.addEventListener('input', e => {
   const t = e.target, s = t.dataset, r = rota(), v = t.type === 'checkbox' ? t.checked : t.value;
+  if ('aj' in s) { noAj({tam:+v}); return; }
   if (t.id === 'busca') { ui.q = v; $('#grade').innerHTML = r.v === 'pedido' ? grade(r.c) : r.v === 'estoque' ? listaEst() : listaProd(); return; }
   if (s.r) { ui.rap[s.r] = v; return; }
   if (s.x) { ui[s.x] = v; return; }
