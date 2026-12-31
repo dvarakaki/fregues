@@ -121,6 +121,13 @@ textarea{resize:vertical;min-height:76px}
 .sw input::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:#1d7a41}.sw input:checked::after{transform:translateX(18px)}
 
+/* vendas */
+.caixa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;background:var(--card);border-radius:12px;padding:24px;margin:20px 0 28px}
+.caixa .big{font:800 clamp(52px,8vw,84px)/.9 var(--head)}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 96px;gap:12px;align-items:center;min-height:36px}
+.bar i{display:block;height:20px;background:var(--red);border-radius:3px}.bar b{text-align:right}
+.lista.v>div{grid-template-columns:60px minmax(0,1fr) 130px 110px 190px}.lista.v .nf{text-align:right}
+
 </style>
 </head>
 <body>
