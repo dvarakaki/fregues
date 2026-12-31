@@ -19,7 +19,7 @@ feat(stock): warn when a product is running low
 ```
 
 - **Tipos:** `feat`, `fix`, `style`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`
-- **Escopos:** `home`, `orders`, `panel`, `cash`, `menu`, `stock`, `sales`, `store`, `weather`, `news`, `brand`, `ui`, `data`
+- **Escopos:** `home`, `orders`, `panel`, `cash`, `menu`, `stock`, `sales`, `store`, `weather`, `news`, `brand`, `ui`, `data`, `desktop`
 - Verbo no imperativo, letra minúscula e sem ponto final
 - Mudança que quebra algo leva `!`: `feat(data)!: ...`
 
