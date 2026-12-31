@@ -92,10 +92,10 @@ class Janela : Form
             if (Daqui(e.Uri)) AbrePagina(new Uri(e.Uri).AbsolutePath.TrimStart('/'));
             else if (e.IsUserInitiated) AbreFora(e.Uri);
         };
-        /* a página só pede a localização depois que a pessoa toca em "Usar minha localização" */
+        /* a página só pede a localização depois que a pessoa toca em "Usar minha localização"; a outra é para salvar mais de uma cópia seguida */
         c.PermissionRequested += (_, e) =>
         {
-            if (e.PermissionKind != CoreWebView2PermissionKind.Geolocation || !Daqui(e.Uri)) return;
+            if (e.PermissionKind is not (CoreWebView2PermissionKind.Geolocation or CoreWebView2PermissionKind.MultipleAutomaticDownloads) || !Daqui(e.Uri)) return;
             e.State = CoreWebView2PermissionState.Allow;
             e.SavesInProfile = false;
         };
