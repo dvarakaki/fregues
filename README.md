@@ -13,7 +13,7 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 [![Versão](https://img.shields.io/github/v/release/dvarakaki/fregues?label=vers%C3%A3o)](https://github.com/dvarakaki/fregues/releases/latest)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
-### [Abrir a demonstração](https://dvarakaki.github.io/fregues/)
+### [Baixar para Windows](https://github.com/dvarakaki/fregues/releases/latest) · [Abrir a demonstração](https://dvarakaki.github.io/fregues/)
 
 <img src="docs/screenshots/inicio.webp" alt="Tela inicial com vendas do dia, pedidos prontos e previsão do tempo" width="880">
 
