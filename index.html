@@ -275,6 +275,27 @@ const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return
 let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', rap:{nome:'', preco:'', cat:''}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
 const com = id => db.com.find(c => c.id == id), ven = id => db.vendas.find(v => v.id == id), pro = id => db.prod.find(p => p.id == id);
 const soma = it => it.reduce((s, i) => s + i.q * i.preco, 0), qtd = it => it.reduce((s, i) => s + i.q, 0);
+/* lucro: usa o custo guardado na venda; se não havia, o custo atual do produto */
+const custoDe = i => i.custo ?? pro(i.pid)?.custo ?? null;
+function apura(vs, ms) {
+  const a = {tot:0, n:vs.length, rec:0, custo:0, taxa:0, gastos:ms.filter(m => m.tipo === 'gasto').reduce((s, m) => s + m.valor, 0), faltam:new Set()};
+  for (const v of vs) { a.tot += v.total; a.taxa += v.taxa || 0; for (const i of v.itens) { const c = custoDe(i); if (c == null) a.faltam.add(i.nome); else { a.rec += i.q * i.preco; a.custo += i.q * c; } } }
+  a.fora = a.tot - a.rec; a.sabe = !a.n || a.rec > 0; a.lucro = a.rec - a.custo - a.taxa - a.gastos; return a;
+}
+const entre = (l, de, ate = Infinity) => l.filter(x => x.em >= de && x.em < ate);
+const linha = (r, v, c = '') => `<div class="${c}"><dt>${r}</dt><dd class="${v < 0 ? 'neg' : ''}">${v < 0 ? '- ' + din(-v) : din(v)}</dd></div>`;
+const contaLucro = a => a.sabe ? `<dl class="conta-l">${linha('Vendido', a.tot)}${a.fora ? linha('Itens sem custo, fora da conta', -a.fora) : ''}${linha('Custo dos produtos', -a.custo)}${a.taxa ? linha('Taxas de pagamento', -a.taxa) : ''}${a.gastos ? linha('Gastos', -a.gastos) : ''}${linha('Lucro', a.lucro, 'fecha')}</dl>` : '';
+const avisoCusto = a => a.faltam.size ? `<p class="dica">${a.sabe ? 'Sem custo, fora do lucro: ' : 'Para ver o lucro, preencha o custo de: '}${[...a.faltam].slice(0, 4).map(esc).join(', ')}${a.faltam.size > 4 ? ' e mais ' + (a.faltam.size - 4) : ''}. <a href="#cardapio">Pôr custos</a></p>` : '';
+const lucroGrande = a => a.sabe ? `<p class="big ${a.lucro < 0 ? 'neg' : ''}">${a.lucro < 0 ? '-' + din(-a.lucro) : din(a.lucro)}</p>` : '<p class="soft" style="margin-top:8px">Falta o custo dos produtos</p>';
+/* gaveta: só o que é dinheiro vivo, ligado ao caixa pelo número dele */
+function gaveta(c) {
+  const vs = db.vendas.filter(v => v.cx === c.id), ms = db.movs.filter(m => m.cx === c.id), sm = t => ms.filter(m => m.tipo === t).reduce((s, m) => s + m.valor, 0);
+  const g = {vs, ms, vivo:vs.filter(v => v.pg === 'dinheiro').reduce((s, v) => s + v.total, 0), poe:sm('poe'), tira:sm('tira'), gasto:sm('gasto')};
+  g.deve = c.troco + g.vivo + g.poe - g.tira - g.gasto; return g;
+}
+const contaGaveta = (c, g) => `<dl class="conta-l">${linha('Troco inicial', c.troco)}${linha('Vendas em dinheiro', g.vivo)}${g.poe ? linha('Dinheiro colocado', g.poe) : ''}${g.tira ? linha('Retiradas', -g.tira) : ''}${g.gasto ? linha('Gastos pagos em dinheiro', -g.gasto) : ''}${linha('Deve ter na gaveta', g.deve, 'fecha')}</dl>`;
+const quando = t => (meiaNoite(t) === meiaNoite() ? 'hoje' : meiaNoite(t) === maisDias(meiaNoite(), -1) ? 'ontem' : ddmm(t)) + ' às ' + hora(t);
+const sobra = d => d === 0 ? '<span class="st ok">Bateu certinho</span>' : d > 0 ? `<span class="st">Sobrou ${din(d)}</span>` : `<span class="st" style="color:var(--bad)">Faltou ${din(-d)}</span>`;
 const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
