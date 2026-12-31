@@ -319,6 +319,14 @@ const opsMesa = d => `<fieldset><legend>Onde</legend><div class="ops" style="gri
 const campoCpf = d => campo(d, 'cpf', 'CPF do cliente (opcional)', 'inputmode="numeric" placeholder="000.000.000-00" maxlength="14"', 'Deixe vazio se o cliente não quiser.');
 const troco = d => { const r = cent(d.recebido || ''); return isNaN(r) ? 'Digite quanto o cliente entregou.' : r < d.total ? 'Faltam ' + din(d.total - r) : 'Troco: ' + din(r - d.total); };
 
+function cupom(v) {
+  return `<div class="cupom"><p class="av">SIMULAÇÃO, SEM VALOR FISCAL</p><div><strong>Meu food truck</strong><br>CNPJ, inscrição estadual e endereço: a preencher</div>
+  <p>Nota fiscal de consumidor (NFC-e) ${v.nota.num}<br>${new Date(v.nota.em).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'})}</p>
+  <ul>${v.itens.map(i => `<li><span>${i.q}x ${esc(i.nome)}</span><span>${din(i.q * i.preco)}</span></li>`).join('')}</ul>
+  <div><p class="l"><strong>Total</strong><strong>${din(v.total)}</strong></p><p class="l"><span>Pagamento</span><span>${PAG[v.pg][0]}</span></p><p class="l"><span>Consumidor</span><span>${v.nota.cpf ? 'CPF ' + esc(v.nota.cpf) : 'não identificado'}</span></p></div>
+  <p class="falta">A chave de acesso e o QR Code aparecem aqui quando a Sefaz autorizar a nota.</p></div>`;
+}
+
 }
 </script>
 </body>
