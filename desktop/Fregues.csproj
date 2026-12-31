@@ -11,6 +11,7 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <DebugType>none</DebugType>
+    <ApplicationIcon>fregues.ico</ApplicationIcon>
     <Version>0.14.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Freguês</Product>
