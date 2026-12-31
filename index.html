@@ -361,7 +361,8 @@ function telaPedidos() {
   : `<div class="vazio"><h2>Nenhum pedido aqui</h2><p class="soft">Comece um novo ou troque o filtro.</p><button class="b go" data-a="novo">${ic('mais')}Novo pedido</button></div>`}`;
 }
 
-const achados = () => { const q = ui.q.trim().toLowerCase(); return db.prod.filter(p => (!ui.cat || p.cat === ui.cat) && (!q || p.nome.toLowerCase().includes(q))); };
+const chao = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const achados = () => { const q = chao(ui.q.trim()); return db.prod.filter(p => (!ui.cat || p.cat === ui.cat) && (!q || chao(p.nome).includes(q))); };
 function grade(c) {
   const l = achados();
   if (!l.length) return `<div class="vazio"><p>Nada encontrado no cardápio.</p><button class="b" data-a="avulso">${ic('mais')}Lançar item avulso</button></div>`;
