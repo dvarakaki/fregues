@@ -255,7 +255,7 @@ function exemplo() {
     ['Batata frita','Porções',1800,'300 g'],['Batata cheddar e bacon','Porções',2700,'400 g'],['Anéis de cebola','Porções',2200,'10 unidades'],
     ['Refrigerante lata','Bebidas',700,'350 ml'],['Água','Bebidas',400,'500 ml'],['Suco de laranja','Bebidas',1000,'400 ml'],
     ['Brownie','Doces',1200,''],['Churros','Doces',1000,'Doce de leite']
-  ].map(([nome,cat,preco,desc], i) => ({id:i+1, nome, cat, preco, custo:[850,920,1130,1450,1280,450,680,520,980,700,320,120,380,480,null][i], desc, foto:'', disp:nome !== 'Anéis de cebola', ncm:'', cfop:''}));
+  ].map(([nome,cat,preco,desc], i) => ({id:i+1, nome, cat, preco, custo:[850,920,1130,1450,1280,450,680,520,980,700,320,120,380,480,null][i], desc, foto:'', disp:nome !== 'Anéis de cebola', est:{'Refrigerante lata':29, 'Água':4, 'Suco de laranja':9, 'Brownie':0}[nome] ?? null, min:5, ncm:'', cfop:''}));
   const L = (...a) => a.map(([id,q,obs='']) => { const p = prod[id-1]; return {pid:id, nome:p.nome, preco:p.preco, custo:p.custo, q, obs}; });
   const n = Date.now(), zero = inicio(Date.now(), 4), ha = m => Math.max(zero, n - m * 6e4);
   const C = (senha,nome,mesa,min,status,itens,pago) => ({id:senha, senha, nome, mesa, em:ha(min), status, itens, pago:!!pago});
