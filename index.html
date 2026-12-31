@@ -516,7 +516,7 @@ function leitura() {
 }
 function frase() {
   const l = leitura(), d = datas().filter(x => ['hoje', 'amanhã'].includes(falta(x[0]))).slice(0, 2);
-  return [l && `${l.t.quando}, ${l.chuva}.`, ...(l ? l.dicas : []), ...d.map(x => `${x[1]} é ${falta(x[0])}.`)].filter(Boolean).join(' ');
+  return [l && `${l.t.quando}, ${l.chuva}.`, ...(l ? l.dicas : []), ...d.map(x => `${x[1]} é ${falta(x[0])}.`), repor().length && `${plural(repor().length, 'produto', 'produtos')} para repor.`].filter(Boolean).join(' ');
 }
 function cartaoTempo() {
   const l = db.loja, c = ui.cid;
@@ -534,6 +534,10 @@ function cartaoTempo() {
 }
 function pintaTempo() { const e = $('#tempo'); if (!e) return; const f = alvo(document.activeElement); e.innerHTML = cartaoTempo(); $('#frase').textContent = frase(); $('#frase').hidden = !frase(); if (f && e.querySelector(f)) $(f).focus({preventScroll:true}); }
 
+function cartaoEst() {
+  const l = repor(), usa = db.prod.some(temEst); if (!db.prod.length) return '';
+  return `<section class="caixa"><div class="row fim"><h2>Estoque</h2><a class="b" href="#estoque">${usa ? 'Ver estoque' : 'Pôr quantidades'}</a></div>${!usa ? '<p class="soft">Ponha a quantidade dos produtos para eu avisar quando estiver acabando.</p>' : !l.length ? '<p>Nada acabando agora.</p>' : `<ul class="repor">${l.slice(0, 5).map(p => `<li><div><strong>${esc(p.nome)}</strong><p class="soft small">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></li>`).join('')}</ul>${l.length > 5 ? `<p class="soft small">E mais ${l.length - 5}.</p>` : ''}`}</section>`;
+}
 function telaDia() {
   const ini = inicio(Date.now()), dias = Array.from({length:8}, (_, i) => maisDias(ini, -i)), tot = dias.map((d, i) => db.vendas.filter(v => v.em >= d && v.em < maisDias(d, 1)).reduce((s, v) => s + v.total, 0));
   const a = apura(entre(db.vendas, ini), entre(db.movs, ini)), n = a.n, cx = db.caixa, mx = Math.max(1, ...tot.slice(0, 7)), deve = db.com.filter(c => !c.pago).reduce((s, c) => s + soma(c.itens), 0), ds = datas().slice(0, 7), f = frase(), madruga = new Date(ini).setHours(0, 0, 0, 0) !== meiaNoite();
@@ -544,6 +548,7 @@ function telaDia() {
     ${deve ? `<p><a href="#pedidos">${din(deve)} a receber</a> em pedidos abertos</p>` : ''}${tot[7] ? `<p>${maiu(semana(dias[7]))} da semana passada: <strong>${din(tot[7])}</strong> no dia todo</p>` : ''}
     <div><h3>Últimos 7 dias</h3>${dias.slice(0, 7).map((d, i) => `<div class="bar"><span>${rot(d, i)}</span><b>${din(tot[i])}</b><i style="--w:${tot[i] / mx * 100}%"></i></div>`).join('')}</div></section>
   <div class="lad"><section class="caixa"><div class="row fim"><h2>Caixa ${cx ? 'aberto' : 'fechado'}</h2>${cx ? '<a class="b" href="#caixa">Ver caixa</a>' : ''}</div>${cx ? `<div><p class="soft">Deve ter na gaveta</p><p class="big">${din(gaveta(cx).deve)}</p><p class="soft">Aberto ${quando(cx.abriu)}</p></div><div class="pe"><button class="b" data-a="mov" data-i="gasto">Registrar gasto</button><button class="b" data-a="fechaCaixa">Fechar caixa</button></div>` : abreForm()}</section>
+  ${cartaoEst()}
   <section class="caixa"><h2>Datas importantes</h2><ul class="datas">${ds.map(d => `<li><span class="q">${ddmm(d[0])}</span><div><strong>${esc(d[1])}</strong><p class="soft small">${maiu(semana(d[0]))}, ${falta(d[0])}. ${d[2]}</p></div>${d[3] ? `<button class="b ico del" data-a="delData" data-i="${d[3]}" aria-label="Excluir ${esc(d[1])}">${ic('lixo')}</button>` : ''}</li>`).join('')}</ul>
     <form class="nova" data-s="novaData" novalidate><input id="d-nome" data-n="nome" value="${esc(ui.nd.nome)}" maxlength="50" placeholder="Ex.: festa da cidade" aria-label="Nome da data" autocomplete="off"><input id="d-dia" data-n="d" type="date" value="${esc(ui.nd.d)}" aria-label="Dia"><button class="b">${ic('mais')}Adicionar</button></form>
     <p class="soft small">Feriado da sua cidade ou estado e jogos não aparecem sozinhos: adicione aqui.</p></section></div></div>`;
