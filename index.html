@@ -854,9 +854,10 @@ document.addEventListener('change', e => {
   p[k] = n; mostra(n); salva(); if (din1) $('#lu-' + p.id).innerHTML = ganho(p);
   if (n !== antes) avisa(k === 'nome' ? 'Nome alterado' : k === 'custo' ? `${p.nome}: ${n == null ? 'sem custo' : 'custo ' + din(n)}` : `${p.nome}: ${din(antes)} para ${din(n)}`, () => p[k] = antes);
 });
-document.addEventListener('focusin', e => { if (['preco', 'custo', 'est', 'min'].includes(e.target.dataset.p)) e.target.select(); });
+document.addEventListener('focusin', e => { if (e.target.dataset.ct || ['preco', 'custo', 'est', 'min'].includes(e.target.dataset.p)) e.target.select(); });
 document.addEventListener('keydown', e => {
   const t = e.target, digita = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
+  if (e.key === 'Enter' && t.dataset.ct) { e.preventDefault(); const l = [...document.querySelectorAll('[data-ct]')]; (l[l.indexOf(t) + 1] || $('#dlg .total .go')).focus(); return; }
   if (e.key === 'Enter' && t.dataset.p) { e.preventDefault(); const l = [...document.querySelectorAll(`[data-p="${t.dataset.p}"]`)], n = l[l.indexOf(t) + 1]; n ? n.focus() : t.blur(); return; }
   if (e.key === 'Enter' && t.id === 'busca' && rota().v === 'pedido') { e.preventDefault(); const p = ui.q.trim() && achados().find(x => x.disp); if (p) { A.add(p.id); ui.q = t.value = ''; $('#grade').innerHTML = grade(rota().c); } return; }
   if (digita || e.ctrlKey || e.metaKey || e.altKey || $('#dlg').open) return;
