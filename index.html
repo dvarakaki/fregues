@@ -850,6 +850,7 @@ function avisa(t, desfaz) {
   relogio = setTimeout(() => a.innerHTML = '', desfaz ? 6000 : 3000);
 }
 const muda = () => { salva(); tela(); };
+const casa = () => ['', '#dia'].includes(location.hash) ? 'dia' : 'pedidos';
 const vai = h => { if (location.hash === '#' + h) tela(); else location.hash = h; };
 
 /* foto: encolhe antes de guardar */
@@ -906,7 +907,7 @@ const A = {
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
   st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => { ui.per = i; tela(); }, tab: i => { ui.tab = i; tela(); scrollTo(0, 0); },
   pronta: i => { const c = com(i), a = c.status; c.status = a === 'pronta' ? 'preparo' : 'pronta'; muda(); if (c.status === 'pronta') avisa(`${quem(c)}: pronto`, () => c.status = a); },
-  entregue: i => { const c = com(i), volta = tiraCom(c); salva(); vai('pedidos'); avisa(`${quem(c)}: entregue`, volta); },
+  entregue: i => { const c = com(i), volta = tiraCom(c); salva(); vai(casa()); avisa(`${quem(c)}: entregue`, volta); },
   add: (i, ok) => { const c = rota().c, p = pro(i); if (!ok && acabou(p)) return semEst(p, 'addJa', i); const l = c.itens.find(x => x.pid === p.id && !x.obs && x.preco === p.preco); l ? l.q++ : c.itens.push({pid:p.id, nome:p.nome, preco:p.preco, q:1, obs:''}); c.status = 'preparo'; atualizaConta(c); avisaEst(p); },
   addJa: i => { janela(null); A.add(i, true); },
   soma1: (i, ok) => { const c = rota().c, l = c.itens[i], p = pro(l.pid); if (!ok && p && acabou(p)) return semEst(p, 'soma1Ja', i); l.q++; c.status = 'preparo'; atualizaConta(c); avisaEst(p); },
@@ -984,7 +985,7 @@ const S = {
   novoPag: () => { const n = $('#pg-novo').value.trim(); if (!n) return; db.loja.pags.push({id:'p' + db.prox++, nome:n, i:'outro', on:true, meu:true}); $('#pg-novo').value = ''; muda(); },
   paga: d => { const e = {}, r = cent(d.recebido || ''); if (!d.pg) e.pg = 'Escolha a forma de pagamento.'; if (d.pg === 'dinheiro' && r < d.total) e.recebido = 'O valor recebido é menor que o total.'; if (d.nota && !cpfOk(d.cpf)) e.cpf = 'CPF inválido. Confira os números.'; if (falha(d, e)) return;
     const l = d.ids.map(com), v = {id:db.prox++, em:Date.now(), com:l.map(({senha, nome, mesa}) => ({senha, nome, mesa})), itens:l.flatMap(c => c.itens).map(i => ({...i, custo:custoDe(i)})), cx:db.caixa?.id || 0, taxa:Math.round(d.total * (db.loja.pags.find(p => p.id === d.pg)?.taxa || 0) / 100), total:d.total, pg:d.pg, troco:d.pg === 'dinheiro' && r > d.total ? r - d.total : 0, nota:d.nota ? notaNova(d.cpf) : null};
-    db.vendas.push(v); v.itens.forEach(i => { const p = pro(i.pid); if (p && temEst(p)) p.est = Math.max(0, p.est - i.q); }); l.forEach(c => c.pago = true); const fica = l.some(c => c.status === 'preparo' && c.itens.length); db.com = db.com.filter(c => !l.includes(c) || (c.status === 'preparo' && c.itens.length)); salva(); janela(null); vai('pedidos');
+    db.vendas.push(v); v.itens.forEach(i => { const p = pro(i.pid); if (p && temEst(p)) p.est = Math.max(0, p.est - i.q); }); l.forEach(c => c.pago = true); const fica = l.some(c => c.status === 'preparo' && c.itens.length); db.com = db.com.filter(c => !l.includes(c) || (c.status === 'preparo' && c.itens.length)); salva(); janela(null); vai(casa());
     if (v.nota) janela({j:'nota', i:v.id, novo:true}); else avisa(`Pago: ${din(v.total)} em ${pag(v.pg)}${v.troco ? '. Troco: ' + din(v.troco) : ''}${fica ? '. Fica na lista até entregar' : ''}`); },
   emite: d => { if (falha(d, cpfOk(d.cpf) ? {} : {cpf:'CPF inválido. Confira os números.'})) return; ven(d.i).nota = notaNova(d.cpf); muda(); janela({j:'nota', i:d.i}); }
 };
