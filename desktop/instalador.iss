@@ -42,3 +42,6 @@ Source: "{#Programa}"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\Freguês"; Filename: "{app}\Fregues.exe"
 Name: "{autodesktop}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: desktop
+
+[Run]
+Filename: "{app}\Fregues.exe"; Description: "{cm:LaunchProgram,Freguês}"; Flags: nowait postinstall skipifsilent
