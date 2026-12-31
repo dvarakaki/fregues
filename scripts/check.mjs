@@ -17,6 +17,10 @@ for (const page of pages) {
     catch (error) { fail(`${page}: ${error.message}`); }
   });
 
+  for (const [, url] of html.matchAll(/<(?:link rel="stylesheet"|script|img|iframe)[^>]*\b(?:href|src)="([^"$]+)"/g)) {
+    if (!url.startsWith('data:') && !existsSync(url.split(/[?#]/)[0])) fail(`${page}: missing file ${url}`);
+  }
+
   if (!/<title>[^<]+<\/title>/.test(html)) fail(`${page}: missing title`);
   if (!/<html lang="pt-BR">/.test(html)) fail(`${page}: missing language`);
 }
