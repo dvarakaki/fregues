@@ -8,14 +8,14 @@
 <link rel="stylesheet" href="fontes/archivo.css">
 <style>
 /* Tela do cliente. Só lê o que o sistema guardou neste aparelho, nunca grava. */
-:root{color-scheme:light dark;--u:min(1vw,1.7vh);
+:root{color-scheme:light dark;--u:min(1vw,1.7vh);--l1:62fr;--l2:38fr;--p1:54fr;--p2:46fr;
   --bg:light-dark(#eef0f4,#0f1115);--ink:light-dark(#14171f,#f1f3f7);--soft:light-dark(#565d6f,#a8b0c0);
   --ok:light-dark(#0c5a34,#93e6b6);--ok-bg:light-dark(#c4eed5,#154029);--wait:light-dark(#6b4100,#ffd583);--wait-bg:light-dark(#ffe3a3,#4b370c);
   --cor:#2140c4;--on:#fff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
-body{display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,62fr) minmax(0,38fr);background:var(--bg);color:var(--ink);font:calc(var(--u)*1.7)/1.3 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;user-select:none}
+body{display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,var(--l1)) minmax(0,var(--l2));background:var(--bg);color:var(--ink);font:calc(var(--u)*1.7)/1.3 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;user-select:none}
 h1,h2,p,ul{margin:0;padding:0;list-style:none}
 
 #agora,#midia{grid-area:1/1}#lista{grid-area:1/2}#recado{grid-area:3/1/4/-1}
@@ -34,7 +34,7 @@ h1,h2,p,ul{margin:0;padding:0;list-style:none}
 section h2{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*2.4);font-weight:700;margin-bottom:calc(var(--u)*1)}
 section h2 span{font-weight:500;color:var(--soft);font-size:calc(var(--u)*1.8)}
 section ul{display:grid;gap:calc(var(--u)*.9)}
-#prontos ul{grid-template-columns:repeat(2,minmax(0,1fr))}#preparo ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+#prontos ul{grid-template-columns:repeat(2,minmax(0,1fr))}#preparo ul{grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*7.4),1fr))}
 li{border-radius:calc(var(--u)*1);background:var(--wait-bg);color:var(--wait);padding:calc(var(--u)*.7) calc(var(--u)*1);text-align:center}
 #prontos li{background:var(--ok-bg);color:var(--ok);text-align:left}
 li b{display:block;font-size:calc(var(--u)*4);font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:1.08}
@@ -50,7 +50,13 @@ body.so :is(#agora,#midia){grid-column:1/-1;grid-row:1/3}body.so #lista{position
 
 /* fotos e vídeos da loja: aparecem entre uma chamada e outra */
 #midia{position:relative;overflow:hidden;background:#000;visibility:hidden}
-#midia>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}#midia>.on{opacity:1}#midia.inteira>*{object-fit:contain}
+#midia>*{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .5s}#midia>.on{opacity:1}#midia.cor{background:var(--cor)}
+/* o tamanho e o lugar de cada foto vêm do ajuste dela; sem ajuste, valem estes */
+#midia :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#midia .f{position:absolute;inset:calc(var(--u)*-6);background:center/cover;filter:blur(calc(var(--u)*2.4)) brightness(.62)}#midia:not(.desfoque) .f{display:none}
+/* ajustar uma foto: ela fica parada e segue o mouse ou o dedo */
+body.ajuste #midia{cursor:grab;touch-action:none}body.ajuste #midia.pega{cursor:grabbing}body.ajuste #midia:focus-visible{outline:calc(var(--u)*.6) solid #ffc02e;outline-offset:calc(var(--u)*-.6)}
+body.ajuste #midia::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .15s;background:linear-gradient(#fff8 0 0) 33.33% 0/1px 100%,linear-gradient(#fff8 0 0) 66.66% 0/1px 100%,linear-gradient(#fff8 0 0) 0 33.33%/100% 1px,linear-gradient(#fff8 0 0) 0 66.66%/100% 1px;background-repeat:no-repeat}body.ajuste #midia.pega::after{opacity:1}
 #marca2{display:none}
 body.midia #agora{visibility:hidden}body.midia #midia{visibility:visible}body.midia #marca2{display:flex}body.midia.so #lista{display:none}
 body.midia.cheia #midia{grid-column:1/-1}
@@ -74,7 +80,7 @@ body.midia.cheia #topo{order:1}body.midia.cheia #marca2,body.midia.cheia #prepar
 /* tela em pé: tablet ou celular */
 @media(max-aspect-ratio:1/1){
   :root{--u:min(1.5vw,1vh)}
-  body{grid-template:minmax(0,54fr) minmax(0,46fr) auto/minmax(0,1fr)}#lista{grid-area:2/1}body.midia.cheia:not(.so){grid-template-rows:minmax(0,1fr) auto auto}
+  body{grid-template:minmax(0,var(--p1)) minmax(0,var(--p2)) auto/minmax(0,1fr)}#lista{grid-area:2/1}body.midia.cheia:not(.so){grid-template-rows:minmax(0,1fr) auto auto}
   #toque{left:50%;max-width:calc(100vw - 32px)}#chama .nome{-webkit-line-clamp:1}
   body:not(.midia) #topo{position:absolute;top:calc(var(--u)*2.4);right:calc(var(--u)*3);color:var(--on)}body.midia.cheia #prontos li span{display:none}#marca{padding-right:calc(var(--u)*11)}
   #prontos ul{grid-template-columns:repeat(3,minmax(0,1fr))}#preparo ul{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -91,10 +97,12 @@ body.midia.cheia #topo{order:1}body.midia.cheia #marca2,body.midia.cheia #prepar
 <script>
 {
 /* no programa de Windows, o sistema deixa aqui só o que o painel usa; no navegador, estão os dados todos */
-const CH = location.hostname === 'fregues.localhost' ? 'food-truck-painel' : 'food-truck-v1', PREVIA = new URLSearchParams(location.search).has('previa');
+const CH = location.hostname === 'fregues.localhost' ? 'food-truck-painel' : 'food-truck-v1', PQ = new URLSearchParams(location.search), PREVIA = PQ.has('previa'), AJUSTE = PREVIA && PQ.get('ajuste');
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const onde = c => c.mesa ? 'Mesa ' + c.mesa : 'Retire no balcão';
+/* no arquivo aberto direto do disco, o navegador não dá um endereço para comparar */
+const ORG = location.protocol === 'file:' ? '*' : location.origin, daqui = e => e.source === parent && (ORG === '*' || e.origin === ORG);
 let bruto = null, loja = {}, com = [], visto = null, foco = null, fila = [], chamando = false, audio = null, trava = null, tela = '';
 /* a prévia dentro do sistema usa pedidos de mentira, para sempre ter o que mostrar */
 const DEMO = [[12,'Marina',3,1],[11,'Rafael',0,1],[13,'João',2],[14,'',0],[15,'Bia',5]].map(([senha, nome, mesa, ok], i) => ({id:'d' + i, senha, nome, mesa, em:i, status:ok ? 'pronta' : 'preparo', itens:[1], cham:ok ? 2 - i : 0}));
@@ -110,7 +118,7 @@ function le() {
   /* ao abrir, o que já estava pronto aparece sem tocar de novo */
   if (visto !== null) for (const c of com.filter(c => c.status === 'pronta' && c.cham > visto).sort((a, b) => a.cham - b.cham)) { fila = fila.filter(i => i !== c.id); fila.push(c.id); }
   visto = Math.max(visto ?? 0, max);
-  desenha(); proxima(); midias();
+  desenha(); proxima(); midias(); arruma();
 }
 
 /* ---------- desenhar ---------- */
@@ -133,15 +141,15 @@ let topo = '';
 function pintaTopo() {
   if (PREVIA || !window.chrome?.webview) return;
   const m = document.body.classList.contains('midia'), hex = el => '#' + getComputedStyle(el).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('');
-  const t = ['topo', Math.round($(m ? '#midia' : '#agora').getBoundingClientRect().right * devicePixelRatio), m ? '#000000' : document.documentElement.style.getPropertyValue('--cor'), hex(document.body)].join(';');
+  const t = ['topo', Math.round($(m ? '#midia' : '#agora').getBoundingClientRect().right * devicePixelRatio), m && loja.pnFundo !== 'cor' ? '#000000' : document.documentElement.style.getPropertyValue('--cor'), hex(document.body)].join(';');
   if (t !== topo) window.chrome.webview.postMessage(topo = t);
 }
 function desenha() {
-  cor();
+  cor(); const larg = loja.pnModo === 'lado' && lm().length ? n0(loja.pnFoto, 62, 45, 70) : 62, est = document.documentElement.style; [['--l1', larg], ['--l2', 100 - larg], ['--p1', larg - 8], ['--p2', 108 - larg]].forEach(([k, v]) => est.setProperty(k, v + 'fr'));
   const nl = loja.nome || 'Minha loja'; $('#marca').innerHTML = $('#marca2').innerHTML = `${loja.logo ? `<img src="${esc(loja.logo)}" alt="">` : ''}<span>${esc(nl)}</span>`; document.title = 'Painel de senhas: ' + nl;
   const ok = com.filter(c => c.status === 'pronta').sort((a, b) => (b.cham || 0) - (a.cham || 0) || b.em - a.em), prep = com.filter(c => c.status !== 'pronta').sort((a, b) => a.em - b.em);
   const b = document.body.classList, desc = mostrando && !chamando, faixa = desc && loja.pnModo !== 'lado';
-  b.toggle('midia', desc); b.toggle('cheia', faixa); $('#midia').className = loja.pnEncaixe === 'inteira' ? 'inteira' : '';
+  b.toggle('midia', desc); b.toggle('cheia', faixa); ['cor', 'preto', 'desfoque'].forEach(k => $('#midia').classList.toggle(k, k === (['cor', 'preto'].includes(loja.pnFundo) ? loja.pnFundo : 'desfoque')));
   $('#recado').hidden = !loja.pnRecado?.trim(); $('#recado').textContent = loja.pnRecado || '';
   /* enquanto uma senha está sendo chamada, as seguintes esperam a vez fora da tela grande */
   const at = ok.find(c => c.id === foco) || ok.find(c => !fila.includes(c.id)) || ok[0], ch = $('#chama');
@@ -154,19 +162,19 @@ function desenha() {
   const sobra = () => { if (!faixa) return l.scrollHeight > l.clientHeight + 1; const u = $('#prontos ul'); return u && u.scrollWidth > u.clientWidth + 1; };
   for (let i = 0; i < 400 && sobra(); i++) if (!menosPrep?.() && !menosOk?.()) break;
   pintaTopo();
-  const v = $('#midia .on'); if (v?.tagName === 'VIDEO') { if (!desc) v.pause(); else if (v.paused && !v.ended) roda(v); }
+  const v = $('#midia .on video'); if (v) { if (!desc) v.pause(); else if (v.paused && !v.ended) roda(v); }
 }
 
 /* ---------- fotos e vídeos: os arquivos ficam no IndexedDB deste navegador ---------- */
 let mostrando = false, pos = -1, assina = '', giro = 0, proxMidia, banco;
-const urls = new Map(), lm = () => Array.isArray(loja.pnMidia) ? loja.pnMidia : [];
+const urls = new Map(), lm = () => (Array.isArray(loja.pnMidia) ? loja.pnMidia : []).filter(m => !AJUSTE || m.id === AJUSTE);
 const abre = () => banco ||= new Promise((ok, no) => { const r = indexedDB.open('food-truck-midia', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => ok(r.result); r.onerror = () => { banco = null; no(r.error); }; });
 const arquivo = async id => { try { const d = await abre(); return await new Promise((ok, no) => { const r = d.transaction('m').objectStore('m').get(id); r.onsuccess = () => ok(r.result); r.onerror = no; }); } catch {} };
 async function endereco(id) { if (!urls.has(id)) { const b = await arquivo(id); if (!b) return; if (!urls.has(id)) urls.set(id, URL.createObjectURL(b)); } return urls.get(id); }
 /* vídeo com som só depois do toque na tela; sem isso o navegador não deixa tocar */
 const roda = v => { v.muted = PREVIA || !loja.pnAudio || !audio; return v.play().catch(() => { v.muted = true; return v.play().catch(() => {}); }); };
 function midias() {
-  const ids = lm().map(m => m.id), a = ids.join(); if (a === assina) { const v = $('#midia video.on'); if (v) v.muted = PREVIA || !loja.pnAudio || !audio; return; }
+  const ids = lm().map(m => m.id), a = ids.join(); if (a === assina) { const v = $('#midia .on video'); if (v) v.muted = PREVIA || !loja.pnAudio || !audio; return; }
   const antes = assina.split(','), nova = assina || PREVIA ? ids.findIndex(i => !antes.includes(i)) : -1; assina = a;
   for (const [id, u] of urls) if (!ids.includes(id)) { URL.revokeObjectURL(u); urls.delete(id); }
   pos = nova >= 0 && antes[0] ? nova - 1 : -1; passa();
@@ -178,11 +186,57 @@ async function passa() {
     pos = (pos + 1) % l.length; const m = l[pos], u = await endereco(m.id); if (eu !== giro) return; if (!u) continue;
     const v = m.tipo === 'video', el = document.createElement(v ? 'video' : 'img'); if (v) { el.muted = true; el.playsInline = true; el.preload = 'auto'; el.loop = l.length === 1; } else el.alt = '';
     const ok = pronto(el, v ? 'loadeddata' : 'load'); el.src = u; if (!await ok) { if (eu !== giro) return; continue; } if (eu !== giro) return;
-    const velhos = [...cx.children]; cx.append(el); void el.offsetWidth; velhos.forEach(x => { x.classList.remove('on'); x.pause?.(); }); el.classList.add('on'); setTimeout(() => velhos.forEach(x => x.remove()), 600);
+    const q = document.createElement('div'), f = document.createElement('div'); f.className = 'f'; if (/^data:image\/[\w+.-]+;base64,[\w+/=]+$/.test(m.mini)) f.style.backgroundImage = `url("${m.mini}")`; q.dataset.m = m.id; q.append(f, el);
+    const velhos = [...cx.children]; cx.append(q); encaixa(q); void q.offsetWidth; velhos.forEach(x => { x.classList.remove('on'); x.querySelector('video')?.pause(); }); q.classList.add('on'); setTimeout(() => velhos.forEach(x => x.remove()), 600);
     if (v) { el.onended = passa; el.onerror = passa; } else if (l.length > 1) proxMidia = setTimeout(passa, n0(loja.pnSeg, 8, 3, 60) * 1000);
     mostrando = true; return desenha();
   }
   cx.replaceChildren(); mostrando = false; desenha();
+}
+
+/* ---------- tamanho e lugar de cada foto ---------- */
+/* z diz o tamanho de um jeito que serve para qualquer tela: 0 aparece inteira, 1 preenche, acima de 1 aproxima e abaixo de 0 encolhe.
+   x e y dizem para que lado ela encosta, de 0 a 1, como no object-position */
+let meu1 = null;
+const ajDe = m => { const a = AJUSTE && meu1 || m?.aj; return a ? {z:n0(a.z, 1, -.6, 3), x:n0(a.x, .5, 0, 1), y:n0(a.y, .5, 0, 1)} : {z:loja.pnEncaixe === 'inteira' ? 0 : 1, x:.5, y:.5}; };
+function medida(q) {
+  const el = q?.querySelector('img,video'), w = el && (el.naturalWidth || el.videoWidth), h = el && (el.naturalHeight || el.videoHeight), W = $('#midia').clientWidth, H = $('#midia').clientHeight;
+  return w && h && W && H ? {el, w, h, W, H, c:Math.min(W / w, H / h), C:Math.max(W / w, H / h)} : null;
+}
+const escala = ({c, C}, z) => z > 1 ? C * z : z < 0 ? c * (1 + z) : c * (C / c) ** z;
+/* perto de inteira ou de preencher, encosta certinho */
+const doZ = ({c, C}, s) => { s = Math.min(C * 3, Math.max(c * .4, s)); return Math.abs(s / C - 1) < .015 ? 1 : Math.abs(s / c - 1) < .015 ? 0 : s > C ? s / C : s < c ? s / c - 1 : Math.log(s / c) / Math.log(C / c); };
+function encaixa(q) {
+  const d = medida(q); if (!d) return; const a = ajDe(lm().find(m => m.id === q.dataset.m)), s = escala(d, a.z), w = d.w * s, h = d.h * s;
+  Object.assign(d.el.style, {inset:'auto', width:w + 'px', height:h + 'px', left:(d.W - w) * a.x + 'px', top:(d.H - h) * a.y + 'px', objectFit:'fill'});
+}
+const arruma = () => { [...$('#midia').children].forEach(encaixa); conta(); };
+/* conta para a janela de ajuste como a foto ficou */
+function conta() {
+  if (!AJUSTE) return; const d = medida($('#midia .on')); if (!d) return; const a = ajDe(lm()[0]), s = escala(d, a.z), lo = d.c * .4, hi = d.C * 3;
+  parent.postMessage({ajuste:AJUSTE, aj:a, tam:Math.log(s / lo) / Math.log(hi / lo) * 100, pct:Math.round(s / d.c * 100), ve:Math.min(1, d.W / (d.w * s)) * Math.min(1, d.H / (d.h * s)), sobra:d.w * s < d.W - 1 || d.h * s < d.H - 1}, ORG);
+}
+function muda(a) { const v = ajDe(lm()[0]); meu1 = {...v, ...a}; for (const k in meu1) meu1[k] = Math.round(meu1[k] * 1e4) / 1e4; arruma(); }
+/* muda o tamanho sem tirar do lugar o ponto que está embaixo do mouse ou no meio dos dedos */
+function aproxima(s, px, py) {
+  const d = medida($('#midia .on')); if (!d) return; const a = ajDe(lm()[0]), era = escala(d, a.z), z = doZ(d, s), vai = escala(d, z);
+  const eixo = (n, N, p, em = N / 2) => { const e = n * era, v = n * vai, folga = N - v, f = (em - (N - e) * p) / e; return Math.abs(folga) < 1 ? p : Math.min(1, Math.max(0, (em - f * v) / folga)); };
+  muda({z, x:eixo(d.w, d.W, a.x, px), y:eixo(d.h, d.H, a.y, py)});
+}
+function arrasta(dx, dy) {
+  const d = medida($('#midia .on')); if (!d) return; const a = ajDe(lm()[0]), s = escala(d, a.z), eixo = (n, N, p, x) => { const f = N - n * s; return Math.abs(f) < 1 ? p : Math.min(1, Math.max(0, p + x / f)); };
+  muda({x:eixo(d.w, d.W, a.x, dx), y:eixo(d.h, d.H, a.y, dy)});
+}
+if (AJUSTE) {
+  const e = $('#midia'), dedos = new Map(); document.body.classList.add('ajuste'); e.tabIndex = 0; e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Foto no painel. Use as setas para mover, mais e menos para mudar o tamanho.');
+  const ponto = v => { const r = e.getBoundingClientRect(); return [v.clientX - r.left, v.clientY - r.top]; }, par = () => { const [a, b] = [...dedos.values()]; return b && {l:Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, x:(a[0] + b[0]) / 2, y:(a[1] + b[1]) / 2}; };
+  let ini = null; const comeca = () => { const p = par(), d = medida($('#midia .on')); ini = p && d ? {l:p.l, s:escala(d, ajDe(lm()[0]).z)} : null; };
+  e.addEventListener('pointerdown', v => { if (v.button || dedos.size > 1) return; e.setPointerCapture(v.pointerId); dedos.set(v.pointerId, ponto(v)); e.classList.add('pega'); comeca(); });
+  e.addEventListener('pointermove', v => { const era = dedos.get(v.pointerId); if (!era) return; const p = ponto(v); dedos.set(v.pointerId, p); const j = par(); if (j && ini) aproxima(ini.s * j.l / ini.l, j.x, j.y); else arrasta(p[0] - era[0], p[1] - era[1]); });
+  for (const ev of ['pointerup', 'pointercancel']) e.addEventListener(ev, v => { dedos.delete(v.pointerId); e.classList.toggle('pega', dedos.size > 0); comeca(); });
+  const passo = k => { const d = medida($('#midia .on')); return d && escala(d, ajDe(lm()[0]).z) * k; };
+  e.addEventListener('wheel', v => { v.preventDefault(); aproxima(passo(v.deltaY < 0 ? 1.08 : 1 / 1.08), ...ponto(v)); }, {passive:false});
+  e.addEventListener('keydown', v => { const n = v.shiftKey ? 40 : 8, m = {ArrowLeft:[-n, 0], ArrowRight:[n, 0], ArrowUp:[0, -n], ArrowDown:[0, n]}[v.key]; if (m) arrasta(...m); else if (v.key === '+' || v.key === '=') aproxima(passo(1.08)); else if (v.key === '-') aproxima(passo(1 / 1.08)); else if (v.key === 'Escape') return parent.postMessage({ajuste:AJUSTE, fecha:1}, ORG); else return; v.preventDefault(); });
 }
 
 /* ---------- chamar ---------- */
@@ -243,7 +297,7 @@ const cheia = () => !!document.fullscreenElement;
 const botao = () => { $('#toque').hidden = PREVIA || cheia(); $('#toque').textContent = document.body.classList.contains('tocou') ? 'Voltar para a tela cheia' : 'Toque para ligar o som e a tela cheia'; };
 document.addEventListener('click', () => {
   if (PREVIA) return;
-  const primeira = !audio; try { audio ||= new AudioContext(); audio.resume().then(() => { if (primeira && loja.painelSom !== false) toca(loja.pnSom, 1); const v = $('#midia video.on'); if (v && !chamando) roda(v); }, () => {}); } catch {}
+  const primeira = !audio; try { audio ||= new AudioContext(); audio.resume().then(() => { if (primeira && loja.painelSom !== false) toca(loja.pnSom, 1); const v = $('#midia .on video'); if (v && !chamando) roda(v); }, () => {}); } catch {}
   document.body.classList.add('tocou'); acordado();
   if (!cheia()) document.documentElement.requestFullscreen?.().catch(() => {});
   botao(); mexeu();
@@ -258,12 +312,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { le
 setInterval(le, 4000);
 /* pedidos da tela de personalizar: ouvir um som ou ver uma chamada de teste */
 if (PREVIA) addEventListener('message', async e => {
-  if (e.source !== parent || e.origin !== location.origin) return;
+  if (!daqui(e)) return; const m = e.data ?? {};
+  if (AJUSTE) { if (m.aj === null) { meu1 = null; arruma(); } else if (m.aj) muda(m.aj); else if (m.tam != null) { const d = medida($('#midia .on')); if (d) { const lo = d.c * .4; aproxima(lo * (d.C * 3 / lo) ** (m.tam / 100)); } } return; }
   try { audio ||= new AudioContext(); await audio.resume(); } catch {}
   le(); if (e.data?.som) return toca(e.data.som, 1);
   if (e.data?.chama && !chamando) { const c = DEMO[DEMO[0].cham > DEMO[1].cham ? 1 : 0]; c.cham = visto = Math.max(Date.now(), visto + 1); fila.push(c.id); proxima(); }
 });
-addEventListener('resize', desenha); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', pintaTopo); document.fonts?.ready.then(desenha);
+addEventListener('resize', desenha); new ResizeObserver(arruma).observe($('#midia')); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', pintaTopo); document.fonts?.ready.then(desenha);
 window.speechSynthesis?.getVoices();
 le(); botao(); acordado();
 }
