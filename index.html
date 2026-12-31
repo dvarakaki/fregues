@@ -788,6 +788,8 @@ const nomeCopia = n => { const [a, m, d] = n.slice(0, 10).split('-'), h = n.slic
 async function pintaCopias() {
   const u = $('#cp-ult'); if (!u) return; const dias = db.copiaEm ? Math.floor((Date.now() - db.copiaEm) / 864e5) : 0;
   u.textContent = db.copiaEm ? `Última cópia: ${diaHora(db.copiaEm)}.${dias >= 7 ? ` Já faz ${dias} dias.` : ''}` : 'Nenhuma cópia salva ainda.'; u.className = db.copiaEm && dias < 7 ? 'soft small' : 'dica';
+  if (!APP) return; let l = []; try { l = await (await fetch('dados/copias')).json(); } catch {}
+  const e = $('#cp-auto'); if (e) e.innerHTML = l.length ? `<ul class="feito" style="margin-top:14px">${l.map(n => `<li style="align-items:center"><span>${nomeCopia(n)}</span><button class="b" data-a="voltaCopia" data-i="${n}" aria-label="Usar a cópia de ${nomeCopia(n)}">Usar</button></li>`).join('')}</ul>` : '<p class="soft small" style="margin-top:8px">A primeira aparece depois de um dia de uso.</p>';
 }
 
 function telaVendas() {
@@ -1036,7 +1038,7 @@ function telaLoja() {
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
-  ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button><label class="b up">Abrir uma cópia<input type="file" id="cp-arq" accept=".fregues" data-cp aria-label="Abrir uma cópia"></label></div>`)}
+  ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button><label class="b up">Abrir uma cópia<input type="file" id="cp-arq" accept=".fregues" data-cp aria-label="Abrir uma cópia"></label></div>${APP ? '<details><summary>Cópias automáticas</summary><p class="soft small" style="margin-top:8px">O programa guarda uma por dia, dos últimos 30 dias, só neste computador. Elas não levam as fotos e os vídeos do painel.</p><div id="cp-auto"></div></details>' : ''}`)}
   ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
 }
 
@@ -1216,6 +1218,7 @@ const A = {
   maisV: () => { ui.nv += 200; tela(); },
   copia: async () => { avisa('Preparando a cópia…'); try { const b = await fazCopia(); URL.revokeObjectURL(copiaUrl); const a = document.createElement('a'), d = new Date(), z = n => String(n).padStart(2, '0'); a.href = copiaUrl = URL.createObjectURL(b);
     a.download = `${(db.loja.nome || 'Minha loja').replace(/[\\/:*?"<>|.\s\x00-\x1f]+/g, ' ').trim()} ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.fregues`; a.click(); if (!APP) copiou(); } catch { avisa('Não consegui fazer a cópia.'); } },
+  voltaCopia: async i => { try { const d = await (await fetch('dados/' + i)).json(); if (!serve(d)) throw 0; perguntaCopia({d, em:db.copiaEm, midia:[]}, 'Cópia de ' + nomeCopia(i)); } catch { avisa('Essa cópia está estragada. Tente outra.'); } },
   restauraJa: async () => { const c = copiaAberta, era = db; copiaAberta = null; janela(null); if (!c) return; avisa('Trocando os dados…');
     try { for (const [id, b] of c.midia) await noBanco(m => m.put(b, id)); } catch { return avisa('As fotos e os vídeos da cópia não couberam neste aparelho. Nada mudou.'); }
     db = arruma(c.d); db.copiaEm = c.em; antesDe = true; if (!salva()) { db = era; return; } tela(); avisa('Pronto, a cópia está no lugar', () => { db = era; }); },
