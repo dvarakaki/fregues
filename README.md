@@ -75,7 +75,7 @@ O programa também guarda sozinho uma cópia por dia, dos últimos 30 dias, e um
 
 A previsão do tempo e as notícias são as únicas partes que usam a internet. Sem ela, somem da tela e o resto continua igual.
 
-O sistema já vem com dados de exemplo; para apagar, vá em **Minha loja** e escolha **Começar do zero**.
+O programa começa vazio, pronto para a sua loja: ponha o nome, monte o cardápio e abra o caixa. Se fizer vendas de teste antes, apague em **Minha loja**, **Zerar vendas e pedidos**; o cardápio fica. Os dados de exemplo aparecem só na [demonstração](https://dvarakaki.github.io/fregues/).
 
 ## Como rodar no navegador
 
