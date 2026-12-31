@@ -617,6 +617,7 @@ const A = {
     diz('Procurando você…');
     navigator.geolocation.getCurrentPosition(p => poeLocal({nome:'', lat:p.coords.latitude, lon:p.coords.longitude}), e => diz(e.code === 1 ? 'A localização não foi liberada. Digite a cidade.' : 'Não consegui achar sua localização. Digite a cidade.'), {timeout:12000, maximumAge:6e5});
   },
+  delData: i => { const l = db.loja.datas, k = l.findIndex(d => d.id == i), [d] = l.splice(k, 1); muda(); avisa(d.nome + ' excluída', () => l.splice(k, 0, d)); },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.', b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos e vendas. O nome, as fotos e os ajustes da loja ficam.', b:'Apagar tudo', a:'limpaJa', i:''}),
@@ -641,6 +642,8 @@ const S = {
     catch { c.msg = 'Não consegui buscar a cidade. Confira a internet.'; return pintaTempo(); }
     if (ui.cid !== c) return; c.res = l.map(r => ({nome:r.name, rot:[...new Set([r.name, r.admin2, r.admin1])].filter(Boolean).join(', '), lat:r.latitude, lon:r.longitude})); c.msg = l.length ? 'Qual delas?' : 'Não achei essa cidade. Confira o nome.'; pintaTempo();
   },
+  novaData: () => { const {nome, d} = ui.nd; if (!nome.trim()) { avisa('Escreva o nome da data.'); return $('#d-nome').focus(); } if (!d || new Date(d + 'T00:00') < meiaNoite()) { avisa('Escolha um dia de hoje em diante.'); return $('#d-dia').focus(); }
+    db.loja.datas.push({id:db.prox++, nome:nome.trim(), d}); ui.nd = {nome:'', d:''}; muda(); avisa('Data adicionada'); },
   novoPag: () => { const n = $('#pg-novo').value.trim(); if (!n) return; db.loja.pags.push({id:'p' + db.prox++, nome:n, i:'outro', on:true, meu:true}); $('#pg-novo').value = ''; muda(); },
   paga: d => { const e = {}, r = cent(d.recebido || ''); if (!d.pg) e.pg = 'Escolha a forma de pagamento.'; if (d.pg === 'dinheiro' && r < d.total) e.recebido = 'O valor recebido é menor que o total.'; if (d.nota && !cpfOk(d.cpf)) e.cpf = 'CPF inválido. Confira os números.'; if (falha(d, e)) return;
     const l = d.ids.map(com), v = {id:db.prox++, em:Date.now(), com:l.map(({senha, nome, mesa}) => ({senha, nome, mesa})), itens:l.flatMap(c => c.itens).map(i => ({...i})), total:d.total, pg:d.pg, troco:d.pg === 'dinheiro' && r > d.total ? r - d.total : 0, nota:d.nota ? notaNova(d.cpf) : null};
@@ -656,6 +659,7 @@ document.addEventListener('input', e => {
   const t = e.target, s = t.dataset, r = rota(), v = t.type === 'checkbox' ? t.checked : t.value;
   if (t.id === 'busca') { ui.q = v; $('#grade').innerHTML = r.v === 'pedido' ? grade(r.c) : listaProd(); return; }
   if (s.r) { ui.rap[s.r] = v; return; }
+  if (s.n) { ui.nd[s.n] = v; return; }
   if (s.c) { ui.cid[s.c] = v; return; }
   if (s.l) { r.c[s.l] = s.l === 'mesa' ? +v : v; salva(); return; }
   if (s.k) { db.loja[s.k] = s.k === 'mesas' ? Math.min(60, Math.max(0, parseInt(v) || 0)) : v; salva(); if (s.k === 'nome') $('#marca-nome').textContent = v || 'Minha loja'; return; }
