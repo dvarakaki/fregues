@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/check.mjs
+      - name: Check that the program version matches the tag
+        run: grep -F "<Version>${TAG#v}</Version>" desktop/Fregues.csproj
+      - run: dotnet build desktop -c Release
+      - name: Publish the release
+        run: |
+          node scripts/release-notes.mjs "$TAG" > notes.md
+          gh release create "$TAG" dist/Fregues.exe --verify-tag --title "$(node scripts/release-notes.mjs "$TAG" --title)" --notes-file notes.md
