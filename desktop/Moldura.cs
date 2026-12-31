@@ -17,7 +17,7 @@ class Moldura : Form
 
     int corte, sobre, aperta;
     Color esquerda = Color.FromArgb(0xee, 0xf0, 0xf4), direita = Color.FromArgb(0xee, 0xf0, 0xf4);
-    bool ativa = true;
+    bool ativa = true, mudando;
 
     protected Moldura() => SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
@@ -41,6 +41,13 @@ class Moldura : Form
         base.OnHandleCreated(e);
         SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x37); /* pede para o Windows medir a moldura de novo, já sem a barra */
         Arruma();
+    }
+
+    /* ao restaurar, o Windows Forms refaz o tamanho somando a barra que não existe mais, e a janela cresceria a cada vez.
+       O Windows já a devolveu no tamanho certo, então esse pedido é ignorado */
+    protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+    {
+        if (!mudando) base.SetBoundsCore(x, y, width, height, specified);
     }
 
     protected override void OnStyleChanged(EventArgs e) { base.OnStyleChanged(e); if (IsHandleCreated) Arruma(); }
@@ -108,6 +115,10 @@ class Moldura : Form
                 var topo = Marshal.ReadInt32(m.LParam, 4);
                 base.WndProc(ref m);
                 Marshal.WriteInt32(m.LParam, 4, IsZoomed(Handle) ? topo + Borda : topo); /* maximizada, a borda fica para fora da tela */
+                return;
+            case 0x47: /* WM_WINDOWPOSCHANGED */
+                mudando = true;
+                try { base.WndProc(ref m); } finally { mudando = false; }
                 return;
             case 0x84: /* WM_NCHITTEST */
                 base.WndProc(ref m);
