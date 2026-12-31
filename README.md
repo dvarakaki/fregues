@@ -108,7 +108,7 @@ HTML, CSS e JavaScript puros, sem framework. No Windows, uma janela em C# mostra
 | `scripts/check.mjs` | Conferência usada na integração contínua |
 | `prototipo-v1.html` | A primeira versão, guardada como referência |
 
-Os dados ficam no `localStorage`; as fotos, os vídeos e os sons do painel, no `IndexedDB`.
+No Windows, os dados ficam em um arquivo JSON compactado, trocado de uma vez só a cada mudança para não se perder se faltar luz. No navegador, ficam no `localStorage`, que aceita uns 5 MB. As fotos, os vídeos e os sons do painel ficam no `IndexedDB` nos dois.
 
 ## Próximos passos
 
