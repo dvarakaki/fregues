@@ -74,6 +74,58 @@ Name: "{autodesktop}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: desktop
 Filename: "{app}\Fregues.exe"; Description: "{cm:Abrir}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+procedure Titulo(L: TNewStaticText);
+begin
+  L.Font.Name := 'Segoe UI Semibold';
+  L.Font.Style := [];
+  L.Font.Size := 18;
+end;
+
+{ tudo fica à direita da faixa azul, que ocupa 226 de 596 do fundo }
+procedure InitializeWizard;
+var
+  Esquerda, Largura, Alto: Integer;
+begin
+  Esquerda := MulDiv(WizardForm.ClientWidth, 226, 596) + ScaleX(32);
+  Largura := WizardForm.ClientWidth - Esquerda - ScaleX(28);
+  Alto := ScaleY(92);
+
+  Titulo(WizardForm.WelcomeLabel1);
+  WizardForm.WelcomeLabel1.SetBounds(Esquerda, Alto, Largura, ScaleY(40));
+  WizardForm.WelcomeLabel2.SetBounds(Esquerda, Alto + ScaleY(48), Largura, ScaleY(110));
+
+  WizardForm.MainPanel.SetBounds(Esquerda, Alto - ScaleY(8), Largura, ScaleY(84));
+  Titulo(WizardForm.PageNameLabel);
+  WizardForm.PageNameLabel.SetBounds(0, ScaleY(8), Largura, ScaleY(40));
+  WizardForm.PageDescriptionLabel.SetBounds(0, ScaleY(56), Largura, ScaleY(24));
+  WizardForm.InnerNotebook.SetBounds(Esquerda, Alto + ScaleY(84), Largura, WizardForm.InnerPage.ClientHeight - Alto - ScaleY(92));
+  WizardForm.StatusLabel.Visible := False;
+  WizardForm.FilenameLabel.Visible := False;
+  WizardForm.ProgressGauge.SetBounds(0, ScaleY(8), Largura, ScaleY(8));
+
+  Titulo(WizardForm.FinishedHeadingLabel);
+  WizardForm.FinishedHeadingLabel.SetBounds(Esquerda, Alto, Largura, ScaleY(40));
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  Esquerda, Largura: Integer;
+begin
+  if CurPageID = wpWelcome then begin
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+    WizardForm.ActiveControl := WizardForm.NextButton;
+  end;
+  { o Inno arruma esta tela sozinho ao abrir, então ela só pode ser ajustada agora }
+  if CurPageID = wpFinished then begin
+    Esquerda := WizardForm.WelcomeLabel1.Left;
+    Largura := WizardForm.WelcomeLabel1.Width;
+    WizardForm.FinishedLabel.SetBounds(Esquerda, WizardForm.WelcomeLabel2.Top, Largura, ScaleY(80));
+    WizardForm.RunList.SetBounds(Esquerda, WizardForm.WelcomeLabel2.Top + ScaleY(120), Largura, ScaleY(40));
+    WizardForm.NextButton.Left := WizardForm.CancelButton.Left;
+    WizardForm.ActiveControl := WizardForm.NextButton;
+  end;
+end;
+
 function Pasta: String;
 begin
   Result := GetEnv('FREGUES_PASTA');
