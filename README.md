@@ -99,6 +99,14 @@ dotnet build desktop -c Release
 
 O programa sai em `dist/Fregues.exe`, com o site inteiro dentro dele.
 
+Para gerar também o instalador, com o [Inno Setup](https://jrsoftware.org/isinfo.php) 6 instalado:
+
+```
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" desktop\instalador.iss
+```
+
+Ele sai em `dist/Fregues-Instalador.exe`. Se o Inno Setup foi instalado para todos os usuários, ele fica em `C:\Program Files (x86)\Inno Setup 6`.
+
 ## Como é feito
 
 HTML, CSS e JavaScript puros, sem framework. No Windows, uma janela em C# mostra essas mesmas páginas com o WebView2.
