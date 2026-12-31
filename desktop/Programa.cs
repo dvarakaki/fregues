@@ -21,8 +21,9 @@ static class Programa
             Recurso(new AssemblyName(e.Name).Name + ".dll") is { } dll ? Assembly.Load(dll) : null;
 
         /* duas janelas do sistema gravariam uma por cima da outra; abrir de novo só traz a primeira para a frente */
-        using var unico = new Mutex(true, @"Local\Fregues.Aberto", out var primeiro);
-        using var chama = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Fregues.Mostra");
+        var nome = @"Local\Fregues." + Pasta.ToLowerInvariant().Replace('\\', '/');
+        using var unico = new Mutex(true, nome + ".Aberto", out var primeiro);
+        using var chama = new EventWaitHandle(false, EventResetMode.AutoReset, nome + ".Mostra");
         if (!primeiro) { AllowSetForegroundWindow(-1); chama.Set(); return; }
 
         Application.EnableVisualStyles();
