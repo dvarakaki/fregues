@@ -763,6 +763,7 @@ if (!achado) setTimeout(async () => { try { const usa = new Set([...db.loja.pnMi
 
 /* ---------- cópia de segurança ---------- */
 /* o arquivo .fregues: uma linha com os tamanhos, os dados em JSON e, em seguida, as fotos, os vídeos e o áudio do painel */
+let copiaUrl = '';
 async function fazCopia() {
   const midia = []; for (const id of new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id])) { const b = id && await noBanco(m => m.get(id)); if (b) midia.push([id, b]); }
   const d = new Blob([JSON.stringify(db)]);
@@ -777,8 +778,15 @@ async function leCopia(f) {
   try { d = JSON.parse(await pega(c.dados).text()); } catch {} if (!serve(d)) throw 'Essa cópia está estragada. Tente outra.';
   return {d, em:c.em, midia:c.midia.map(m => [m.id, pega(m.tam, m.tipo)])};
 }
+const diaHora = t => `${new Date(t).toLocaleDateString('pt-BR')} às ${hora(t)}`;
+const copiou = () => { db.copiaEm = Date.now(); salva(); pintaCopias(); avisa('Cópia salva'); };
+if (APP) window.chrome?.webview?.addEventListener('message', e => { if (e.data === 'copia-salva') copiou(); else if (e.data === 'copia-falhou') avisa('A cópia não foi salva. Confira se há espaço e tente de novo.'); else if (e.data === 'copia-desistiu') avisa('A cópia não foi salva.'); });
 /* 2026-12-31 é a cópia do dia; 2026-12-31_140533_antes foi feita antes de trocar ou apagar tudo */
 const nomeCopia = n => { const [a, m, d] = n.slice(0, 10).split('-'), h = n.slice(11, 15); return `${d}/${m}/${a}${h ? ` às ${h.slice(0, 2)}:${h.slice(2)}, antes de trocar tudo` : ', como o dia começou'}`; };
+async function pintaCopias() {
+  const u = $('#cp-ult'); if (!u) return; const dias = db.copiaEm ? Math.floor((Date.now() - db.copiaEm) / 864e5) : 0;
+  u.textContent = db.copiaEm ? `Última cópia: ${diaHora(db.copiaEm)}.${dias >= 7 ? ` Já faz ${dias} dias.` : ''}` : 'Nenhuma cópia salva ainda.'; u.className = db.copiaEm && dias < 7 ? 'soft small' : 'dica';
+}
 
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
@@ -1026,6 +1034,7 @@ function telaLoja() {
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
+  ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button></div>`)}
   ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
 }
 
@@ -1078,7 +1087,7 @@ function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
   $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
-  if (r.v === 'painel') pintaPn(); if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
+  if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { pintaTempo(); buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
@@ -1203,6 +1212,8 @@ const A = {
   aqui: () => achaLocal(true),
   delData: i => { const l = db.loja.datas, k = l.findIndex(d => d.id == i), [d] = l.splice(k, 1); muda(); avisa(d.nome + ' excluída', () => l.splice(k, 0, d)); },
   maisV: () => { ui.nv += 200; tela(); },
+  copia: async () => { avisa('Preparando a cópia…'); try { const b = await fazCopia(); URL.revokeObjectURL(copiaUrl); const a = document.createElement('a'), d = new Date(), z = n => String(n).padStart(2, '0'); a.href = copiaUrl = URL.createObjectURL(b);
+    a.download = `${(db.loja.nome || 'Minha loja').replace(/[\\/:*?"<>|.\s\x00-\x1f]+/g, ' ').trim()} ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.fregues`; a.click(); if (!APP) copiou(); } catch { avisa('Não consegui fazer a cópia.'); } },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.' + ficaCopia, b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { antesDe = true; db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
