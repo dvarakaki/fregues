@@ -75,6 +75,19 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const onde = c => c.mesa ? 'Mesa ' + c.mesa : 'Retire no balcão';
 let bruto = null, loja = {}, com = [], visto = null, foco = null, fila = [], chamando = false, audio = null, trava = null, tela = '';
 
+/* ---------- ler ---------- */
+function le() {
+  let t; try { t = localStorage.getItem(CH); } catch {}
+  if (t === bruto) return; bruto = t;
+  let db; try { db = JSON.parse(t); } catch {}
+  loja = db?.loja ?? {}; com = (db?.com ?? []).filter(c => c.itens?.length);
+  const max = Math.max(0, ...com.map(c => c.cham || 0));
+  /* ao abrir, o que já estava pronto aparece sem tocar de novo */
+  if (visto !== null) for (const c of com.filter(c => c.status === 'pronta' && c.cham > visto).sort((a, b) => a.cham - b.cham)) { fila = fila.filter(i => i !== c.id); fila.push(c.id); }
+  visto = Math.max(visto ?? 0, max);
+  desenha(); proxima();
+}
+
 }
 </script>
 </body>
