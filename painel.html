@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel de senhas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+/* Tela do cliente. Só lê o que o sistema guardou neste aparelho, nunca grava. */
+:root{color-scheme:light dark;--u:min(1vw,1.7vh);
+  --bg:light-dark(#eef0f4,#0f1115);--ink:light-dark(#14171f,#f1f3f7);--soft:light-dark(#565d6f,#a8b0c0);
+  --ok:light-dark(#0c5a34,#93e6b6);--ok-bg:light-dark(#c4eed5,#154029);--wait:light-dark(#6b4100,#ffd583);--wait-bg:light-dark(#ffe3a3,#4b370c);
+  --cor:#2140c4;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);background:var(--bg);color:var(--ink);font:calc(var(--u)*1.7)/1.3 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;user-select:none}
+h1,h2,p,ul{margin:0;padding:0;list-style:none}
+
+#agora{background:var(--cor);color:var(--on);display:grid;grid-template-rows:auto minmax(0,1fr);padding:calc(var(--u)*2.4) calc(var(--u)*3);min-height:0}
+#marca{display:flex;align-items:center;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*2.4);font-weight:700}
+#marca img{width:calc(var(--u)*5);height:calc(var(--u)*5);object-fit:cover;border-radius:22%}
+#chama{display:grid;align-content:center;justify-items:center;text-align:center;min-height:0;gap:calc(var(--u)*.6)}
+#chama h1{font-size:calc(var(--u)*3.6);font-weight:650;line-height:1.1}
+#chama .n{font-weight:800;font-stretch:80%;letter-spacing:-.03em;line-height:.86;font-size:min(50vh,calc(52vw/(var(--len)*.6)));padding:.03em .04em .05em}
+#chama .nome{font-size:calc(var(--u)*6);font-weight:750;line-height:1.08;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#chama .onde{font-size:calc(var(--u)*3.2);font-weight:500}
+#chama.vazio h1{font-size:calc(var(--u)*6.4);font-weight:750;max-width:14ch}#chama.vazio p{font-size:calc(var(--u)*2.8);max-width:28ch;margin-top:calc(var(--u)*1.4)}
+
+#lista{display:flex;flex-direction:column;gap:calc(var(--u)*2.2);padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*2);min-height:0;overflow:hidden}
+#hora{font-size:calc(var(--u)*3);font-weight:700;text-align:right;line-height:calc(var(--u)*5)}
+section h2{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*2.4);font-weight:700;margin-bottom:calc(var(--u)*1)}
+section h2 span{font-weight:500;color:var(--soft);font-size:calc(var(--u)*1.8)}
+section ul{display:grid;gap:calc(var(--u)*.9)}
+#prontos ul{grid-template-columns:repeat(2,minmax(0,1fr))}#preparo ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+li{border-radius:calc(var(--u)*1);background:var(--wait-bg);color:var(--wait);padding:calc(var(--u)*.7) calc(var(--u)*1);text-align:center}
+#prontos li{background:var(--ok-bg);color:var(--ok);text-align:left}
+li b{display:block;font-size:calc(var(--u)*4);font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:1.08}
+#prontos li b{font-size:calc(var(--u)*5.4);line-height:1}
+li span{display:block;font-size:calc(var(--u)*1.7);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#toque{position:fixed;left:81%;bottom:calc(var(--u)*2);translate:-50% 0;border:0;border-radius:999px;padding:14px 24px;min-height:52px;font:650 18px/1.2 Archivo,system-ui,sans-serif;background:#14171f;color:#fff;box-shadow:0 6px 24px rgb(0 0 0/.35);cursor:pointer;max-width:36vw;transition:opacity .2s}
+#toque:focus-visible{outline:4px solid #fff;outline-offset:2px}
+body.parado{cursor:none}body.parado.tocou #toque{opacity:0;pointer-events:none}
+/* sem ninguém nas listas, a cor da loja ocupa a tela toda */
+body.so{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}body.so #lista{position:absolute;top:0;right:0;color:var(--on)}
+
+</style>
+</head>
+<body>
+<main id="agora"><div id="marca"></div><div id="chama" aria-live="assertive"></div></main>
+<aside id="lista"><time id="hora"></time><section id="prontos"></section><section id="preparo"></section></aside>
+<button id="toque" type="button">Toque para ligar o som e a tela cheia</button>
+
+<script>
+{
+const CH = 'food-truck-v1', ESPERA = 6000;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const onde = c => c.mesa ? 'Mesa ' + c.mesa : 'Retire no balcão';
+let bruto = null, loja = {}, com = [], visto = null, foco = null, fila = [], chamando = false, audio = null, trava = null, tela = '';
+
+}
+</script>
+</body>
+</html>
