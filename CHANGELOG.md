@@ -2,6 +2,16 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.15.0] - 2026-12-31
+
+**Cópia de segurança**
+
+- Salvar tudo em um arquivo, com as fotos e os vídeos do painel, e abrir em outro computador
+- Cópia automática todo dia no programa de Windows, com os últimos 30 dias
+- Dados do programa em arquivo, sem limite de vendas; os da versão anterior passam sozinhos
+- Se o arquivo de dados estragar, o programa abre a cópia boa mais nova e avisa
+- Lista de vendas abre rápido mesmo com anos de uso
+
 ## [0.14.0] - 2026-12-31
 
 **Programa de Windows**
