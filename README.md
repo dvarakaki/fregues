@@ -62,6 +62,12 @@ Funciona no Windows 10 e 11. Se faltar o [WebView2](https://developer.microsoft.
 
 Os dados ficam em `%LOCALAPPDATA%\Fregues`, só neste computador e neste usuário do Windows, sem limite de vendas. Trocar o `.exe` por uma versão nova não apaga nada; apagar essa pasta apaga tudo.
 
+### Cópia de segurança
+
+Em **Minha loja**, **Salvar cópia** guarda tudo em um arquivo `.fregues`, com as fotos e os vídeos do painel. Deixe em um pendrive: se o computador quebrar, abra essa cópia em outro.
+
+O programa também guarda sozinho uma cópia por dia, dos últimos 30 dias, e uma antes de trocar ou apagar tudo. Essas ficam no mesmo computador, então não substituem o pendrive.
+
 A previsão do tempo e as notícias são as únicas partes que usam a internet. Sem ela, somem da tela e o resto continua igual.
 
 O sistema já vem com dados de exemplo; para apagar, vá em **Minha loja** e escolha **Começar do zero**.
