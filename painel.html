@@ -117,6 +117,29 @@ function desenha() {
   for (let i = 0; i < 400 && l.scrollHeight > l.clientHeight + 1; i++) if (!menosPrep?.() && !menosOk?.()) break;
 }
 
+/* ---------- chamar ---------- */
+const espera = ms => new Promise(r => setTimeout(r, ms));
+function toca() {
+  if (!audio || audio.state !== 'running' || loja.painelSom === false) return;
+  [[784, 0], [587, .42]].forEach(([f, t]) => { const o = audio.createOscillator(), g = audio.createGain(), i = audio.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, i); g.gain.linearRampToValueAtTime(.5, i + .015); g.gain.exponentialRampToValueAtTime(.001, i + 1.1); o.connect(g).connect(audio.destination); o.start(i); o.stop(i + 1.2); });
+}
+/* só usa voz instalada no aparelho: as da internet mandariam o nome do cliente para fora */
+const vozes = () => window.speechSynthesis?.getVoices().filter(v => v.localService && /^pt/i.test(v.lang)) ?? [];
+function fala(c) {
+  if (!audio || loja.painelVoz === false) return; const l = vozes(), v = l.find(v => /br/i.test(v.lang)) || l[0]; if (!v) return;
+  const u = new SpeechSynthesisUtterance(`Senha ${c.senha}. ${nome(c) ? nome(c) + '. ' : ''}${onde(c)}.`); u.voice = v; u.lang = v.lang; u.rate = .92; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+async function proxima() {
+  if (chamando) return; chamando = true;
+  while (fila.length) {
+    const c = com.find(x => x.id === fila[0] && x.status === 'pronta'); if (!c) { fila.shift(); continue; }
+    foco = c.id; fila.shift(); desenha();
+    const a = $('#agora'); a.classList.remove('nova'); void a.offsetWidth; a.classList.add('nova');
+    toca(); await espera(1300); if (com.some(x => x.id === c.id && x.status === 'pronta')) { fala(c); await espera(ESPERA - 1300); }
+  }
+  chamando = false; foco = null; $('#agora').classList.remove('nova'); desenha();
+}
+
 }
 </script>
 </body>
