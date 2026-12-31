@@ -19,6 +19,7 @@ class Janela : Form
     static Task<CoreWebView2Environment>? motor;
     readonly WebView2 web = new() { Dock = DockStyle.Fill };
     readonly string pagina;
+    (FormWindowState estado, Rectangle lugar)? antes;
 
     protected Janela(string pagina)
     {
@@ -82,6 +83,7 @@ class Janela : Form
         c.WebResourceRequested += (_, e) => e.Response = Responde(c.Environment, new Uri(e.Request.Uri).AbsolutePath);
 
         c.DocumentTitleChanged += (_, _) => Text = c.DocumentTitle;
+        c.ContainsFullScreenElementChanged += (_, _) => TelaCheia(c.ContainsFullScreenElement);
         c.NavigationStarting += (_, e) => { if (!Daqui(e.Uri)) { e.Cancel = true; if (e.IsUserInitiated) AbreFora(e.Uri); } };
         c.NewWindowRequested += (_, e) =>
         {
@@ -124,6 +126,25 @@ class Janela : Form
         };
         /* no-store: depois de atualizar o .exe, a página velha não pode voltar do cache */
         return motor.CreateWebResourceResponse(new MemoryStream(corpo), 200, "OK", $"Content-Type: {tipo}\r\nCache-Control: no-store");
+    }
+
+    void TelaCheia(bool liga)
+    {
+        if (liga && antes is null)
+        {
+            antes = (WindowState, WindowState == FormWindowState.Normal ? Bounds : RestoreBounds);
+            var tela = Screen.FromControl(this).Bounds;
+            WindowState = FormWindowState.Normal;
+            FormBorderStyle = FormBorderStyle.None;
+            Bounds = tela;
+        }
+        else if (!liga && antes is { } a)
+        {
+            antes = null;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            Bounds = a.lugar;
+            WindowState = a.estado;
+        }
     }
 }
 
