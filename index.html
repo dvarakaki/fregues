@@ -469,7 +469,7 @@ function exemplo() {
     movs:[{id:1, em:ha(95), tipo:'gasto', valor:2500, nome:'Gelo', cx:4}, {id:2, em:ha(40), tipo:'poe', valor:2000, nome:'Moedas', cx:4}]
   };
 }
-const CH = 'food-truck-v1';
+const CH = 'food-truck-v1', APP = location.hostname === 'fregues.localhost'; /* APP: dentro do programa de Windows */
 let db; try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db ||= exemplo();
 db.loja = {...lojaNova(), ...db.loja}; db.dia ||= new Date().toDateString(); db.movs ||= []; db.caixas ||= []; db.caixa ||= null;
@@ -647,7 +647,7 @@ function telaPainel() {
   return `<div class="topo row ab"><a class="b ico" href="#loja" aria-label="Voltar para Minha loja">${ic('volta')}</a><h1>Painel de senhas</h1></div>
   <div class="pn"><aside class="caixa"><div class="tv" id="tv"><iframe id="previa" src="painel.html?previa" title="Prévia do painel" tabindex="-1"></iframe></div>
     <div class="row fim"><div class="seg" role="group" aria-label="Formato da prévia"><button data-a="pnTela" data-i="" aria-pressed="true">TV</button><button data-a="pnTela" data-i="pe" aria-pressed="false">Tela em pé</button></div><button class="b" data-a="pnTesta">${ic('voz')}Testar chamada</button></div>
-    ${abrePainel('b go', 'Abrir o painel')}<p class="soft small">Ligue a TV neste computador como segunda tela, abra o painel e arraste a janela para ela. Em outro aparelho ainda não funciona.</p></aside>
+    ${abrePainel('b go', 'Abrir o painel')}<p class="soft small">Ligue a TV neste computador como segunda tela${APP ? ' e abra o painel: ele já vai para ela' : ', abra o painel e arraste a janela para ela'}. Em outro aparelho ainda não funciona.</p></aside>
   <div class="pn-l">
   ${sec('Fotos e vídeos', 'Promoções, pratos, o que quiser. Aparecem entre uma chamada e outra.', `<ul class="mid" id="pn-midia"></ul>
     <label class="b up">${ic('mais')}Adicionar foto ou vídeo<input type="file" id="pn-arq" data-pn="midia" accept="image/*,video/*" multiple aria-label="Adicionar foto ou vídeo"></label><p class="small" id="pn-st" role="status"></p>
