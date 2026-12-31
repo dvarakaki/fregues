@@ -106,6 +106,7 @@ Os dados ficam no `localStorage`; as fotos, os vídeos e os sons do painel, no `
 
 ## Próximos passos
 
+- [ ] Cópia de segurança dos dados em um arquivo
 - [ ] Emissão real de nota fiscal (NFC-e)
 
 ## Projeto
