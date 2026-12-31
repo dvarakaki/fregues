@@ -13,7 +13,7 @@
     <DebugType>none</DebugType>
     <ApplicationIcon>fregues.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.15.0</Version>
+    <Version>0.16.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Freguês</Product>
     <AssemblyTitle>Freguês</AssemblyTitle>
