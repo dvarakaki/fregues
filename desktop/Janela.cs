@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -80,7 +81,7 @@ class Janela : Form
         c.ContextMenuRequested += (_, e) => e.Handled = !e.ContextMenuTarget.IsEditable;
 
         c.AddWebResourceRequestedFilter(Endereco + "*", CoreWebView2WebResourceContext.All);
-        c.WebResourceRequested += (_, e) => e.Response = Responde(c.Environment, new Uri(e.Request.Uri).AbsolutePath);
+        c.WebResourceRequested += Atende;
 
         c.DocumentTitleChanged += (_, _) => Text = c.DocumentTitle;
         c.ContainsFullScreenElementChanged += (_, _) => TelaCheia(c.ContainsFullScreenElement);
@@ -117,6 +118,33 @@ class Janela : Form
     {
         if (!Uri.TryCreate(uri, UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps) return;
         try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { }
+    }
+
+    /* /dados/... é o arquivo da loja; o resto é o site embutido */
+    async void Atende(object? quem, CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        var motor = web.CoreWebView2.Environment;
+        var uri = new Uri(e.Request.Uri);
+        if (!uri.AbsolutePath.StartsWith("/dados/")) { e.Response = Responde(motor, uri.AbsolutePath); return; }
+
+        CoreWebView2WebResourceResponse Diz(int codigo, byte[]? corpo = null) =>
+            motor.CreateWebResourceResponse(corpo is null ? null : new MemoryStream(corpo), codigo, codigo == 200 ? "OK" : "Erro", "Content-Type: application/json; charset=utf-8\r\nCache-Control: no-store");
+        var espera = e.GetDeferral();
+        try
+        {
+            var nome = uri.AbsolutePath.Substring("/dados/".Length);
+            if (e.Request.Method == "PUT" && nome == "loja")
+            {
+                var corpo = new MemoryStream();
+                e.Request.Content?.CopyTo(corpo);
+                await Dados.Grava(corpo.ToArray(), uri.Query == "?antes");
+                e.Response = Diz(200);
+            }
+            else if (nome == "copias") e.Response = Diz(200, Encoding.UTF8.GetBytes("[" + string.Join(",", (await Dados.Lista()).Select(n => $"\"{n}\"")) + "]"));
+            else e.Response = await Dados.Le(nome) is { } dados ? Diz(200, dados) : Diz(404);
+        }
+        catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or InvalidDataException) { e.Response = Diz(500); }
+        finally { espera.Complete(); }
     }
 
     static CoreWebView2WebResourceResponse Responde(CoreWebView2Environment motor, string caminho)
