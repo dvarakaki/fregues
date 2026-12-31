@@ -214,8 +214,11 @@ Object.assign(P, {
   copia:'<path d="M8 8h12v12H8z"/><path d="M4 16V4h12"/>', pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>', outro:'<circle cx="12" cy="12" r="8.500"/><path d="M8.500 12h7"/>'
 });
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.outro}</svg>`;
+const inicio = (t, v = +db.loja.vira) => { const d = new Date(t - v * 36e5); d.setHours(v, 0, 0, 0); return d.getTime(); };
+const maisDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 const CORES = [['', 'Neutra'],['#1d4ed8','Azul'],['#0f766e','Verde-água'],['#15803d','Verde'],['#c2410c','Laranja'],['#b91c1c','Vermelho'],['#be185d','Rosa'],['#6d28d9','Roxo']];
 const lojaNova = () => ({nome:'Minha loja', logo:'', capa:'', cor:'', mesas:8, zera:true, notaSempre:false, cnpj:'', ie:'', end:'',
+  local:null, abre:'18:00', fecha:'23:00', vira:4, mei:false, datas:[],
   pags:[['pix','Pix','pix'],['dinheiro','Dinheiro','dinheiro'],['debito','Débito','cartao'],['credito','Crédito','cartao'],['vale','Vale-refeição','vale']].map(([id, nome, i]) => ({id, nome, i, on:true}))});
 
 /* ---------- dados ---------- */
@@ -229,7 +232,7 @@ function exemplo() {
     ['Brownie','Doces',1200,''],['Churros','Doces',1000,'Doce de leite']
   ].map(([nome,cat,preco,desc], i) => ({id:i+1, nome, cat, preco, desc, foto:'', disp:nome !== 'Anéis de cebola', ncm:'', cfop:''}));
   const L = (...a) => a.map(([id,q,obs='']) => { const p = prod[id-1]; return {pid:id, nome:p.nome, preco:p.preco, q, obs}; });
-  const n = Date.now(), zero = new Date().setHours(0,0,0,0), ha = m => Math.max(zero, n - m * 6e4);
+  const n = Date.now(), zero = inicio(Date.now(), 4), ha = m => Math.max(zero, n - m * 6e4);
   const C = (senha,nome,mesa,min,status,itens,pago) => ({id:senha, senha, nome, mesa, em:ha(min), status, itens, pago:!!pago});
   const V = (id,senha,nome,mesa,min,pg,itens,nota) => ({id, em:ha(min), com:[{senha,nome,mesa}], itens, total:itens.reduce((s,i)=>s+i.q*i.preco,0), pg, nota:nota && {num:nota, cpf:'', em:ha(min)}});
   const jul = L([1,3],[8,1],[11,3]);
