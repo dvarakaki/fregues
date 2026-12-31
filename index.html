@@ -761,6 +761,10 @@ const troca2 = (id, d) => { const l = [...db.loja.pnMidia], i = l.findIndex(m =>
 /* arquivo que ninguém usa mais sai do aparelho na próxima abertura; assim o Desfazer ainda funciona */
 setTimeout(async () => { try { const usa = new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id]); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
 
+/* ---------- cópia de segurança ---------- */
+/* 2026-12-31 é a cópia do dia; 2026-12-31_140533_antes foi feita antes de trocar ou apagar tudo */
+const nomeCopia = n => { const [a, m, d] = n.slice(0, 10).split('-'), h = n.slice(11, 15); return `${d}/${m}/${a}${h ? ` às ${h.slice(0, 2)}:${h.slice(2)}, antes de trocar tudo` : ', como o dia começou'}`; };
+
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
@@ -1036,6 +1040,7 @@ const J = {
   cat: d => `<form data-s="salvaCat" novalidate>${cab('Renomear categoria')}${campo(d, 'nome', 'Nome', 'maxlength="30" autofocus')}<button class="b go alto">Salvar</button></form>`,
   reaj: d => `<form data-s="reajusta" novalidate>${cab('Reajustar preços')}<div class="duas"><div class="f"><label for="f-cat">Onde</label><select id="f-cat" data-f="cat"><option value="">Cardápio todo</option>${cats().map(c => `<option ${d.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>${campo(d, 'pct', 'Porcentagem', 'inputmode="text" placeholder="10" autofocus')}</div><p class="soft small">Use menos para baixar, como -5.</p>
     <label class="sw"><input type="checkbox" id="f-arr" data-f="arr" ${d.arr ? 'checked' : ''}>Arredondar de 50 em 50 centavos</label><button class="b go alto">Reajustar</button></form>`,
+  aviso: d => `<div class="dl">${cab(d.t)}<p>${d.p}</p><div class="pe"><button class="b go" data-a="x" autofocus>Entendi</button></div></div>`,
   conf: d => `<div class="dl">${cab(d.t)}<p>${d.p}</p><div class="pe"><button class="b" data-a="x" autofocus>Voltar</button><button class="b go" data-a="${d.a}" data-i="${esc(d.i)}">${d.b}</button></div></div>`,
   cobrar: d => { const on = db.loja.pags.filter(p => p.on); return `<form data-s="paga" novalidate>${cab(d.titulo)}<div class="pagar"><span>${d.sub}</span><b>${din(d.total)}</b></div>
     <fieldset><legend>Forma de pagamento</legend>${on.length ? `<div class="ops">${on.map(p => `<label><input type="radio" name="pg" id="pg-${esc(p.id)}" data-f="pg" data-re value="${esc(p.id)}" ${d.pg === p.id ? 'checked' : ''}>${ic(p.i)}${esc(p.nome)}</label>`).join('')}</div>` : '<p>Ligue uma forma de pagamento em Minha loja.</p>'}<span class="err" role="alert">${d.err?.pg || ''}</span></fieldset>
@@ -1291,6 +1296,7 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ui);
 const liga = d => { if (d?.rap) ui = {...ui, ...d}; if (ui.dlg && !J[ui.dlg.j]) ui.dlg = null; tela(); if (ui.dlg) janela(); };
 hot?.ready ? hot.ready(liga) : liga(hot?.data);
+if (achado) janela({j:'aviso', t:'Confira os seus dados', p:achado === 'nada' ? 'O arquivo de dados está estragado e não achei nenhuma cópia neste computador. O que você vê são exemplos. Se você tem uma cópia em um pendrive, abra em Minha loja, Cópia de segurança.' : `O arquivo de dados estava estragado. Abri ${achado === 'anterior' ? 'como estava antes da última mudança' : 'a cópia automática de ' + nomeCopia(achado)}. Veja se falta alguma venda.`});
 }
 </script>
 </body>
