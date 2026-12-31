@@ -335,7 +335,7 @@ function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
-  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') || (h === 'vendas' && v === 'caixa') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('')}</nav>
+  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') || (h === 'vendas' && v === 'caixa') || (h === 'cardapio' && v === 'estoque') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('')}</nav>
   <p class="soft small pe-lado">${SISTEMA}<br>Protótipo, dados só neste aparelho</p>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
@@ -424,7 +424,7 @@ function telaEstoque() {
 }
 function telaCardapio() {
   const r = ui.rap;
-  return `<div class="topo"><h1>Cardápio</h1><p class="soft">Mude nome, custo, preço e foto direto na lista. Salva sozinho.</p></div>
+  return `${abas('cardapio', ABP)}<div class="topo"><h1>Cardápio</h1><p class="soft">Mude nome, custo, preço e foto direto na lista. Salva sozinho.</p></div>
   <form class="caixa rapido" data-s="rapido" novalidate><label>Novo produto<input id="r-nome" data-r="nome" value="${esc(r.nome)}" maxlength="60" autocomplete="off"></label><label>Custo (R$)<input id="r-custo" data-r="custo" value="${esc(r.custo)}" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label>Preço (R$)<input id="r-preco" data-r="preco" value="${esc(r.preco)}" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><label>Categoria<input id="r-cat" data-r="cat" value="${esc(r.cat)}" list="cats" maxlength="30" autocomplete="off"></label><button class="b go">${ic('mais')}Adicionar</button></form>${datal()}
   <div class="row"><div class="campo grow" style="flex-basis:200px">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div><button class="b" data-a="reajuste" ${db.prod.length ? '' : 'disabled'}>${ic('pct')}Reajustar preços</button></div>
   <div id="grade">${listaProd()}</div>`;
