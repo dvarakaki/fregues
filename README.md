@@ -51,9 +51,24 @@ A forma de pagamento é só um registro: o sistema não cobra nem se conecta a m
 <img src="docs/screenshots/celular.webp" alt="Tela inicial no celular" width="320">
 </details>
 
-## Como rodar
+## Como usar no Windows
 
-Não há nada para instalar além de um servidor local simples. Com o [Python](https://www.python.org/) 3:
+1. Baixe o `Fregues.exe` na [última versão](https://github.com/dvarakaki/fregues/releases/latest).
+2. Abra o arquivo. Não há instalação.
+
+Na primeira vez, o Windows pode avisar que não conhece o programa, porque ele não tem assinatura digital paga. Escolha **Mais informações** e **Executar assim mesmo**.
+
+Funciona no Windows 10 e 11. Se faltar o [WebView2](https://developer.microsoft.com/pt-br/microsoft-edge/webview2/), que já vem no Windows 11, o programa avisa e mostra onde baixar.
+
+Os dados ficam em `%LOCALAPPDATA%\Fregues`, só neste computador e neste usuário do Windows. Trocar o `.exe` por uma versão nova não apaga nada; apagar essa pasta apaga tudo.
+
+A previsão do tempo e as notícias são as únicas partes que usam a internet. Sem ela, somem da tela e o resto continua igual.
+
+O sistema já vem com dados de exemplo; para apagar, vá em **Minha loja** e escolha **Começar do zero**.
+
+## Como rodar no navegador
+
+Para desenvolver, basta um servidor local simples. Com o [Python](https://www.python.org/) 3:
 
 ```
 git clone https://github.com/dvarakaki/fregues.git
@@ -61,7 +76,7 @@ cd fregues
 python -m http.server 5180 --bind 127.0.0.1
 ```
 
-Abra <http://localhost:5180>. O sistema já vem com dados de exemplo; para apagar, vá em **Minha loja** e escolha **Começar do zero**.
+Abra <http://localhost:5180>.
 
 ## Como é feito
 
