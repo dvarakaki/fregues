@@ -487,7 +487,7 @@ db = arruma(db || exemplo());
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
 try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
-let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
+let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', nv:200, fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
 const com = id => db.com.find(c => c.id == id), ven = id => db.vendas.find(v => v.id == id), pro = id => db.prod.find(p => p.id == id);
 const soma = it => it.reduce((s, i) => s + i.q * i.preco, 0), qtd = it => it.reduce((s, i) => s + i.q, 0);
 /* estoque: est guarda o que ainda não foi pago; o que está em pedido aberto fica reservado e volta sozinho se cancelar */
@@ -741,7 +741,7 @@ function telaVendas() {
   <section class="caixa kpis"><div><h3 class="soft">Vendido</h3><p class="big">${din(tot)}</p></div><div><h3 class="soft">Lucro</h3>${lucroGrande(a)}</div><div><h3 class="soft">Vendas</h3><p class="big">${l.length}</p></div><div><h3 class="soft">Média por venda</h3><p class="big">${l.length ? din(Math.round(tot / l.length)) : '-'}</p></div></section>
   <section class="caixa sete"><h2>Últimos 7 dias, em reais</h2>${ultimos7()}${a.sabe && (l.length || a.gastos) ? `<details><summary>Como chegou no lucro</summary>${contaLucro(a)}</details>` : ''}</section>
   <div class="res"><section class="caixa"><h3>Por pagamento</h3>${barras(junta(l, v => [pag(v.pg), v.total]), din)}</section><section class="caixa"><h3>Mais vendidos</h3>${barras(junta(l.flatMap(v => v.itens), i => [i.nome, i.q]).slice(0, 5), n => n)}</section><section class="caixa"><h3>Dão mais lucro</h3>${barras(rende, din)}</section></div>${avisoCusto(a) ? `<div style="margin-bottom:14px">${avisoCusto(a)}</div>` : ''}
-  ${l.length ? `<div class="caixa lista v">${l.map(v => `<div><span class="soft">${ui.per === 'tudo' ? `<span class="small">${ddmm(v.em)}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Cobre um pedido e ele aparece aqui.</p></div>'}`;
+  ${l.length ? `<div class="caixa lista v">${l.slice(0, ui.nv).map(v => `<div><span class="soft">${ui.per === 'tudo' ? `<span class="small">${ddmm(v.em)}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>${l.length > ui.nv ? `<div class="pe" style="margin-top:14px"><button class="b" data-a="maisV">Ver mais vendas</button></div>` : ''}` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Cobre um pedido e ele aparece aqui.</p></div>'}`;
 }
 
 /* ---------- caixa ---------- */
@@ -1151,6 +1151,7 @@ const A = {
   escolheCid: i => { const r = ui.cid.res[i]; if (r) { vez++; achando = false; poeLocal({...r, fixa:true}); } },
   aqui: () => achaLocal(true),
   delData: i => { const l = db.loja.datas, k = l.findIndex(d => d.id == i), [d] = l.splice(k, 1); muda(); avisa(d.nome + ' excluída', () => l.splice(k, 0, d)); },
+  maisV: () => { ui.nv += 200; tela(); },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.', b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.', b:'Apagar tudo', a:'limpaJa', i:''}),
@@ -1250,7 +1251,7 @@ document.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'n') { e.preventDefault(); A.novo(); } else if (e.key === '/' && $('#busca')) { e.preventDefault(); $('#busca').focus(); }
 });
 $('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; });
-addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); });
+addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; ui.nv = 200; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); });
 setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
 setInterval(() => { if (rota().v === 'dia' && !ui.cid.troca) { buscaTempo(); pintaTempo(); achaLocal(); buscaNoticias(); } }, 3e5);
 
