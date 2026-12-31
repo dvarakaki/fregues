@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.WinForms;
 namespace Fregues;
 
 /* uma janela com uma página do sistema dentro */
-class Janela : Form
+class Janela : Moldura
 {
     /* .localhost nunca sai do computador. Não mude: os dados da loja ficam presos a este endereço */
     const string Endereco = "https://fregues.localhost/";
