@@ -491,6 +491,7 @@ if (APP) {
   const le = u => { try { const x = pede('GET', u); if (x.status === 404) return null; const d = x.status === 200 && JSON.parse(x.responseText); if (serve(d)) return d; } catch {} ruim = true; return null; };
   db = le('loja');
   if (!db && (db = le('loja-anterior'))) achado = 'anterior';
+  if (!db) { let l = []; try { l = JSON.parse(pede('GET', 'copias').responseText); } catch {} for (const n of l) if (db = le(n)) { achado = n; break; } }
   if (!db && ruim) achado = 'nada';
 }
 /* até a versão 0.14 o programa também guardava no localStorage */
