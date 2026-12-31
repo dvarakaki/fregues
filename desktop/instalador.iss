@@ -58,6 +58,8 @@ ptbr.FinishedHeadingLabel=Tudo pronto
 ptbr.ConfirmUninstall=Remover o Freguês deste computador?%n%nOs dados da loja continuam guardados, para o caso de instalar de novo.
 
 [CustomMessages]
+ptbr.NaMesa=O Freguês está na área de trabalho e no Menu Iniciar.
+ptbr.NoMenu=O Freguês está no Menu Iniciar.
 ptbr.Abrir=Abrir o Freguês agora
 
 [Tasks]
@@ -74,6 +76,9 @@ Name: "{autodesktop}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: desktop
 Filename: "{app}\Fregues.exe"; Description: "{cm:Abrir}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+var
+  Atalho: TNewCheckBox;
+
 procedure Titulo(L: TNewStaticText);
 begin
   L.Font.Name := 'Segoe UI Semibold';
@@ -94,6 +99,13 @@ begin
   WizardForm.WelcomeLabel1.SetBounds(Esquerda, Alto, Largura, ScaleY(40));
   WizardForm.WelcomeLabel2.SetBounds(Esquerda, Alto + ScaleY(48), Largura, ScaleY(110));
 
+  { a escolha do atalho fica na primeira tela, em vez de ter uma tela só para ela }
+  Atalho := TNewCheckBox.Create(WizardForm);
+  Atalho.Parent := WizardForm.WelcomePage;
+  Atalho.SetBounds(Esquerda, Alto + ScaleY(168), Largura, ScaleY(22));
+  Atalho.Caption := CustomMessage('CreateDesktopIcon');
+  Atalho.Checked := True;
+
   WizardForm.MainPanel.SetBounds(Esquerda, Alto - ScaleY(8), Largura, ScaleY(84));
   Titulo(WizardForm.PageNameLabel);
   WizardForm.PageNameLabel.SetBounds(0, ScaleY(8), Largura, ScaleY(40));
@@ -105,6 +117,19 @@ begin
 
   Titulo(WizardForm.FinishedHeadingLabel);
   WizardForm.FinishedHeadingLabel.SetBounds(Esquerda, Alto, Largura, ScaleY(40));
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := PageID = wpSelectTasks;
+end;
+
+{ a lista de tarefas só é montada depois da primeira tela, então a escolha é aplicada aqui }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if WizardSilent then Exit;
+  if Atalho.Checked then WizardSelectTasks('desktop') else WizardSelectTasks('!desktop');
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
@@ -119,8 +144,10 @@ begin
   if CurPageID = wpFinished then begin
     Esquerda := WizardForm.WelcomeLabel1.Left;
     Largura := WizardForm.WelcomeLabel1.Width;
+    if WizardIsTaskSelected('desktop') then WizardForm.FinishedLabel.Caption := CustomMessage('NaMesa')
+    else WizardForm.FinishedLabel.Caption := CustomMessage('NoMenu');
     WizardForm.FinishedLabel.SetBounds(Esquerda, WizardForm.WelcomeLabel2.Top, Largura, ScaleY(80));
-    WizardForm.RunList.SetBounds(Esquerda, WizardForm.WelcomeLabel2.Top + ScaleY(120), Largura, ScaleY(40));
+    WizardForm.RunList.SetBounds(Esquerda, Atalho.Top, Largura, ScaleY(40));
     WizardForm.NextButton.Left := WizardForm.CancelButton.Left;
     WizardForm.ActiveControl := WizardForm.NextButton;
   end;
