@@ -1132,6 +1132,7 @@ function achaLocal(pedido) {
 const poeLocal = ({nome, lat, lon, fixa = false}) => { db.loja.local = {nome, fixa, lat:+lat.toFixed(2), lon:+lon.toFixed(2)}; ui.cid = {q:'', res:null, msg:'', troca:false}; salva(); pintaTempo(); buscaTempo(); };
 
 const semEst = (p, a, i) => janela({j:'conf', t:'Acabou no estoque', p:`Pelo estoque, não tem mais ${esc(p.nome)}. Se ainda tiver aí, pode lançar e acertar a quantidade depois.`, b:'Lançar mesmo assim', a, i});
+const ficaCopia = APP ? ' Antes, o programa guarda como está agora nas cópias automáticas.' : '';
 const A = {
   noticias: () => buscaNoticias(true), maisNews: () => { ui.news = !ui.news; pintaNoticias(); },
   fe: i => { ui.fe = i; tela(); },
@@ -1187,10 +1188,10 @@ const A = {
   aqui: () => achaLocal(true),
   delData: i => { const l = db.loja.datas, k = l.findIndex(d => d.id == i), [d] = l.splice(k, 1); muda(); avisa(d.nome + ' excluída', () => l.splice(k, 0, d)); },
   maisV: () => { ui.nv += 200; tela(); },
-  zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.', b:'Voltar os exemplos', a:'zeraJa', i:''}),
-  zeraJa: () => { db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
-  limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.', b:'Apagar tudo', a:'limpaJa', i:''}),
-  limpaJa: () => { if (db.loja.capa === CAPA) db.loja.capa = ''; Object.assign(db, {prod:[], com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0}); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
+  zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.' + ficaCopia, b:'Voltar os exemplos', a:'zeraJa', i:''}),
+  zeraJa: () => { antesDe = true; db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
+  limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
+  limpaJa: () => { antesDe = true; if (db.loja.capa === CAPA) db.loja.capa = ''; Object.assign(db, {prod:[], com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0}); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
 };
 const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = err; janela(); return true; };
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
