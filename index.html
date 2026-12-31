@@ -854,25 +854,31 @@ function leitura() {
   const dicas = []; if (mx(4) >= 50) dicas.push(`Vento de até ${mx(4)} km/h, cuidado com toldo e guarda-sol.`); if (mx(1) >= 30) dicas.push(`Calor de ${mx(1)}°, reforce a bebida gelada.`); else if (frio <= 14) dicas.push(`Frio de ${frio}°.`);
   return {t, h, chuva, dicas};
 }
+/* o cartão tem a cor do céu na hora em que a loja trabalha */
+function cartaoTempo() {
+  const l = db.loja, c = ui.cid, t = l.local && !c.troca && leitura(), e = $('#tempo'), pinta = k => { ui.ceu = k; if (e) e.className = 'ceu ' + k; };
+  if (!l.local || c.troca) { pinta(deNoite(Date.now()) ? 'noite' : 'limpo');
+    return `<h2>${l.local ? 'Trocar de lugar' : 'Vai chover hoje?'}</h2><p>Diga sua cidade para ver a previsão no horário em que você abre.</p>
+    <form data-s="cidade"><input id="cid" data-c="q" value="${esc(c.q)}" placeholder="Sua cidade" aria-label="Sua cidade" autocomplete="off" maxlength="60"><button class="b">Buscar</button></form>
+    ${c.msg ? `<p role="status">${esc(c.msg)}</p>` : ''}${c.res ? `<div class="chips">${c.res.map((r, i) => `<button data-a="escolheCid" data-i="${i}">${esc(r.rot)}</button>`).join('')}</div>` : ''}
+    <div class="row"><button type="button" class="lk" data-a="aqui">${ic('local')}Usar minha localização</button>${l.local ? '<button type="button" class="lk" data-a="voltaTempo">Voltar</button>' : ''}</div>`; }
+  const topo = `<div class="row fim"><h2>${l.local.nome ? esc(l.local.nome) : 'Onde você está'}</h2><button class="lk" data-a="trocaCid">Trocar</button></div>`;
+  if (!t) { pinta('nuvem'); return topo + (climaErro ? '<p>Não consegui buscar a previsão. Confira a internet.</p><button class="b" data-a="tentaTempo" style="justify-self:start">Tentar de novo</button>' : '<p style="min-height:180px">Buscando a previsão…</p>'); }
+  const agora = t.h[0], molha = t.h.filter(x => x[2] >= 50), [k, nome] = ceuHora(molha.length ? molha.reduce((a, x) => x[3] > a[3] ? x : a) : agora), n = deNoite(t.h[0][0]), passo = Math.ceil(t.h.length / 6), hs = t.h.filter((x, i) => i % passo === 0), pinga = v => v >= 20 ? `<small aria-label="chance de chuva ${v}%">${v}%</small>` : '<small></small>';
+  pinta(['chuva', 'raio'].includes(k) ? 'chuva' : ['nuvem', 'nevoa', 'neve'].includes(k) ? 'nuvem' : n ? 'noite' : 'limpo');
+  return `${topo}<div class="agora"><div><b>${Math.round(t.h[0][1])}°</b><p>${nome}</p></div>${desCeu(k, n)}</div>
+    <p class="diz">${maiu(t.chuva)}.${t.dicas.length ? ' ' + t.dicas.join(' ') : ''}</p>
+    <h3>${t.t.quando === 'Agora' ? 'Até' : t.t.quando + ', das ' + hora(t.t.s) + ' até'} ${hora(t.t.e)}</h3>
+    <ul class="horas">${hs.map(x => { const [q, nm] = ceuHora(x); return `<li><span>${new Date(x[0]).getHours()}h</span><span role="img" aria-label="${nm}" title="${nm}">${desCeu(q, deNoite(x[0]))}</span><b>${Math.round(x[1])}°</b>${pinga(x[2])}</li>`; }).join('')}</ul>
+    <h3>Próximos dias</h3>
+    <ul class="horas">${clima.d.filter(d => d[0] > meiaNoite()).slice(0, 5).map(d => { const [q, nm] = ceu(d[1]); return `<li><span>${maiu(semana(d[0])).slice(0, 3)}</span><span role="img" aria-label="${nm}" title="${nm}">${desCeu(q)}</span><b>${Math.round(d[2])}°</b><span aria-label="mínima ${Math.round(d[3])}°">${Math.round(d[3])}°</span></li>`; }).join('')}</ul>
+    <p class="small">${climaErro ? 'Sem internet agora. ' : ''}Atualizado às ${hora(clima.em)}, <a href="https://open-meteo.com/">Open-Meteo</a></p>`;
+}
 function frase() {
   const l = leitura(), d = datas().filter(x => ['hoje', 'amanhã'].includes(falta(x[0]))).slice(0, 2);
   return [l && `${l.t.quando}, ${l.chuva}.`, ...(l ? l.dicas : []), ...d.map(x => `${x[1]} é ${falta(x[0])}.`), repor().length && `${plural(repor().length, 'produto', 'produtos')} para repor.`].filter(Boolean).join(' ');
 }
-function cartaoTempo() {
-  const l = db.loja, c = ui.cid;
-  if (!l.local || c.troca) return `<h2>${l.local ? 'Trocar de lugar' : 'Onde você trabalha?'}</h2><p class="soft">Para mostrar a previsão no horário em que você abre.</p>
-    <form class="row" data-s="cidade"><input id="cid" data-c="q" class="grow" style="flex-basis:200px" value="${esc(c.q)}" placeholder="Sua cidade" aria-label="Sua cidade" autocomplete="off" maxlength="60"><button class="b go">Buscar</button><button type="button" class="b" data-a="aqui">${ic('local')}Usar minha localização</button>${l.local ? '<button type="button" class="b" data-a="voltaTempo">Voltar</button>' : ''}</form>
-    <p role="status">${esc(c.msg)}</p>${c.res ? `<div class="chips">${c.res.map((r, i) => `<button data-a="escolheCid" data-i="${i}">${esc(r.rot)}</button>`).join('')}</div>` : ''}
-    <p class="soft small">Só a posição aproximada vai para o serviço de previsão (Open-Meteo).</p>`;
-  const topo = `<div class="row fim"><h2 class="grow">${l.local.nome ? 'Tempo em ' + esc(l.local.nome) : 'Tempo na sua localização'}</h2><button class="b nu" style="margin:-10px -12px -10px 0" data-a="trocaCid">${ic('local')}Trocar</button></div>${c.msg ? `<p class="soft">${esc(c.msg)}</p>` : ''}`, t = leitura();
-  if (!t) return topo + (climaErro ? '<p>Não consegui buscar a previsão. Confira a internet.</p><button class="b" data-a="tentaTempo" style="justify-self:start">Tentar de novo</button>' : '<p class="soft" style="min-height:120px">Buscando a previsão…</p>');
-  return `${topo}<p>${t.t.quando}, das ${hora(t.t.s)} às ${hora(t.t.e)}</p>
-    <div class="horas regua">${t.h.map(x => `<div class="${x[2] >= 50 ? 'molha' : ''}"><span>${new Date(x[0]).getHours()}h</span><span role="img" aria-label="${ceu(x[3])[1]}" title="${ceu(x[3])[1]}">${ic(ceu(x[3])[0])}</span><b>${Math.round(x[1])}°</b><span aria-label="chance de chuva ${x[2]}%">${x[2]}%</span></div>`).join('')}</div>
-    <p class="soft small">A porcentagem é a chance de chuva. O horário você muda em Minha loja.</p>
-    <div class="dias">${clima.d.filter(d => d[0] >= meiaNoite()).slice(0, 5).map(d => `<div><span>${falta(d[0]) === 'hoje' ? 'Hoje' : falta(d[0]) === 'amanhã' ? 'Amanhã' : maiu(semana(d[0]))}</span><span role="img" aria-label="${ceu(d[1])[1]}" title="${ceu(d[1])[1]}">${ic(ceu(d[1])[0])}</span><span>${Math.round(d[3])}° a ${Math.round(d[2])}°</span><span>chuva ${d[4]}%</span></div>`).join('')}</div>
-    <p class="soft small">${climaErro ? 'Sem internet agora. ' : ''}Previsão das ${hora(clima.em)}, por <a href="https://open-meteo.com/">Open-Meteo</a></p>`;
-}
-function pintaTempo() { const e = $('#tempo'); if (!e) return; const f = alvo(document.activeElement); e.innerHTML = cartaoTempo(); $('#frase').textContent = frase(); $('#frase').hidden = !frase(); if (f && e.querySelector(f)) $(f).focus({preventScroll:true}); }
+function pintaTempo() { const e = $('#tempo'); if (!e) return; const f = alvo(document.activeElement); e.innerHTML = cartaoTempo(); if (f && e.querySelector(f)) $(f).focus({preventScroll:true}); }
 
 /* notícias: Mercado & Consumo (alimentação e varejo) e Agência Brasil (economia), com a última busca guardada no aparelho */
 const CN = 'food-truck-noticias2';
