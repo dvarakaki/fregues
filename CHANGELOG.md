@@ -2,6 +2,15 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2026-12-31
+
+**Instalador com a cara do Freguês**
+
+- Telas com o toldo e a marca, no claro e no escuro, seguindo o tema do Windows
+- Um clique em Instalar e pronto: a escolha do atalho fica na primeira tela, e a tela de confirmação saiu
+- Quando já existe uma versão instalada, o instalador avisa que vai atualizar e que os dados continuam
+- Textos mais simples, também ao remover o programa
+
 ## [1.0.0] - 2026-12-31
 
 **Pronto para usar**
