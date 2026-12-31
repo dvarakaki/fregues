@@ -23,7 +23,16 @@ DefaultDirName={autopf}\Fregues
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 ShowLanguageDialog=no
-WizardStyle=modern
+; a marca fica no fundo, à esquerda; as imagens saem de scripts/installer-images.mjs
+WizardStyle=modern dynamic windows11 hidebevels
+WizardBackColor=#ffffff
+WizardBackColorDynamicDark=#15181e
+WizardBackImageFile=instalador\fundo-claro-*.png
+WizardBackImageFileDynamicDark=instalador\fundo-escuro-*.png
+WizardImageFile=
+WizardImageFileDynamicDark=
+WizardSmallImageFile=
+WizardSmallImageFileDynamicDark=
 SetupIconFile=fregues.ico
 UninstallDisplayIcon={app}\Fregues.exe
 UninstallDisplayName=Freguês
