@@ -922,8 +922,8 @@ function cartaoChamadas() {
     ${fila.length ? `<div class="fila"><h3 class="soft">Em preparo</h3><div>${fila.slice(0, 8).map(c => `<a href="#pedido-${c.id}" aria-label="Senha ${c.senha}, ${esc(quem(c))}, em preparo">${c.senha}</a>`).join('')}${fila.length > 8 ? `<span class="soft">e mais ${fila.length - 8}</span>` : ''}</div></div>` : ''}`}</section>`;
 }
 function cartaoEst() {
-  const l = repor(), usa = db.prod.some(temEst); if (!db.prod.length) return '';
-  return `<section class="caixa" style="--o:4"><div class="row fim"><h2>Estoque</h2><a class="lk" href="#estoque">${usa ? 'Ver estoque' : 'Pôr quantidades'}${ic('vai')}</a></div>${!usa ? '<p class="soft">Ponha a quantidade dos produtos para eu avisar quando estiver acabando.</p>' : !l.length ? '<p>Nada acabando agora.</p>' : `<ul class="repor">${l.slice(0, 5).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></li>`).join('')}</ul>${l.length > 5 ? `<p class="soft small">E mais ${l.length - 5}.</p>` : ''}`}</section>`;
+  const l = repor(); if (!l.length) return '';
+  return `<section class="caixa" style="--o:3"><div class="row fim"><h2>Acabando</h2><a class="lk" href="#estoque">Ver estoque</a></div><ul class="repor">${l.slice(0, 3).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">Chegou</button></li>`).join('')}</ul></section>`;
 }
 function telaDia() {
   const ini = inicio(Date.now()), dias = Array.from({length:8}, (_, i) => maisDias(ini, -i)), tot = dias.map((d, i) => db.vendas.filter(v => v.em >= d && v.em < maisDias(d, 1)).reduce((s, v) => s + v.total, 0));
