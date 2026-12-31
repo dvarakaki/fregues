@@ -416,7 +416,7 @@ function telaCardapio() {
   <div id="grade">${listaProd()}</div>`;
 }
 
-const abas = a => `<div class="seg" style="margin-bottom:16px">${[['vendas','Vendas'],['caixa','Caixa']].map(([h, t]) => `<a class="b ${a === h ? 'go' : ''}" href="#${h}" ${a === h ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
+const abas = (a, l = [['vendas','Vendas'],['caixa','Caixa']]) => `<div class="seg" style="margin-bottom:16px">${l.map(([h, t]) => `<a class="b ${a === h ? 'go' : ''}" href="#${h}" ${a === h ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
