@@ -54,11 +54,11 @@ static class Dados
             using (var z = new GZipStream(f, CompressionLevel.Fastest, true)) z.Write(json, 0, json.Length);
             f.Flush(true);
         }
-        if (File.Exists(Atual)) File.Replace(novo, Atual, Anterior, true); else File.Move(novo, Atual);
+        Insiste(() => { if (File.Exists(Atual)) File.Replace(novo, Atual, Anterior, true); else File.Move(novo, Atual); return true; });
         return true;
     });
 
-    static byte[]? Abre(string arquivo) 
+    static byte[]? Abre(string arquivo) => Insiste(() =>
     {
         if (!File.Exists(arquivo)) return null;
         using var f = File.OpenRead(arquivo);
@@ -66,6 +66,13 @@ static class Dados
         var b = new MemoryStream();
         z.CopyTo(b);
         return b.ToArray();
-    }
+    });
 
+    /* antivírus e programas de cópia às vezes seguram o arquivo por um instante */
+    static T Insiste<T>(Func<T> f)
+    {
+        for (var i = 0; ; i++)
+            try { return f(); }
+            catch (IOException) when (i < 10) { Thread.Sleep(50 + 20 * i); }
+    }
 }
