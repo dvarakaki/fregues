@@ -713,6 +713,8 @@ function cartaoNoticias() {
 }
 function pintaNoticias() { const e = $('#noticias'); if (!e) return; const f = alvo(document.activeElement), tinha = f && e.contains(document.activeElement); e.innerHTML = cartaoNoticias(); if (tinha) $(f)?.focus({preventScroll:true}); }
 
+const btChama = c => `<button class="b" data-a="chama" data-i="${c.id}" aria-label="Chamar a senha ${c.senha} no painel">${ic('voz')}Chamar</button>`;
+const abrePainel = (cls = 'lk') => `<a class="${cls}" href="painel.html" target="painel">${ic('tv')}Painel de senhas</a>`;
 /* próximas chamadas: quem já pode ser chamado e quem vem depois, por ordem de chegada */
 function cartaoChamadas() {
   const l = db.com.filter(c => c.itens.length).sort((a, b) => a.em - b.em), ok = l.filter(c => c.status === 'pronta'), fila = l.filter(c => c.status !== 'pronta');
@@ -908,7 +910,8 @@ const A = {
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
   st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => { ui.per = i; tela(); }, tab: i => { ui.tab = i; tela(); scrollTo(0, 0); },
-  pronta: i => { const c = com(i), a = c.status; c.status = a === 'pronta' ? 'preparo' : 'pronta'; muda(); if (c.status === 'pronta') avisa(`${quem(c)}: pronto`, () => c.status = a); },
+  pronta: i => { const c = com(i), a = c.status; c.status = a === 'pronta' ? 'preparo' : 'pronta'; if (c.status === 'pronta') c.cham = Date.now(); muda(); if (c.status === 'pronta') avisa(`${quem(c)}: pronto`, () => c.status = a); },
+  chama: i => { const c = com(i); c.cham = Date.now(); salva(); avisa(`Chamando ${c.nome ? `a senha ${c.senha}, ${c.nome}` : 'a senha ' + c.senha}`); },
   entregue: i => { const c = com(i), volta = tiraCom(c); salva(); vai(casa()); avisa(`${quem(c)}: entregue`, volta); },
   add: (i, ok) => { const c = rota().c, p = pro(i); if (!ok && acabou(p)) return semEst(p, 'addJa', i); const l = c.itens.find(x => x.pid === p.id && !x.obs && x.preco === p.preco); l ? l.q++ : c.itens.push({pid:p.id, nome:p.nome, preco:p.preco, q:1, obs:''}); c.status = 'preparo'; atualizaConta(c); avisaEst(p); },
   addJa: i => { janela(null); A.add(i, true); },
