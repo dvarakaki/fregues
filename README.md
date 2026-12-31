@@ -65,7 +65,7 @@ Na primeira vez, o Windows pode avisar que não conhece o programa, porque ele n
 
 Funciona no Windows 10 e 11. Se faltar o [WebView2](https://developer.microsoft.com/pt-br/microsoft-edge/webview2/), que já vem no Windows 11, o programa avisa e mostra onde baixar.
 
-Os dados ficam em `%LOCALAPPDATA%\Fregues`, só neste computador e neste usuário do Windows, sem limite de vendas. Trocar o `.exe` por uma versão nova não apaga nada; apagar essa pasta apaga tudo.
+Os dados ficam em `%LOCALAPPDATA%\Fregues`, só neste computador e neste usuário do Windows, sem limite de vendas. Atualizar ou desinstalar não apaga nada; apagar essa pasta apaga tudo.
 
 ### Cópia de segurança
 
