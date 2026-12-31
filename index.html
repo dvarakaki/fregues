@@ -577,7 +577,7 @@ const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const TONS = [48,232,92,158,345,290,195,20], tom = k => TONS[Math.max(0, cats().indexOf(k)) % 8];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
-const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : h === 'fechar' ? {v:db.caixa ? 'fechar' : 'caixa'} : h === 'datas' ? {v:'datas'} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja','painel'].includes(h) ? h : 'pedidos'}; };
+const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : h === 'fechar' ? {v:db.caixa ? 'fechar' : 'caixa'} : h === 'datas' ? {v:'datas'} : {v:!h ? 'dia' : ['dia','resumo','cardapio','estoque','vendas','caixa','loja','painel'].includes(h) ? h : 'pedidos'}; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const luz = h => { const l = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
 const contr = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -606,7 +606,7 @@ if (APP && window.chrome?.webview) {
 
 /* ---------- telas ---------- */
 /* menu, do mais usado ao menos usado: [tela, nome, ícone, aba de qual tela no celular, começa um grupo] */
-const MENU = [['dia','Início','casa'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu'],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','caixa','caixa'],['loja','Minha loja','loja']];
+const MENU = [['dia','Início','casa'],['resumo','Visão geral','caixa','dia'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu'],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','nota','caixa'],['loja','Minha loja','loja']];
 function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
@@ -1147,7 +1147,7 @@ function telaDia() {
   ${db.prod.length ? '' : `<section class="caixa comeco"><h2>Comece por aqui</h2><ol><li><a href="#loja"><strong>Deixe com a sua cara</strong><span class="soft small">Nome, logo, cor e horário da loja</span></a></li><li><a href="#cardapio"><strong>Monte o cardápio</strong><span class="soft small">Nome e preço já bastam</span></a></li><li><a href="#caixa"><strong>Abra o caixa</strong><span class="soft small">Conte o troco e comece a vender</span></a></li></ol></section>`}
   ${db.caixa || !db.prod.length ? '' : `<section class="caixa abre"><h2>O caixa está fechado</h2><div class="row">${u?.troco ? `<button class="b go" data-a="abreIgual">Abrir com ${din(u.troco)}</button><a class="b" href="#caixa">Outro valor</a>` : '<a class="b go" href="#caixa">Abrir caixa</a>'}</div></section>`}
   <section class="caixa kpis tres" aria-label="Dinheiro do dia"><div><h2>Vendido ${hoje ? 'hoje' : 'na ' + dia}</h2><p class="big">${din(a.tot)}</p><p class="soft small">${a.n && antes ? (dif ? `${din(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que na semana passada` : 'Igual à semana passada') : plural(a.n, 'venda', 'vendas')}</p></div>
-    <div><h2>Lucro</h2>${lucroGrande(a)}<p class="small"><a href="#vendas">Ver vendas</a></p></div>
+    <div><h2>Lucro</h2>${lucroGrande(a)}<p class="small"><a href="#resumo">Ver visão geral</a></p></div>
     <div><h2>A receber</h2><p class="big">${din(deve)}</p><p class="small">${abre.length ? `<a href="#pedidos">${plural(abre.length, 'pedido', 'pedidos')}</a>` : '<span class="soft">Nada em aberto</span>'}</p></div></section>
   <div class="ini"><div>${cartaoChamadas()}${estEsq ? cartaoEst() : ''}</div><div><section class="ceu ${ui.ceu || 'nuvem'}" id="tempo" style="--o:2" aria-label="Previsão do tempo" ${temTempo() ? '' : 'hidden'}></section>${estEsq ? '' : cartaoEst()}</div></div>
   <section id="noticias" class="nots" ${navigator.onLine ? '' : 'hidden'}>${cartaoNoticias()}</section>`;
@@ -1229,7 +1229,7 @@ const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[d
 function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
-  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
+  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, resumo:telaResumo, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
   if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { pintaTempo(); buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
