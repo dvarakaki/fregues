@@ -91,6 +91,6 @@ Os dados ficam no `localStorage`; as fotos, os vídeos e os sons do painel, no `
 
 ## Créditos
 
-Previsão do tempo: [Open-Meteo](https://open-meteo.com/). Notícias: [Mercado & Consumo](https://mercadoeconsumo.com.br/) e [Agência Brasil](https://agenciabrasil.ebc.com.br/). Fotos de exemplo: [Unsplash](https://unsplash.com/). Imagens das cédulas e moedas: [Banco Central do Brasil](https://www.bcb.gov.br/).
+Previsão do tempo: [Open-Meteo](https://open-meteo.com/). Notícias: [Mercado & Consumo](https://mercadoeconsumo.com.br/) e [Agência Brasil](https://agenciabrasil.ebc.com.br/). Fotos de exemplo: [Unsplash](fotos/CREDITOS.md). Imagens das cédulas e moedas: [Banco Central do Brasil](https://www.bcb.gov.br/).
 
 O código está sob a [licença MIT](LICENSE).
