@@ -481,10 +481,13 @@ function arruma(d) {
   return d;
 }
 
+const CPN = 'food-truck-painel'; /* o painel só recebe o que usa */
 let db;
 try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db = arruma(db || exemplo());
-const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
+const deixaPn = () => { try { localStorage.setItem(CPN, JSON.stringify({loja:db.loja, com:db.com})); } catch {} };
+const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); if (APP) deixaPn(); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
+if (APP) deixaPn();
 try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
 let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', nv:200, fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
