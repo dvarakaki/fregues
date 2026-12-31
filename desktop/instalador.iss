@@ -33,8 +33,12 @@ OutputBaseFilename=Fregues-Instalador
 [Languages]
 Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
+[Tasks]
+Name: "desktop"; Description: "{cm:CreateDesktopIcon}"
+
 [Files]
 Source: "{#Programa}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Freguês"; Filename: "{app}\Fregues.exe"
+Name: "{autodesktop}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: desktop
