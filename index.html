@@ -507,6 +507,8 @@ async function grava() {
 }
 const salva = APP ? () => { sujo = true; deixaPn(); Promise.resolve().then(grava); return true; }
   : () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
+/* o programa chama ao fechar */
+if (APP) window.salvaAgora = () => { const t = JSON.stringify(db); if (t === gravado) return true; try { if (pede('PUT', 'loja', t).status !== 200) return false; gravou(t); return true; } catch { return false; } };
 if (APP) { deixaPn(); salva(); }
 else try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
