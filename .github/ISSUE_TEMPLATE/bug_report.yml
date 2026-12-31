@@ -22,4 +22,4 @@ body:
     id: device
     attributes:
       label: Aparelho e versão
-      placeholder: "Ex.: Windows 11, Freguês 1.0.1"
+      placeholder: "Ex.: Windows 11, Freguês 1.1.0"
