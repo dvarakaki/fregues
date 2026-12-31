@@ -78,6 +78,16 @@ python -m http.server 5180 --bind 127.0.0.1
 
 Abra <http://localhost:5180>.
 
+## Como gerar o .exe
+
+No Windows, com o [SDK do .NET](https://dotnet.microsoft.com/download) 10:
+
+```
+dotnet build desktop -c Release
+```
+
+O programa sai em `dist/Fregues.exe`, com o site inteiro dentro dele.
+
 ## Como é feito
 
 HTML, CSS e JavaScript puros, sem framework e sem etapa de build.
