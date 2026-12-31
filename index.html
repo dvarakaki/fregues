@@ -29,13 +29,9 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 :focus-visible{outline:3px solid var(--at);outline-offset:2px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1}.fim{justify-content:space-between}
 .soft{color:var(--soft)}.small{font-size:14px}
-.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;text-decoration:none;cursor:pointer}
-.b:hover{border-color:var(--soft)}.b:active{background:var(--fill)}
-.b.go{background:var(--ac);border-color:var(--ac);color:var(--on)}.b.go:hover{filter:brightness(1.08)}.b.go:active{filter:brightness(.9)}
-.b.del{color:var(--bad)}.b.ico{width:44px;padding:0;flex:none}.b.wide{width:100%}.b.alto{min-height:52px}
-.b:disabled{opacity:.45;cursor:not-allowed}
-kbd{font:600 13px/1 Inter,sans-serif;border:1px solid currentColor;border-radius:4px;padding:3px 6px;opacity:.75}
-.caixa{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.caixa{background:var(--card);border-radius:var(--r);box-shadow:var(--sombra)}
+.big{font-size:clamp(32px,3.4vw,44px);font-weight:750;font-stretch:88%;letter-spacing:-.015em;line-height:1.05;margin:4px 0;white-space:nowrap}
+.neg,.conta-l dd.neg,.conta-l .fecha dd.neg{color:var(--bad)}
 
 /* menu */
 #lado{position:sticky;top:0;height:100dvh;background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:14px}
