@@ -670,6 +670,26 @@ async function guarda(blob) {
   const e = await navigator.storage?.estimate?.().catch(() => null); if (e?.quota && blob.size > e.quota - e.usage) throw 'cheio';
   const id = novoId(); await noBanco(m => m.put(blob, id)); navigator.storage?.persist?.().catch(() => {}); return id;
 }
+async function poeMidia(t) {
+  const l = [...t.files], st = x => { const e = $('#pn-st'); if (e) e.textContent = x; }, ruins = []; let n = 0; if (!l.length) return; t.value = '';
+  for (const [i, a] of l.entries()) {
+    st(l.length > 1 ? `Guardando ${i + 1} de ${l.length}` : 'Guardando');
+    if (!/^(image|video)\//.test(a.type)) { ruins.push(`${a.name}: não é foto nem vídeo.`); continue; }
+    try { const p = await preparaMidia(a); let id; try { id = await guarda(p.blob); } catch { ruins.push(`${a.name}: não coube neste aparelho.`); continue; }
+      db.loja.pnMidia = [...db.loja.pnMidia, {id, tipo:p.tipo, nome:a.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Sem nome', mini:p.mini}];
+      if (salva()) n++; else { db.loja.pnMidia = db.loja.pnMidia.slice(0, -1); ruins.push(`${a.name}: não coube neste aparelho.`); }
+    } catch { ruins.push(`${a.name}: ${a.type.startsWith('video/') ? 'esse vídeo não toca neste navegador. Tente salvar de novo como MP4 comum.' : 'essa foto não abriu. Tente JPG ou PNG.'}`); }
+    pintaPn();
+  }
+  st(ruins.join(' ')); if (n) avisa(n === 1 ? 'Já está no painel' : `${n} arquivos no painel`);
+}
+async function poeSom(t) {
+  const a = t.files[0]; if (!a) return; t.value = '';
+  if (a.size > 15e6) return avisa('Esse áudio é muito grande. Use um de até 15 MB.');
+  try { const c = new OfflineAudioContext(1, 1, 44100); await c.decodeAudioData(await a.arrayBuffer()); } catch { return avisa('Não consegui abrir esse áudio. Tente um MP3.'); }
+  let id; try { id = await guarda(a); } catch { return avisa('Este aparelho não tem espaço para esse áudio.'); }
+  Object.assign(db.loja, {pnMeu:{id, nome:a.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Meu áudio'}, pnSom:'meu'}); salva(); pintaPn(); previa({som:'meu'});
+}
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
