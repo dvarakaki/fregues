@@ -366,7 +366,7 @@ function telaCardapio() {
 }
 
 function telaVendas() {
-  const zero = new Date().setHours(0,0,0,0), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
+  const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
   const barras = (a, f) => a.map(([k, n]) => `<div class="bar"><span>${esc(k)}</span><b>${f(n)}</b><i style="--w:${n / a[0][1] * 100}%"></i></div>`).join('') || '<p class="soft" style="margin-top:8px">Nada ainda</p>';
   const nf = v => !v.nota ? `<button class="b" data-a="emitir" data-i="${v.id}">${ic('nota')}Emitir nota</button>` : v.nota.canc ? '<span class="st off">Nota cancelada</span>' : `<button class="b" data-a="verNota" data-i="${v.id}">${ic('ok')}Nota ${v.nota.num}</button>`;
