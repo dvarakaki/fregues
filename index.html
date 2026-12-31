@@ -480,15 +480,35 @@ function arruma(d) {
   d.prod.forEach(p => { if (deFora(p.foto) && FOTOS[p.nome]) p.foto = FOTOS[p.nome]; }); if (deFora(d.loja.capa)) d.loja.capa = CAPA;
   return d;
 }
+const serve = d => !!d && ['prod', 'com', 'vendas'].every(k => Array.isArray(d[k])) && !!d.loja && typeof d.loja === 'object';
 
-const CPN = 'food-truck-painel'; /* o painel só recebe o que usa */
-let db;
-try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
+/* onde os dados ficam: no programa de Windows, em um arquivo, sem limite de vendas; no navegador, no localStorage, onde cabem uns 5 MB */
+const CPN = 'food-truck-painel';
+let db, gravado = '', sujo = false, gravando = false;
+const pede = (metodo, u, corpo) => { const x = new XMLHttpRequest(); x.open(metodo, 'dados/' + u, false); x.send(corpo); return x; };
+if (APP) {
+  const le = u => { const x = pede('GET', u); if (x.status === 404) return null; const d = x.status === 200 && JSON.parse(x.responseText); if (!serve(d)) throw Error('dados estragados'); return d; };
+  db = le('loja');
+}
+/* até a versão 0.14 o programa também guardava no localStorage */
+if (!db) try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db = arruma(db || exemplo());
 const deixaPn = () => { try { localStorage.setItem(CPN, JSON.stringify({loja:db.loja, com:db.com})); } catch {} };
-const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); if (APP) deixaPn(); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
-if (APP) deixaPn();
-try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
+const gravou = t => { gravado = t; };
+/* uma gravação por vez; o que mudar enquanto isso entra na seguinte */
+async function grava() {
+  if (gravando) return; gravando = true;
+  while (sujo) {
+    sujo = false; const t = JSON.stringify(db); if (t === gravado) continue;
+    try { if (!(await fetch('dados/loja', {method:'PUT', body:t})).ok) throw 0; gravou(t); }
+    catch { sujo = true; avisa('Não consegui salvar. Confira se o computador tem espaço livre.'); break; }
+  }
+  gravando = false;
+}
+const salva = APP ? () => { sujo = true; deixaPn(); Promise.resolve().then(grava); return true; }
+  : () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
+if (APP) { deixaPn(); salva(); }
+else try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
 let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', nv:200, fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
 const com = id => db.com.find(c => c.id == id), ven = id => db.vendas.find(v => v.id == id), pro = id => db.prod.find(p => p.id == id);
@@ -684,7 +704,7 @@ function pintaPn() {
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (rota().v === 'painel') pintaPn(); });
 const previa = m => $('#previa')?.contentWindow.postMessage(m, location.origin);
 
-/* vídeo não cabe no localStorage: os arquivos vão para o IndexedDB e aqui fica só a lista */
+/* vídeo é grande demais para ir junto com os dados: os arquivos vão para o IndexedDB e aqui fica só a lista */
 let banco; const abreBanco = () => banco ||= new Promise((ok, no) => { const r = indexedDB.open('food-truck-midia', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => ok(r.result); r.onerror = () => { banco = null; no(r.error); }; });
 const noBanco = async f => { const d = await abreBanco(); return new Promise((ok, no) => { const x = d.transaction('m', 'readwrite'), r = f(x.objectStore('m')); x.oncomplete = () => ok(r.result); x.onerror = x.onabort = () => no(x.error); }); };
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
