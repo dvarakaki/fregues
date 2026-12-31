@@ -195,6 +195,7 @@ textarea{resize:vertical;min-height:76px}
 .ceu .horas{list-style:none;margin:0 -6px;padding:0;display:flex;justify-content:space-between}.horas li{flex:1;display:grid;justify-items:center;gap:3px;font-size:14px}.horas svg{display:block;width:32px;height:32px}.horas b{font-size:18px;font-weight:700}.horas small{font-size:13px;min-height:18px;color:#bfe2ff;font-weight:600}
 .ceu form{display:flex;gap:8px}.ceu form input{flex:1;background:#fff;color:#14171f;border-color:transparent}.ceu form input::placeholder{color:#565d6f}.ceu form .b{background:#ffd047;border-color:transparent;color:#14171f}.ceu .chips button{background:#fff;color:#14171f}
 .nots{margin-top:28px;display:grid;gap:14px}.news{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}.news a{display:grid;gap:4px;text-decoration:none}.news .ft{display:grid;place-items:center;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--fill);color:var(--soft);margin-bottom:6px}.news img{width:100%;height:100%;object-fit:cover}.news strong{font-weight:650;line-height:1.35}.news a:hover strong{text-decoration:underline}
+.sete{padding:20px;margin-bottom:16px;display:grid;gap:12px}
 button.lk{border:0;background:none;padding:0;cursor:pointer}button.lk:disabled{color:var(--soft);cursor:default;text-decoration:none}
 
 /* caixa e previsão */
@@ -726,6 +727,7 @@ function telaVendas() {
   const a = apura(l, ui.per === 'tudo' ? db.movs : entre(db.movs, zero)), rende = junta(l.flatMap(v => v.itens).filter(i => custoDe(i) != null), i => [i.nome, i.q * (i.preco - custoDe(i))]).filter(x => x[1] > 0).slice(0, 5);
   return `${abas('vendas')}<div class="topo"><div class="seg">${[['hoje','Hoje'],['tudo','Todos os dias']].map(([k, t]) => `<button data-a="per" data-i="${k}" aria-pressed="${ui.per === k}">${t}</button>`).join('')}</div></div>
   <section class="caixa kpis"><div><h3 class="soft">Vendido</h3><p class="big">${din(tot)}</p></div><div><h3 class="soft">Lucro</h3>${lucroGrande(a)}</div><div><h3 class="soft">Vendas</h3><p class="big">${l.length}</p></div><div><h3 class="soft">Média por venda</h3><p class="big">${l.length ? din(Math.round(tot / l.length)) : '-'}</p></div></section>
+  <section class="caixa sete"><h2>Últimos 7 dias, em reais</h2>${ultimos7()}${a.sabe && (l.length || a.gastos) ? `<details><summary>Como chegou no lucro</summary>${contaLucro(a)}</details>` : ''}</section>
   <div class="res"><section class="caixa"><h3>Por pagamento</h3>${barras(junta(l, v => [pag(v.pg), v.total]), din)}</section><section class="caixa"><h3>Mais vendidos</h3>${barras(junta(l.flatMap(v => v.itens), i => [i.nome, i.q]).slice(0, 5), n => n)}</section><section class="caixa"><h3>Dão mais lucro</h3>${barras(rende, din)}</section></div>${avisoCusto(a) ? `<div style="margin-bottom:14px">${avisoCusto(a)}</div>` : ''}
   ${l.length ? `<div class="caixa lista v">${l.map(v => `<div><span class="soft">${ui.per === 'tudo' ? `<span class="small">${ddmm(v.em)}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Cobre um pedido e ele aparece aqui.</p></div>'}`;
 }
@@ -924,6 +926,10 @@ function cartaoChamadas() {
 function cartaoEst() {
   const l = repor(); if (!l.length) return '';
   return `<section class="caixa" style="--o:3"><div class="row fim"><h2>Acabando</h2><a class="lk" href="#estoque">Ver estoque</a></div><ul class="repor">${l.slice(0, 3).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">Chegou</button></li>`).join('')}</ul></section>`;
+}
+function ultimos7() {
+  const ini = inicio(Date.now()), dias = Array.from({length:7}, (_, i) => maisDias(ini, -i)), tot = dias.map(d => entre(db.vendas, d, maisDias(d, 1)).reduce((s, v) => s + v.total, 0)), mx = Math.max(1, ...tot), hoje = meiaNoite(ini) === meiaNoite();
+  return `<ul class="cols">${dias.map((d, i) => `<li title="${maiu(semana(d))}, ${ddmm(d)}: ${din(tot[i])}"><div><span>${Math.round(tot[i] / 100).toLocaleString('pt-BR')}</span><i style="--v:${tot[i] / mx}"></i></div><span>${hoje && i === 0 ? 'Hoje' : maiu(semana(d)).slice(0, 3)}<br>${ddmm(d)}</span></li>`).reverse().join('')}</ul>`;
 }
 function telaDia() {
   const ini = inicio(Date.now()), dias = Array.from({length:8}, (_, i) => maisDias(ini, -i)), tot = dias.map((d, i) => db.vendas.filter(v => v.em >= d && v.em < maisDias(d, 1)).reduce((s, v) => s + v.total, 0));
