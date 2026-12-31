@@ -963,7 +963,7 @@ function mudaEst(t) {
   const p = pro(t.dataset.i), k = t.dataset.p; if (!p) return; const antes = p[k] ?? null, vazio = !t.value.trim(), n = k === 'est' && vazio ? null : inteiro(t.value), mostra = () => t.value = k === 'min' ? minimo(p) : temEst(p) ? Math.max(0, livre(p)) : '';
   if (n !== null && isNaN(n)) { mostra(); return avisa('Digite um número inteiro, como 24.'); }
   const era = k === 'min' ? minimo(p) : temEst(p) ? Math.max(0, livre(p)) : null; if (n === era) return mostra();
-  p[k] = k === 'est' && n !== null ? n + preso(p) : n; mostra(); salva(); $('#se-' + p.id).innerHTML = selo(p); $('#n-repor').textContent = repor().length;
+  p[k] = k === 'est' && n !== null ? n + preso(p) : n; mostra(); salva(); $('#se-' + p.id).innerHTML = selo(p); $('#n-repor').textContent = repor().length; lado('estoque');
   avisa(k === 'min' ? `${p.nome}: aviso quando chegar a ${n}` : n === null ? `${p.nome}: sem controle de estoque` : `${p.nome}: ${n} no estoque`, () => p[k] = antes);
 }
 /* edição direto na lista: grava ao sair do campo, sem redesenhar a tela */
