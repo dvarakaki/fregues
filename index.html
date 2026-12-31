@@ -268,6 +268,18 @@ function telaCardapio() {
   `<div class="row"><div class="campo grow" style="flex-basis:220px">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div><button class="b go" data-a="novoProd">${ic('mais')}Adicionar produto</button></div><div id="grade">${listaProd()}</div>`];
 }
 
+function telaVendas() {
+  const zero = new Date().setHours(0,0,0,0), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
+  const por = Object.keys(PAG).map(k => [k, l.filter(v => v.pg === k).reduce((s, v) => s + v.total, 0)]), mx = Math.max(1, ...por.map(p => p[1]));
+  const nf = v => !v.nota ? `<button class="b" data-a="emitir" data-i="${v.id}">${ic('nota')}Emitir nota</button>` : v.nota.canc ? `<span class="st off">${ic('x')}Nota cancelada</span>` : `<button class="b" data-a="verNota" data-i="${v.id}">${ic('ok')}Ver nota ${v.nota.num}</button>`;
+  return [`<div class="lead"><h1>Vendas e notas</h1><p>Tudo o que já foi fechado e pago</p></div>`,
+  `<div class="seg">${[['hoje','Hoje'],['tudo','Todos os dias']].map(([k, t]) => `<button data-a="per" data-i="${k}" aria-pressed="${ui.per === k}">${t}</button>`).join('')}</div>
+  <section class="caixa"><div><p>${ui.per === 'hoje' ? 'Vendido hoje' : 'Total vendido'}</p><p class="big">${din(tot)}</p><p class="soft" style="margin-top:12px">${plural(l.length, 'venda', 'vendas')}${l.length ? ', média de ' + din(Math.round(tot / l.length)) : ''}</p></div>
+  <div>${por.map(([k, v]) => `<div class="bar"><span>${PAG[k][0]}</span><i style="width:${v / mx * 100}%"></i><b>${din(v)}</b></div>`).join('')}</div></section>
+  ${l.length ? `<div class="lista v">${l.map(v => `<div><span class="soft">${hora(v.em)}</span><div><strong>${v.com.map(c => esc(c.nome)).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${PAG[v.pg][0]}</span><span class="pr">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Feche uma comanda e ela aparece aqui.</p></div>'}
+  <p class="nota-ex soft small">Protótipo com dados de exemplo, salvos só neste aparelho. <button class="link" data-a="zerar">Restaurar exemplo</button></p>`];
+}
+
 }
 </script>
 </body>
