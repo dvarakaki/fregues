@@ -537,19 +537,19 @@ function listaEst() {
     <button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></div>`).join('')}</div>` : ''; }).join('');
 }
 function telaEstoque() {
-  return `${abas('estoque', ABP)}<div class="topo row fim"><div><h1>Estoque</h1><p class="soft">Baixa sozinho quando você lança no pedido e volta se cancelar. Deixe vazio o que não quer contar.</p></div><div class="seg">${[['','Todos'],['repor',`Para repor (<span id="n-repor">${repor().length}</span>)`]].map(([k, t]) => `<button data-a="fe" data-i="${k}" aria-pressed="${ui.fe === k}">${t}</button>`).join('')}</div></div>
+  return `${abas('estoque', ABP)}<div class="topo row fim"><div class="grow" style="flex-basis:320px"><p class="soft">Baixa sozinho quando você lança no pedido e volta se cancelar. Deixe vazio o que não quer contar.</p></div><div class="seg">${[['','Todos'],['repor',`Para repor (<span id="n-repor">${repor().length}</span>)`]].map(([k, t]) => `<button data-a="fe" data-i="${k}" aria-pressed="${ui.fe === k}">${t}</button>`).join('')}</div></div>
   <div class="campo">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div>
   <div id="grade">${listaEst()}</div>`;
 }
 function telaCardapio() {
   const r = ui.rap;
-  return `${abas('cardapio', ABP)}<div class="topo"><h1>Cardápio</h1><p class="soft">Mude nome, custo, preço e foto direto na lista. Salva sozinho.</p></div>
+  return `${abas('cardapio', ABP)}<div class="topo"><p class="soft">Mude nome, custo, preço e foto direto na lista. Salva sozinho.</p></div>
   <form class="caixa rapido" data-s="rapido" novalidate><label>Novo produto<input id="r-nome" data-r="nome" value="${esc(r.nome)}" maxlength="60" autocomplete="off"></label><label>Custo (R$)<input id="r-custo" data-r="custo" value="${esc(r.custo)}" inputmode="decimal" placeholder="opcional" autocomplete="off"></label><label>Preço (R$)<input id="r-preco" data-r="preco" value="${esc(r.preco)}" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><label>Categoria<input id="r-cat" data-r="cat" value="${esc(r.cat)}" list="cats" maxlength="30" autocomplete="off"></label><button class="b go">${ic('mais')}Adicionar</button></form>${datal()}
   <div class="row"><div class="campo grow" style="flex-basis:200px">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div><button class="b" data-a="reajuste" ${db.prod.length ? '' : 'disabled'}>${ic('pct')}Reajustar preços</button></div>
   <div id="grade">${listaProd()}</div>`;
 }
 
-const abas = (a, l = [['vendas','Vendas'],['caixa','Caixa']]) => `<div class="seg" style="margin-bottom:16px">${l.map(([h, t]) => `<a class="b ${a === h ? 'go' : ''}" href="#${h}" ${a === h ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
+const abas = (a, l = [['vendas','Vendas'],['caixa','Caixa']]) => `<div class="abas">${l.map(([h, t]) => a === h ? `<h1><a href="#${h}" aria-current="page">${t}</a></h1>` : `<a href="#${h}">${t}</a>`).join('')}</div>`;
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
