@@ -518,13 +518,13 @@ const datal = () => `<datalist id="cats">${cats().map(c => `<option value="${esc
 function listaProd() {
   const l = achados();
   if (!l.length) return `<div class="vazio"><h2>${db.prod.length ? 'Nenhum produto encontrado' : 'Seu cardápio está vazio'}</h2><p class="soft">Preencha nome, preço e categoria ali em cima e aperte Enter.</p></div>`;
-  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<h2 class="cat">${esc(k)}<button class="b ico" style="border:0;background:none" data-a="renCat" data-i="${esc(k)}" aria-label="Renomear categoria ${esc(k)}">${ic('lapis')}</button></h2><div class="caixa lista p">${g.map(p => `<div>
+  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<div class="cat lp"><h2>${esc(k)}<button class="b ico nu" data-a="renCat" data-i="${esc(k)}" aria-label="Renomear categoria ${esc(k)}">${ic('lapis')}</button></h2>${['Custo','Preço','Lucro','À venda'].map(x => `<span aria-hidden="true">${x}</span>`).join('')}</div><div class="caixa lista p" style="--h:${tom(k)}">${g.map(p => `<div>
     <label class="foto" title="Trocar foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : ic('foto')}<input type="file" id="ft-${p.id}" accept="image/*" data-img="prod" data-i="${p.id}" aria-label="Foto de ${esc(p.nome)}"></label>
     <input type="text" id="nm-${p.id}" data-p="nome" data-i="${p.id}" value="${esc(p.nome)}" maxlength="60" autocomplete="off" aria-label="Nome do produto">
     ${[['custo','cu','Custo'],['preco','pr','Preço']].map(([k, id, t]) => `<div class="mini"><span>${t}</span><div class="din"><span>R$</span><input type="text" id="${id}-${p.id}" data-p="${k}" data-i="${p.id}" value="${p[k] == null ? '' : num(p[k])}" ${k === 'custo' ? 'placeholder="?"' : ''} inputmode="decimal" autocomplete="off" aria-label="${t} de ${esc(p.nome)}"></div></div>`).join('')}
     <div class="mini" id="lu-${p.id}">${ganho(p)}</div>
-    <label class="sw"><input type="checkbox" id="disp-${p.id}" data-p="disp" data-i="${p.id}" ${p.disp ? 'checked' : ''} aria-label="${esc(p.nome)} disponível"><span>${p.disp ? 'Disponível' : 'Esgotado'}</span></label>
-    <div class="ac"><button class="b ico" data-a="editProd" data-i="${p.id}" aria-label="Editar tudo de ${esc(p.nome)}">${ic('lapis')}</button><button class="b ico" data-a="dupProd" data-i="${p.id}" aria-label="Duplicar ${esc(p.nome)}">${ic('copia')}</button><button class="b ico del" data-a="delProd" data-i="${p.id}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : ''; }).join('');
+    <label class="sw"><input type="checkbox" id="disp-${p.id}" data-p="disp" data-i="${p.id}" ${p.disp ? 'checked' : ''} aria-label="${esc(p.nome)} disponível"><span>${p.disp ? 'À venda' : 'Esgotado'}</span></label>
+    <div class="ac"><button class="b ico nu" data-a="editProd" data-i="${p.id}" aria-label="Editar tudo de ${esc(p.nome)}">${ic('lapis')}</button><button class="b ico nu" data-a="dupProd" data-i="${p.id}" aria-label="Duplicar ${esc(p.nome)}">${ic('copia')}</button><button class="b ico nu del" data-a="delProd" data-i="${p.id}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : ''; }).join('');
 }
 const ABP = [['cardapio','Produtos'],['estoque','Estoque']];
 function listaEst() {
@@ -928,7 +928,7 @@ document.addEventListener('input', e => {
   if (s.tx) { const x = parseFloat(v.replace(',', '.')); db.loja.pags[s.tx].taxa = x > 0 && x < 100 ? x : 0; salva(); return; }
   if (s.pg) { db.loja.pags[s.pg].on = v; salva(); return; }
   if ('cor' in s) { db.loja.cor = s.cor === 'livre' ? v : s.cor; if (s.cor === 'livre') document.querySelectorAll('[name=cor]').forEach(x => x.checked = false); salva(); cor(); return; }
-  if (s.p === 'disp') { const p = pro(s.i); p.disp = v; t.nextElementSibling.textContent = v ? 'Disponível' : 'Esgotado'; salva(); return; }
+  if (s.p === 'disp') { const p = pro(s.i); p.disp = v; t.nextElementSibling.textContent = v ? 'À venda' : 'Esgotado'; salva(); return; }
   if (s.ct) { t.value = v.replace(/\D/g, ''); poeCt(s.ct, t.value); return; }
   if (!s.f || !ui.dlg) return;
   if (s.f === 'cpf') t.value = v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(?=\d)/, '$1.').replace(/(\.\d{3})(?=\d)/, '$1.').replace(/(\.\d{3}\.\d{3})(?=\d)/, '$1-');
