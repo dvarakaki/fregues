@@ -140,6 +140,27 @@ async function proxima() {
   chamando = false; foco = null; $('#agora').classList.remove('nova'); desenha();
 }
 
+/* ---------- aparelho ---------- */
+async function acordado() { try { if (!trava || trava.released) trava = await navigator.wakeLock?.request('screen') ?? null; } catch {} }
+const cheia = () => !!document.fullscreenElement;
+const botao = () => { $('#toque').hidden = cheia(); $('#toque').textContent = document.body.classList.contains('tocou') ? 'Voltar para a tela cheia' : 'Toque para ligar o som e a tela cheia'; };
+document.addEventListener('click', () => {
+  const primeira = !audio; try { audio ||= new AudioContext(); audio.resume().then(() => primeira && toca(), () => {}); } catch {}
+  document.body.classList.add('tocou'); acordado();
+  if (!cheia()) document.documentElement.requestFullscreen?.().catch(() => {});
+  botao(); mexeu();
+});
+document.addEventListener('fullscreenchange', botao);
+let quieto; const mexeu = () => { document.body.classList.remove('parado'); clearTimeout(quieto); quieto = setTimeout(() => document.body.classList.add('parado'), 3000); };
+addEventListener('pointermove', mexeu); mexeu();
+const relogio = () => $('#hora').textContent = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+relogio(); setInterval(relogio, 5000);
+addEventListener('storage', e => { if (e.key === CH || e.key === null) le(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { le(); acordado(); } });
+setInterval(le, 4000);
+addEventListener('resize', desenha); document.fonts?.ready.then(desenha);
+window.speechSynthesis?.getVoices();
+le(); botao(); acordado();
 }
 </script>
 </body>
