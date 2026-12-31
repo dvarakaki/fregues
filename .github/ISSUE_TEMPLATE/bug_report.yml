@@ -21,5 +21,5 @@ body:
   - type: input
     id: device
     attributes:
-      label: Aparelho e navegador
-      placeholder: "Ex.: celular Android, Chrome"
+      label: Aparelho e versão
+      placeholder: "Ex.: Windows 11, Freguês 0.14.0"
