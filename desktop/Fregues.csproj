@@ -11,6 +11,12 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <DebugType>none</DebugType>
+    <Version>0.14.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Freguês</Product>
+    <AssemblyTitle>Freguês</AssemblyTitle>
+    <Company>Freguês</Company>
+    <Copyright>Licença MIT</Copyright>
   </PropertyGroup>
 
 </Project>
