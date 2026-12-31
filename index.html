@@ -213,6 +213,31 @@ function telaComandas() {
     </article></div>`).join('')}</div>` : `<div class="vazio"><h2>Nenhuma comanda aqui</h2><p class="soft">Abra uma comanda ou escolha outro filtro.</p><button class="b go" data-a="abrir">${ic('mais')}Abrir comanda</button></div>`}`];
 }
 
+function grade(c) {
+  const q = ui.q.trim().toLowerCase(), l = db.prod.filter(p => (!ui.cat || p.cat === ui.cat) && (!q || p.nome.toLowerCase().includes(q)));
+  if (!l.length) return '<p class="vazio">Nenhum produto encontrado.</p>';
+  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<h3 class="cat">${esc(k)}</h3><div class="prods">${g.map(p => { const n = qtd(c.itens.filter(i => i.pid === p.id)); return `<button data-a="add" data-i="${p.id}" ${p.disp ? '' : 'disabled'}><span>${esc(p.nome)}</span><span class="pr">${p.disp ? din(p.preco) : 'Esgotado'}</span>${n ? `<span class="q" aria-label="${n} na comanda">${n}</span>` : ''}</button>`; }).join('')}</div>` : ''; }).join('');
+}
+
+function telaComanda(c) {
+  const n = qtd(c.itens);
+  return [`<div class="lead row"><a class="b ico" href="#comandas" aria-label="Voltar para comandas">${ic('volta')}</a><div class="grow"><h1>Senha ${c.senha}, ${esc(c.nome)}</h1><p>${lugar(c.mesa)}, aberta às ${hora(c.em)}</p></div><button class="b" data-a="editarCom" data-i="${c.id}" aria-label="Editar dados da comanda">${ic('lapis')}<span class="largo">Editar dados</span></button></div>`,
+  `<div class="duo" data-tab="${ui.tab}"><section class="menu" aria-label="Adicionar itens">
+    <div class="campo">${ic('busca')}<input id="busca" type="search" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio" value="${esc(ui.q)}"></div>
+    <div class="seg" style="margin-top:12px">${['', ...cats()].map(k => `<button data-a="cat" data-i="${esc(k)}" aria-pressed="${ui.cat === k}">${esc(k || 'Tudo')}</button>`).join('')}</div>
+    <div id="grade">${grade(c)}</div></section>
+  <aside class="lado"><div class="wrap"><div class="papel"><div class="row"><h2 class="grow">Comanda</h2>${status(c)}</div>
+    <div>${c.itens.map((i, k) => `<div class="item"><strong>${esc(i.nome)}</strong><b>${din(i.q * i.preco)}</b>
+      <button class="obs" data-a="obs" data-i="${k}">${ic('lapis')}${i.obs ? esc(i.obs) : 'Observação'}</button>
+      <div class="step"><button class="b" data-a="menos" data-i="${k}" aria-label="Tirar um ${esc(i.nome)}">${ic(i.q > 1 ? 'menos' : 'lixo')}</button><b>${i.q}</b><button class="b" data-a="soma1" data-i="${k}" aria-label="Mais um ${esc(i.nome)}">${ic('mais')}</button></div></div>`).join('') || '<p class="soft" style="padding:24px 0">Toque nos produtos para lançar o pedido.</p>'}</div>
+    <p class="tot">Total<b>${din(soma(c.itens))}</b></p>
+    <button class="b sofone" data-a="tab" data-i="menu">${ic('mais')}Adicionar mais itens</button>
+    ${c.itens.length ? `<button class="b" data-a="pronta" data-i="${c.id}">${c.status === 'pronta' ? ic('tempo') + 'Voltar para preparo' : ic('ok') + 'Marcar como pronta'}</button>` : ''}
+    <button class="b go" data-a="fechar" data-i="${c.id}" ${n ? '' : 'disabled'}>Fechar comanda</button>
+    <button class="link del" style="color:var(--red-ink)" data-a="cancelarCom" data-i="${c.id}">Cancelar comanda</button></div></div></aside>
+  <button class="b go barra" data-a="tab" data-i="comanda"><span>Ver comanda (${plural(n, 'item', 'itens')})</span><span>${din(soma(c.itens))}</span></button></div>`];
+}
+
 }
 </script>
 </body>
