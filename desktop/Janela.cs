@@ -142,13 +142,19 @@ sealed class JanelaLoja : Janela
     {
         if (pagina != "painel.html") return;
         if (painel is { IsDisposed: false }) { painel.ParaFrente(); return; }
-        painel = new JanelaPainel();
+        painel = new JanelaPainel(Screen.AllScreens.FirstOrDefault(t => !t.Equals(Screen.FromControl(this))));
         painel.Show();
     }
 }
 
-/* o painel de senhas */
+/* o painel de senhas; se há uma TV ligada como segunda tela, já abre nela */
 sealed class JanelaPainel : Janela
 {
-    public JanelaPainel() : base("painel.html") => StartPosition = FormStartPosition.CenterScreen;
+    public JanelaPainel(Screen? tv) : base("painel.html")
+    {
+        if (tv is null) { StartPosition = FormStartPosition.CenterScreen; return; }
+        StartPosition = FormStartPosition.Manual;
+        Location = tv.WorkingArea.Location;
+        WindowState = FormWindowState.Maximized;
+    }
 }
