@@ -77,6 +77,15 @@ class Janela : Form
 
         c.DocumentTitleChanged += (_, _) => Text = c.DocumentTitle;
         c.NavigationStarting += (_, e) => { if (!Daqui(e.Uri)) { e.Cancel = true; if (e.IsUserInitiated) AbreFora(e.Uri); } };
+        c.ProcessFailed += (_, e) =>
+        {
+            if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload();
+            else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) BeginInvoke(new Action(() =>
+            {
+                MessageBox.Show(this, "O Freguês parou de responder e vai fechar. Abra de novo: o que já estava salvo continua lá.", "Freguês", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Application.Exit();
+            }));
+        };
     }
 
     static bool Daqui(string uri) => uri.StartsWith(Endereco, StringComparison.OrdinalIgnoreCase);
