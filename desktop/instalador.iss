@@ -29,6 +29,9 @@ UninstallDisplayIcon={app}\Fregues.exe
 UninstallDisplayName=Freguês
 OutputDir=..\dist
 OutputBaseFilename=Fregues-Instalador
+; com o programa aberto, pede para fechar em vez de fechar sozinho no meio de um pedido
+AppMutex={code:Aberto}
+CloseApplications=no
 
 [Languages]
 Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
@@ -45,3 +48,18 @@ Name: "{autodesktop}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: desktop
 
 [Run]
 Filename: "{app}\Fregues.exe"; Description: "{cm:LaunchProgram,Freguês}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function Pasta: String;
+begin
+  Result := GetEnv('FREGUES_PASTA');
+  if Result = '' then Result := ExpandConstant('{localappdata}\Fregues');
+end;
+
+{ o mesmo nome que o Programa.cs cria enquanto o Freguês está aberto }
+function Aberto(Param: String): String;
+begin
+  Result := AnsiLowercase(Pasta);
+  StringChangeEx(Result, '\', '/', True);
+  Result := 'Local\Fregues.' + Result + '.Aberto';
+end;
