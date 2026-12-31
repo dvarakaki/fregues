@@ -474,6 +474,9 @@ db ||= exemplo();
 db.loja = {...lojaNova(), ...db.loja}; db.dia ||= new Date().toDateString(); db.movs ||= []; db.caixas ||= []; db.caixa ||= null;
 /* quem já tinha os exemplos sem foto ganha as fotos uma vez só */
 if (!db.fotosEx) { db.fotosEx = true; let n = 0; db.prod.forEach(p => { if (!p.foto && FOTOS[p.nome]) { p.foto = FOTOS[p.nome]; n++; } }); if (n && !db.loja.capa) db.loja.capa = CAPA; }
+/* antes as fotos de exemplo vinham do site do Unsplash; agora são locais e abrem sem internet */
+const deFora = f => /^https:\/\/images\.unsplash\.com\//.test(f || '');
+db.prod.forEach(p => { if (deFora(p.foto) && FOTOS[p.nome]) p.foto = FOTOS[p.nome]; }); if (deFora(db.loja.capa)) db.loja.capa = CAPA;
 try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
 
