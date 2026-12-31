@@ -310,7 +310,7 @@ const sobra = d => d === 0 ? '<span class="st ok">Bateu certinho</span>' : d > 0
 const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
-const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','vendas','loja'].includes(h) ? h : 'pedidos'}; };
+const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','vendas','caixa','loja'].includes(h) ? h : 'pedidos'}; };
 function cor() {
   const c = db.loja.cor, r = document.documentElement.style;
   if (!/^#[0-9a-f]{6}$/i.test(c)) { r.removeProperty('--ac'); r.removeProperty('--on'); return; }
@@ -323,7 +323,7 @@ function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
-  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('')}</nav>
+  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') || (h === 'vendas' && v === 'caixa') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('')}</nav>
   <p class="soft small pe-lado">${SISTEMA}<br>Protótipo, dados só neste aparelho</p>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
@@ -402,6 +402,7 @@ function telaCardapio() {
   <div id="grade">${listaProd()}</div>`;
 }
 
+const abas = a => `<div class="seg" style="margin-bottom:16px">${[['vendas','Vendas'],['caixa','Caixa']].map(([h, t]) => `<a class="b ${a === h ? 'go' : ''}" href="#${h}" ${a === h ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
@@ -411,6 +412,18 @@ function telaVendas() {
   <div class="res"><section class="caixa"><h3>${ui.per === 'hoje' ? 'Vendido hoje' : 'Total vendido'}</h3><p class="big">${din(tot)}</p><p class="soft">${plural(l.length, 'venda', 'vendas')}${l.length ? ', média de ' + din(Math.round(tot / l.length)) : ''}</p></section>
   <section class="caixa"><h3>Por pagamento</h3>${barras(junta(l, v => [pag(v.pg), v.total]), din)}</section><section class="caixa"><h3>Mais vendidos</h3>${barras(junta(l.flatMap(v => v.itens), i => [i.nome, i.q]).slice(0, 5), n => n)}</section></div>
   ${l.length ? `<div class="caixa lista v">${l.map(v => `<div><span class="soft">${ui.per === 'tudo' ? `<span class="small">${ddmm(v.em)}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${lugar(v.com[0].mesa).toLowerCase()}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}</div></div>`).join('')}</div>` : '<div class="vazio"><h2>Nenhuma venda ainda</h2><p class="soft">Cobre um pedido e ele aparece aqui.</p></div>'}`;
+}
+
+/* ---------- caixa ---------- */
+const MOV = {gasto:'Gasto', tira:'Retirada', poe:'Dinheiro colocado'};
+const botoesCaixa = () => `<div class="pe"><button class="b" data-a="mov" data-i="gasto">Registrar gasto</button>${db.caixa ? `<button class="b" data-a="mov" data-i="tira">Retirar dinheiro</button><button class="b" data-a="mov" data-i="poe">Colocar dinheiro</button>` : ''}</div>`;
+const abreForm = () => `<form class="row" data-s="abreCaixa" novalidate style="align-items:end"><div class="f grow" style="flex-basis:180px"><label for="cx-troco">Quanto tem de troco na gaveta? (R$)</label><input id="cx-troco" data-x="troco" value="${esc(ui.troco)}" inputmode="decimal" placeholder="0,00" autocomplete="off"></div><button class="b go">Abrir caixa</button></form>`;
+function telaCaixa() {
+  const c = db.caixa, g = c && gaveta(c), ini = inicio(Date.now()), ms = db.movs.filter(m => c && m.cx === c.id || m.em >= ini).sort((a, b) => b.em - a.em), fs = [...db.caixas].sort((a, b) => b.abriu - a.abriu).slice(0, 30);
+  return `${abas('caixa')}<div class="topo"><h1>${c ? 'Caixa aberto' : 'Caixa fechado'}</h1><p class="soft">${c ? 'Desde ' + quando(c.abriu) : 'Conte o troco e abra para começar o dia.'}</p></div>
+  <div class="dia"><section class="caixa">${c ? `<div><p class="soft">Deve ter na gaveta</p><p class="big ${g.deve < 0 ? 'neg' : ''}">${din(g.deve)}</p></div>${contaGaveta(c, g)}${botoesCaixa()}<button class="b go alto" data-a="fechaCaixa">Fechar caixa</button>` : `${abreForm()}${botoesCaixa()}`}</section>
+  <section class="caixa"><h2>Entradas e saídas de hoje</h2>${ms.length ? `<div class="lista m">${ms.map(m => `<div style="padding-inline:0"><span class="soft">${hora(m.em)}</span><div><strong>${esc(m.nome || MOV[m.tipo])}</strong><p class="soft small">${MOV[m.tipo]}${m.tipo === 'gasto' && !m.cx ? ', pago fora do caixa' : ''}</p></div><b class="${m.tipo === 'poe' ? '' : 'neg'}">${m.tipo === 'poe' ? '+' : '-'} ${din(m.valor)}</b>${!m.cx || c && m.cx === c.id ? `<button class="b ico del" data-a="delMov" data-i="${m.id}" aria-label="Excluir ${esc(m.nome || MOV[m.tipo])}">${ic('lixo')}</button>` : '<span></span>'}</div>`).join('')}</div>` : '<p class="soft">Nenhum gasto ou retirada. As vendas em dinheiro entram sozinhas.</p>'}</section></div>
+  ${fs.length ? `<h2 class="cat">Caixas anteriores</h2><div class="caixa lista h">${fs.map(f => `<div><div><strong>${maiu(semana(f.abriu))}, ${ddmm(f.abriu)}</strong><p class="soft small">${hora(f.abriu)} às ${hora(f.fechou)}, contou ${din(f.contado)}</p></div>${sobra(f.contado - f.esperado)}<button class="b" data-a="verCaixa" data-i="${f.id}">Ver</button></div>`).join('')}</div>` : ''}`;
 }
 
 /* ---------- meu dia ---------- */
@@ -571,7 +584,7 @@ const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[d
 function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
-  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, vendas:telaVendas, loja:telaLoja, pedidos:telaPedidos}[r.v]();
+  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, pedidos:telaPedidos}[r.v]();
   if (r.v === 'dia') buscaTempo();
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
