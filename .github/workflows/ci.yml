@@ -23,3 +23,11 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/check.mjs
+
+  desktop:
+    name: Build Windows app
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: dotnet build desktop -c Release
