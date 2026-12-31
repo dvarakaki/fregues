@@ -99,6 +99,7 @@ class Janela : Form
             e.State = CoreWebView2PermissionState.Allow;
             e.SavesInProfile = false;
         };
+        c.DownloadStarting += SalvaCopia;
         c.ProcessFailed += (_, e) =>
         {
             if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload();
@@ -145,6 +146,29 @@ class Janela : Form
         }
         catch (Exception erro) when (erro is IOException or UnauthorizedAccessException or InvalidDataException) { e.Response = Diz(500); }
         finally { espera.Complete(); }
+    }
+
+    /* o único arquivo que o sistema baixa é a cópia de segurança; a pessoa escolhe onde guardar */
+    void SalvaCopia(object? quem, CoreWebView2DownloadStartingEventArgs e)
+    {
+        e.Handled = true;
+        var baixa = e.DownloadOperation;
+        if (!baixa.Uri.StartsWith("blob:" + Endereco, StringComparison.OrdinalIgnoreCase)) { e.Cancel = true; return; }
+        var espera = e.GetDeferral();
+        BeginInvoke(new Action(() =>
+        {
+            using var onde = new SaveFileDialog { Title = "Salvar a cópia de segurança", Filter = "Cópia do Freguês|*.fregues", DefaultExt = "fregues", FileName = Path.GetFileName(e.ResultFilePath) };
+            if (onde.ShowDialog(this) == DialogResult.OK)
+            {
+                e.ResultFilePath = onde.FileName;
+                baixa.StateChanged += (_, _) =>
+                {
+                    if (baixa.State != CoreWebView2DownloadState.InProgress) web.CoreWebView2?.PostWebMessageAsString(baixa.State == CoreWebView2DownloadState.Completed ? "copia-salva" : "copia-falhou");
+                };
+            }
+            else { e.Cancel = true; web.CoreWebView2.PostWebMessageAsString("copia-desistiu"); }
+            espera.Complete();
+        }));
     }
 
     static CoreWebView2WebResourceResponse Responde(CoreWebView2Environment motor, string caminho)
