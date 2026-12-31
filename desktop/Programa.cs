@@ -10,8 +10,9 @@ namespace Fregues;
 
 static class Programa
 {
-    /* o Windows cria esta pasta por usuário; ela sobrevive à troca do .exe por uma versão nova */
-    public static readonly string Pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fregues");
+    /* uma pasta por usuário do Windows; ela sobrevive à troca do .exe por uma versão nova */
+    public static readonly string Pasta = Environment.GetEnvironmentVariable("FREGUES_PASTA") ?? /* para testar sem tocar nos dados de verdade */
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fregues");
 
     [STAThread]
     static void Main()
