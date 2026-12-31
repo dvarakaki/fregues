@@ -768,6 +768,15 @@ async function fazCopia() {
   const d = new Blob([JSON.stringify(db)]);
   return new Blob([JSON.stringify({fregues:1, em:Date.now(), dados:d.size, midia:midia.map(([id, b]) => ({id, tipo:b.type, tam:b.size}))}) + '\n', d, ...midia.map(m => m[1])], {type:'application/octet-stream'});
 }
+async function leCopia(f) {
+  const ini = await f.slice(0, 1e6).text(), n = ini.indexOf('\n') + 1; let c, d; try { c = JSON.parse(ini.slice(0, n)); } catch {}
+  if (!c?.fregues) throw 'Esse arquivo não é uma cópia do Freguês.';
+  if (c.fregues > 1) throw 'Essa cópia é de uma versão mais nova do Freguês. Atualize e tente de novo.';
+  let p = new Blob([ini.slice(0, n)]).size; const pega = (t, tipo = '') => f.slice(p, p += t, tipo);
+  if (f.size !== c.midia.reduce((s, m) => s + m.tam, p + c.dados)) throw 'Essa cópia está incompleta. Tente outra.';
+  try { d = JSON.parse(await pega(c.dados).text()); } catch {} if (!serve(d)) throw 'Essa cópia está estragada. Tente outra.';
+  return {d, em:c.em, midia:c.midia.map(m => [m.id, pega(m.tam, m.tipo)])};
+}
 /* 2026-12-31 é a cópia do dia; 2026-12-31_140533_antes foi feita antes de trocar ou apagar tudo */
 const nomeCopia = n => { const [a, m, d] = n.slice(0, 10).split('-'), h = n.slice(11, 15); return `${d}/${m}/${a}${h ? ` às ${h.slice(0, 2)}:${h.slice(2)}, antes de trocar tudo` : ', como o dia começou'}`; };
 
