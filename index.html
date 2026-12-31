@@ -190,6 +190,10 @@ textarea{resize:vertical;min-height:76px}
 .cols li:hover i{background:color-mix(in oklab,var(--ac) 78%,var(--card))}.cols li:last-child i{background:var(--ac)}.cols li:last-child{color:var(--ink);font-weight:650}
 
 /* início */
+/* primeiros passos, enquanto o cardápio está vazio */
+.comeco{padding:20px;margin-bottom:16px}.comeco ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;counter-reset:p}
+.comeco a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;height:100%;padding:14px;border-radius:var(--rc);background:var(--tinge);text-decoration:none}.comeco a:hover{background:color-mix(in oklab,var(--ac) 20%,var(--card))}
+.comeco a::before{counter-increment:p;content:counter(p);grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--on);font-weight:750}
 .ini{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}.ini>div{display:grid;gap:16px}
 .ini:not(:has(>div+div>:not([hidden]))){grid-template-columns:minmax(0,1fr)}.ini [hidden],.nots[hidden]{display:none!important}
 .ini section{padding:20px;display:grid;gap:14px;align-content:start}
@@ -1025,7 +1029,8 @@ function telaDia() {
   const ini = inicio(Date.now()), a = apura(entre(db.vendas, ini), entre(db.movs, ini)), antes = entre(db.vendas, maisDias(ini, -7), maisDias(ini, -6)).reduce((s, v) => s + v.total, 0), dif = a.tot - antes, dia = semana(ini), hoje = meiaNoite(ini) === meiaNoite();
   const h = new Date().getHours(), oi = h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite', abre = db.com.filter(c => !c.pago && c.itens.length), deve = abre.reduce((s, c) => s + soma(c.itens), 0), d = proximas()[0], capa = db.loja.capa, u = ultCaixa(), estEsq = db.loja.local && temTempo();
   return `<header class="heroi ${capa ? 'com' : ''}">${capa ? `<img src="${esc(capa)}" alt="">` : ''}<div><h1>${oi}</h1><p>${maiu(new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}))}</p></div>${d ? `<a href="#datas"><span>${maiu(falta(d[0]))}</span><strong>${esc(d[1])}</strong>${ic('vai')}</a>` : ''}</header>
-  ${db.caixa ? '' : `<section class="caixa abre"><h2>O caixa está fechado</h2><div class="row">${u?.troco ? `<button class="b go" data-a="abreIgual">Abrir com ${din(u.troco)}</button><a class="b" href="#caixa">Outro valor</a>` : '<a class="b go" href="#caixa">Abrir caixa</a>'}</div></section>`}
+  ${db.prod.length ? '' : `<section class="caixa comeco"><h2>Comece por aqui</h2><ol><li><a href="#loja"><strong>Deixe com a sua cara</strong><span class="soft small">Nome, logo, cor e horário da loja</span></a></li><li><a href="#cardapio"><strong>Monte o cardápio</strong><span class="soft small">Nome e preço já bastam</span></a></li><li><a href="#caixa"><strong>Abra o caixa</strong><span class="soft small">Conte o troco e comece a vender</span></a></li></ol></section>`}
+  ${db.caixa || !db.prod.length ? '' : `<section class="caixa abre"><h2>O caixa está fechado</h2><div class="row">${u?.troco ? `<button class="b go" data-a="abreIgual">Abrir com ${din(u.troco)}</button><a class="b" href="#caixa">Outro valor</a>` : '<a class="b go" href="#caixa">Abrir caixa</a>'}</div></section>`}
   <section class="caixa kpis tres" aria-label="Dinheiro do dia"><div><h2>Vendido ${hoje ? 'hoje' : 'na ' + dia}</h2><p class="big">${din(a.tot)}</p><p class="soft small">${a.n && antes ? (dif ? `${din(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que na semana passada` : 'Igual à semana passada') : plural(a.n, 'venda', 'vendas')}</p></div>
     <div><h2>Lucro</h2>${lucroGrande(a)}<p class="small"><a href="#vendas">Ver vendas</a></p></div>
     <div><h2>A receber</h2><p class="big">${din(deve)}</p><p class="small">${abre.length ? `<a href="#pedidos">${plural(abre.length, 'pedido', 'pedidos')}</a>` : '<span class="soft">Nada em aberto</span>'}</p></div></section>
