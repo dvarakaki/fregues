@@ -603,6 +603,33 @@ function telaCardapio() {
 }
 
 const abas = (a, l = [['caixa','Caixa'],['vendas','Vendas']]) => `<div class="abas">${l.map(([h, t]) => a === h ? `<h1><a href="#${h}" aria-current="page">${t}</a></h1>` : `<a href="#${h}">${t}</a>`).join('')}</div>`;
+/* ---------- painel de senhas ---------- */
+const SONS = [['campainha','Campainha'],['sino','Sino'],['marimba','Marimba'],['digital','Bipe'],['buzina','Buzina']];
+const limpaFrase = (f, c) => (f.trim() || lojaNova().pnFrase).replace(/\[senha\]/gi, c.senha).replace(/\[nome\]/gi, db.loja.painelNome ? c.nome : '').replace(/\[lugar\]/gi, lugar(c.mesa)).replace(/([,.;:!?])(\s*[,.;:])+/g, '$1').replace(/^[\s,.;:]+/, '');
+const vozesPt = () => window.speechSynthesis?.getVoices().filter(v => v.localService && /^pt/i.test(v.lang)) ?? [];
+function telaPainel() {
+  const l = db.loja, sec = (h, p, x) => `<section class="caixa"><div><h2>${h}</h2>${p ? `<p class="soft small">${p}</p>` : ''}</div>${x}</section>`;
+  const liga = (k, r) => `<label class="sw"><input type="checkbox" id="l-${k}" data-k="${k}" ${l[k] ? 'checked' : ''}>${r}</label>`;
+  const ops = (k, r, os) => `<fieldset><legend>${r}</legend><div class="segr">${os.map(([v, n]) => `<label><input type="radio" name="${k}" id="l-${k}-${v}" data-k="${k}" value="${v}" ${String(l[k]) === String(v) ? 'checked' : ''}>${n}</label>`).join('')}</div></fieldset>`;
+  const regua = (k, r, a, b, un) => `<div class="f"><label for="l-${k}">${r}: <output id="o-${k}" data-un="${un}"></output></label><input type="range" id="l-${k}" data-k="${k}" min="${a}" max="${b}" value="${esc(l[k])}"></div>`;
+  const txt = (k, r, m, ex = '') => `<div class="f"><label for="l-${k}">${r}</label><input id="l-${k}" data-k="${k}" maxlength="${m}" value="${esc(l[k])}" placeholder="${esc(ex)}" autocomplete="off"></div>`;
+  return `<div class="topo row ab"><a class="b ico" href="#loja" aria-label="Voltar para Minha loja">${ic('volta')}</a><h1>Painel de senhas</h1></div>
+  <div class="pn"><aside class="caixa"><div class="tv" id="tv"><iframe id="previa" src="painel.html?previa" title="Prévia do painel" tabindex="-1"></iframe></div>
+    <div class="row fim"><div class="seg" role="group" aria-label="Formato da prévia"><button data-a="pnTela" data-i="" aria-pressed="true">TV</button><button data-a="pnTela" data-i="pe" aria-pressed="false">Tela em pé</button></div><button class="b" data-a="pnTesta">${ic('voz')}Testar chamada</button></div>
+    ${abrePainel('b go', 'Abrir o painel')}<p class="soft small">Ligue a TV neste computador como segunda tela, abra o painel e arraste a janela para ela. Em outro aparelho ainda não funciona.</p></aside>
+  <div class="pn-l">
+  ${sec('Fotos e vídeos', 'Promoções, pratos, o que quiser. Aparecem entre uma chamada e outra.', `<ul class="mid" id="pn-midia"></ul>
+    <label class="b up">${ic('mais')}Adicionar foto ou vídeo<input type="file" id="pn-arq" data-pn="midia" accept="image/*,video/*" multiple aria-label="Adicionar foto ou vídeo"></label><p class="small" id="pn-st" role="status"></p>
+    <div class="grupo" id="pn-com">${ops('pnModo', 'Como mostrar', [['cheia', 'Tela cheia'], ['lado', 'Ao lado das senhas']])}${ops('pnEncaixe', 'Encaixe', [['cobre', 'Preencher a tela'], ['inteira', 'Mostrar inteira']])}${regua('pnSeg', 'Tempo de cada foto', 3, 60, 's')}${liga('pnAudio', 'Vídeo com som, que para durante a chamada')}</div>`)}
+  ${sec('Som ao chamar', '', `${liga('painelSom', 'Tocar um som')}<div class="grupo" id="pn-som"><fieldset><legend>Efeito</legend><div class="sons" id="pn-sons"></div></fieldset>
+    <label class="b up">${ic('mais')}<span id="pn-meu-t"></span><input type="file" data-pn="som" id="pn-som-arq" accept="audio/*" aria-label="Usar um áudio meu"></label>
+    ${ops('pnVezes', 'Quantas vezes toca', [[1, '1 vez'], [2, '2 vezes'], [3, '3 vezes']])}${regua('pnVol', 'Volume', 10, 100, '%')}</div>`)}
+  ${sec('Voz', '', `${liga('painelVoz', 'Falar a senha em voz alta')}<div class="grupo" id="pn-fala"><div class="f"><label for="l-pnFrase">O que a voz fala</label><input id="l-pnFrase" data-k="pnFrase" maxlength="120" value="${esc(l.pnFrase)}" autocomplete="off" aria-describedby="pn-ex"><div class="row" style="gap:8px">${['senha', 'nome', 'lugar'].map(x => `<button class="b" data-a="pnPoe" data-i="${x}">${ic('mais')}${x}</button>`).join('')}</div><p class="soft small" id="pn-ex"></p></div><div class="f" id="pn-voz"></div></div>`)}
+  ${sec('Visual', '', `<div class="row"><label for="l-pnCor">Cor do painel</label><input type="color" class="cx-cor" id="l-pnCor" data-k="pnCor" value="${esc(l.pnCor || l.cor || AZUL)}"><button class="b" id="pn-cor" data-a="pnCorLoja">Usar a cor da loja</button></div>
+    ${ops('pnTema', 'Fundo das listas', [['auto', 'Igual ao aparelho'], ['claro', 'Claro'], ['escuro', 'Escuro']])}${ops('pnEfeito', 'Efeito da senha', [['pulsa', 'Pulsar'], ['pisca', 'Piscar'], ['sobe', 'Subir'], ['nada', 'Sem efeito']])}${regua('pnTempo', 'Tempo de cada chamada', 4, 30, 's')}`)}
+  ${sec('Textos', '', `${txt('pnTitulo', 'Palavra em cima do número', 20, 'Senha')}${txt('pnVazio', 'Quando não tem pedido', 50, 'Aguarde a sua senha')}${txt('pnRecado', 'Recado no rodapé', 90, 'Ex.: Siga a gente no Instagram')}${liga('painelNome', 'Mostrar o nome do cliente')}${liga('painelPreparo', 'Mostrar as senhas em preparo')}`)}
+  </div></div>`;
+}
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
