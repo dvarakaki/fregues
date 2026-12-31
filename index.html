@@ -452,8 +452,8 @@ function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
-  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') || (h === 'vendas' && v === 'caixa') || (h === 'cardapio' && v === 'estoque') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('')}</nav>
-  <p class="soft small pe-lado">${SISTEMA}<br>Protótipo, dados só neste aparelho</p>`;
+  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') || (h === 'vendas' && v === 'caixa') || (h === 'cardapio' && v === 'estoque') ? 'aria-current="page"' : ''}>${ic(i)}${t}${h === 'pedidos' && db.com.length ? `<em aria-label="${plural(db.com.length, 'aberto', 'abertos')}">${db.com.length}</em>` : ''}</a>`).join('')}</nav>
+  <div class="pe-lado"><a href="#caixa" class="${db.caixa ? 'on' : ''}">Caixa ${db.caixa ? 'aberto' : 'fechado'}</a><span>${SISTEMA}, protótipo.<br>Dados só neste aparelho.</span></div>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
 
