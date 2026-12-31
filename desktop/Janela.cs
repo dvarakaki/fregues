@@ -83,6 +83,12 @@ class Janela : Form
 
         c.DocumentTitleChanged += (_, _) => Text = c.DocumentTitle;
         c.NavigationStarting += (_, e) => { if (!Daqui(e.Uri)) { e.Cancel = true; if (e.IsUserInitiated) AbreFora(e.Uri); } };
+        c.NewWindowRequested += (_, e) =>
+        {
+            e.Handled = true;
+            if (Daqui(e.Uri)) AbrePagina(new Uri(e.Uri).AbsolutePath.TrimStart('/'));
+            else if (e.IsUserInitiated) AbreFora(e.Uri);
+        };
         c.ProcessFailed += (_, e) =>
         {
             if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) c.Reload();
@@ -93,6 +99,8 @@ class Janela : Form
             }));
         };
     }
+
+    protected virtual void AbrePagina(string pagina) { }
 
     static bool Daqui(string uri) => uri.StartsWith(Endereco, StringComparison.OrdinalIgnoreCase);
 
@@ -122,9 +130,25 @@ class Janela : Form
 /* o sistema que a loja usa; fechar esta janela fecha tudo */
 sealed class JanelaLoja : Janela
 {
+    JanelaPainel? painel;
+
     public JanelaLoja() : base("index.html")
     {
         StartPosition = FormStartPosition.CenterScreen;
         WindowState = FormWindowState.Maximized;
     }
+
+    protected override void AbrePagina(string pagina)
+    {
+        if (pagina != "painel.html") return;
+        if (painel is { IsDisposed: false }) { painel.ParaFrente(); return; }
+        painel = new JanelaPainel();
+        painel.Show();
+    }
+}
+
+/* o painel de senhas */
+sealed class JanelaPainel : Janela
+{
+    public JanelaPainel() : base("painel.html") => StartPosition = FormStartPosition.CenterScreen;
 }
