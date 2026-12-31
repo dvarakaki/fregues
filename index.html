@@ -583,6 +583,8 @@ const J = {
     <fieldset><legend>Forma de pagamento</legend>${on.length ? `<div class="ops">${on.map(p => `<label><input type="radio" name="pg" id="pg-${esc(p.id)}" data-f="pg" data-re value="${esc(p.id)}" ${d.pg === p.id ? 'checked' : ''}>${ic(p.i)}${esc(p.nome)}</label>`).join('')}</div>` : '<p>Ligue uma forma de pagamento em Minha loja.</p>'}<span class="err" role="alert">${d.err?.pg || ''}</span></fieldset>
     ${d.pg === 'dinheiro' ? `${campo(d, 'recebido', 'Valor recebido (opcional)', 'inputmode="decimal" placeholder="0,00"')}<div class="seg">${notas(d.total).map((n, i) => `<button type="button" data-a="receb" data-i="${n}">${i ? din(n) : 'Certinho'}</button>`).join('')}</div><strong id="troco" aria-live="polite">${troco(d)}</strong>${db.caixa ? '' : '<p class="dica">O caixa está fechado, então esta venda não entra na conta da gaveta.</p>'}` : ''}
     <label class="sw"><input type="checkbox" id="f-nota" data-f="nota" data-re ${d.nota ? 'checked' : ''}>Emitir nota fiscal</label>${d.nota ? campoCpf(d) : ''}<button class="b go alto">Confirmar pagamento</button></form>`; },
+  repor: d => { const p = pro(d.i); return `<form data-s="salvaRepor" novalidate>${cab('Chegou mais')}<p><strong>${esc(d.nome)}</strong><br><span class="soft">${temEst(p) ? 'Tem ' + Math.max(0, livre(p)) + ' agora' : 'Ainda sem quantidade'}</span></p>${campo(d, 'q', 'Quantos chegaram?', 'inputmode="numeric" maxlength="5" placeholder="0" autofocus')}
+    <p class="soft small">Não lance esta compra como gasto se o produto já tem custo, porque ele sai do lucro a cada venda. Se pagou com dinheiro da gaveta, use Retirar dinheiro no Caixa.</p><button class="b go alto">Somar ao estoque</button></form>`; },
   mov: d => `<form data-s="salvaMov" novalidate>${cab({gasto:'Registrar gasto', tira:'Retirar dinheiro', poe:'Colocar dinheiro'}[d.tipo])}${campo(d, 'valor', 'Valor (R$)', 'inputmode="decimal" placeholder="0,00" autofocus')}${campo(d, 'nome', d.tipo === 'gasto' ? 'Gastou com o quê?' : 'Motivo (opcional)', `maxlength="50" placeholder="${{gasto:'Ex.: gás, gelo, pão', tira:'Ex.: levei para casa', poe:'Ex.: mais troco'}[d.tipo]}"`)}
     ${d.tipo === 'gasto' ? `<fieldset><legend>Pagou com</legend><div class="ops">${db.caixa ? `<label><input type="radio" name="de" id="de-cx" data-f="de" value="cx" ${d.de === 'cx' ? 'checked' : ''}>${ic('dinheiro')}Dinheiro da gaveta</label>` : ''}<label><input type="radio" name="de" id="de-fora" data-f="de" value="fora" ${d.de === 'fora' ? 'checked' : ''}>${ic('cartao')}Pix, cartão ou outro</label></div></fieldset><p class="soft small">Gasto diminui o lucro do dia. Não lance aqui o que já está no custo dos produtos, para não descontar duas vezes.</p>` : '<p class="soft small">Só muda o dinheiro da gaveta, não mexe no lucro.</p>'}<button class="b go alto">Salvar</button></form>`,
   fechaCx: d => { const g = gaveta(db.caixa), deve = db.com.filter(c => !c.pago && c.itens.length), outros = db.loja.pags.filter(p => p.id !== 'dinheiro').map(p => [p.nome, g.vs.filter(v => v.pg === p.id).reduce((s, v) => s + v.total, 0)]).filter(x => x[1]);
@@ -668,6 +670,8 @@ function achaLocal(pedido) {
 const poeLocal = ({nome, lat, lon, fixa = false}) => { db.loja.local = {nome, fixa, lat:+lat.toFixed(2), lon:+lon.toFixed(2)}; ui.cid = {q:'', res:null, msg:'', troca:false}; salva(); pintaTempo(); buscaTempo(); };
 
 const A = {
+  fe: i => { ui.fe = i; tela(); },
+  repor: i => { const p = pro(i); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
@@ -713,6 +717,7 @@ const A = {
 };
 const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = err; janela(); return true; };
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
+const inteiro = t => /^\d{1,5}$/.test(String(t).trim()) ? +t : NaN;
 const valorOuNada = t => { const c = cent(t ?? ''); return isNaN(c) ? null : c; };
 const S = {
   rapido: d => { const r = ui.rap, e = errosProd(r); const k = ['nome', 'custo', 'preco'].find(x => e[x]); if (k) { avisa(e[k]); return $('#r-' + k).focus(); }
@@ -725,6 +730,7 @@ const S = {
   reajusta: d => { const x = parseFloat(String(d.pct).replace(',', '.')); if (falha(d, x && x > -100 && x <= 500 ? {} : {pct:'Digite um número, como 10 ou -5.'})) return; const l = db.prod.filter(p => !d.cat || p.cat === d.cat), antes = l.map(p => p.preco);
     l.forEach(p => { const v = p.preco * (1 + x / 100); p.preco = Math.max(1, d.arr ? Math.max(50, Math.round(v / 50) * 50) : Math.round(v)); }); janela(null); muda(); avisa(plural(l.length, 'preço reajustado', 'preços reajustados'), () => l.forEach((p, i) => p.preco = antes[i])); },
   abreCaixa: () => { const v = cent(ui.troco); if (isNaN(v)) { avisa('Digite quanto tem na gaveta, ou 0.'); return $('#cx-troco').focus(); } db.caixa = {id:db.prox++, abriu:Date.now(), troco:v}; ui.troco = ''; muda(); avisa('Caixa aberto com ' + din(v)); },
+  salvaRepor: d => { const q = inteiro(d.q), p = pro(d.i); if (falha(d, q > 0 ? {} : {q:'Digite um número, como 24.'})) return; const antes = p.est ?? null, base = antes == null ? preso(p) : Math.max(antes, preso(p)); p.est = base + q; janela(null); muda(); avisa(`${p.nome}: agora tem ${livre(p)}`, () => p.est = antes); },
   salvaMov: d => { const e = {}, v = cent(d.valor); if (!(v > 0)) e.valor = 'Digite um valor, como 25,00.'; if (d.tipo === 'gasto' && !d.nome.trim()) e.nome = 'Escreva com o que gastou.'; if (falha(d, e)) return;
     db.movs.push({id:db.prox++, em:Date.now(), tipo:d.tipo, valor:v, nome:d.nome.trim(), cx:d.tipo === 'gasto' && d.de === 'fora' ? 0 : db.caixa.id}); janela(null); muda(); avisa(`${MOV[d.tipo]}: ${din(v)}`); },
   fecha: d => { const v = cent(d.contado); if (falha(d, isNaN(v) ? {contado:'Conte o dinheiro e digite o valor, ou 0.'} : {})) return; const c = {...db.caixa, fechou:Date.now(), esperado:gaveta(db.caixa).deve, contado:v}; db.caixas.push(c); db.caixa = null; muda(); janela({j:'verCx', i:c.id, novo:true}); },
