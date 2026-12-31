@@ -27,6 +27,8 @@ for (const page of pages) {
   if (!/<html lang="pt-BR">/.test(html)) fail(`${page}: missing language`);
 }
 
+for (const [, url] of readFileSync('fontes/archivo.css', 'utf8').matchAll(/url\(([^)]+)\)/g)) if (!existsSync(join('fontes', url))) fail(`fontes/archivo.css: missing file ${url}`);
+
 for (const doc of ['README.md', 'CONTRIBUTING.md']) {
   const text = readFileSync(doc, 'utf8');
   const links = [...text.matchAll(/(?:\]\(|(?:src|srcset|href)=")(?!https?:|#|mailto:)([^)"#]+)/g)];
