@@ -90,7 +90,7 @@ O programa sai em `dist/Fregues.exe`, com o site inteiro dentro dele.
 
 ## Como é feito
 
-HTML, CSS e JavaScript puros, sem framework e sem etapa de build.
+HTML, CSS e JavaScript puros, sem framework. No Windows, uma janela em C# mostra essas mesmas páginas com o WebView2.
 
 | Caminho | Conteúdo |
 | --- | --- |
