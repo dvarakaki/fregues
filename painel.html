@@ -128,6 +128,14 @@ function caixa(el, titulo, l, li) {
   let n = l.length; pinta(n); const linha = getComputedStyle(el.querySelector('ul')).gridTemplateColumns.split(' ').length; /* sempre sobra uma linha */
   return () => n > linha && (pinta(--n), true);
 }
+/* no programa de Windows, a faixa dos botões da janela continua as cores daqui */
+let topo = '';
+function pintaTopo() {
+  if (PREVIA || !window.chrome?.webview) return;
+  const m = document.body.classList.contains('midia'), hex = el => '#' + getComputedStyle(el).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('');
+  const t = ['topo', Math.round($(m ? '#midia' : '#agora').getBoundingClientRect().right * devicePixelRatio), m ? '#000000' : document.documentElement.style.getPropertyValue('--cor'), hex(document.body)].join(';');
+  if (t !== topo) window.chrome.webview.postMessage(topo = t);
+}
 function desenha() {
   cor();
   const nl = loja.nome || 'Minha loja'; $('#marca').innerHTML = $('#marca2').innerHTML = `${loja.logo ? `<img src="${esc(loja.logo)}" alt="">` : ''}<span>${esc(nl)}</span>`; document.title = 'Painel de senhas: ' + nl;
@@ -145,6 +153,7 @@ function desenha() {
   b.toggle('so', !menosOk && !menosPrep);
   const sobra = () => { if (!faixa) return l.scrollHeight > l.clientHeight + 1; const u = $('#prontos ul'); return u && u.scrollWidth > u.clientWidth + 1; };
   for (let i = 0; i < 400 && sobra(); i++) if (!menosPrep?.() && !menosOk?.()) break;
+  pintaTopo();
   const v = $('#midia .on'); if (v?.tagName === 'VIDEO') { if (!desc) v.pause(); else if (v.paused && !v.ended) roda(v); }
 }
 
