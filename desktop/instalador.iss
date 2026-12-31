@@ -20,8 +20,10 @@ VersionInfoDescription=Instalador do Freguês
 PrivilegesRequired=lowest
 MinVersion=10.0
 DefaultDirName={autopf}\Fregues
+DisableWelcomePage=no
 DisableDirPage=yes
 DisableProgramGroupPage=yes
+DisableReadyPage=yes
 ShowLanguageDialog=no
 ; a marca fica no fundo, à esquerda; as imagens saem de scripts/installer-images.mjs
 WizardStyle=modern dynamic windows11 hidebevels
