@@ -1,4 +1,4 @@
-// Checks the static pages: inline scripts must parse and local files must exist.
+// Checks the static pages: inline scripts must parse, local files must exist and nothing may load from the internet.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
@@ -17,8 +17,10 @@ for (const page of pages) {
     catch (error) { fail(`${page}: ${error.message}`); }
   });
 
+  /* the app must open offline, so styles, scripts and pictures have to be in the repository */
   for (const [, url] of html.matchAll(/<(?:link rel="stylesheet"|script|img|iframe)[^>]*\b(?:href|src)="([^"$]+)"/g)) {
-    if (!url.startsWith('data:') && !existsSync(url.split(/[?#]/)[0])) fail(`${page}: missing file ${url}`);
+    if (/^(https?:)?\/\//.test(url)) fail(`${page}: loads ${url} from the internet`);
+    else if (!url.startsWith('data:') && !existsSync(url.split(/[?#]/)[0])) fail(`${page}: missing file ${url}`);
   }
 
   if (!/<title>[^<]+<\/title>/.test(html)) fail(`${page}: missing title`);
