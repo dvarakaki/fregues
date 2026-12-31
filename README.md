@@ -96,6 +96,7 @@ HTML, CSS e JavaScript puros, sem framework. No Windows, uma janela em C# mostra
 | --- | --- |
 | `index.html` | O sistema da loja |
 | `painel.html` | O painel que o cliente vê |
+| `desktop/` | O programa de Windows |
 | `fontes/`, `fotos/` | A letra e as fotos de exemplo, para abrir sem internet |
 | `logo/` | A marca em SVG |
 | `scripts/check.mjs` | Conferência usada na integração contínua |
