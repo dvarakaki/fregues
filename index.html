@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Passa a Régua</title>
-<meta name="claude:search" content="Protótipo de sistema de gestão para food truck, lanchonete e loja pequena, em português. Lança pedidos, abre e fecha mesas e comandas, registra a forma de pagamento e simula a nota fiscal. O cardápio é editado direto na lista e cada loja põe nome, logo, foto, cor e fotos dos produtos. Visual neutro e claro. PDV, frente de caixa, comanda.">
+<meta name="claude:search" content="Protótipo de sistema de gestão para food truck, lanchonete e loja pequena, em português. A tela Meu dia mostra previsão do tempo no horário de trabalho, datas importantes e vendas. Lança pedidos, abre e fecha mesas e comandas, registra a forma de pagamento e simula a nota fiscal. O cardápio é editado na lista e cada loja põe nome, logo, fotos e cor. Visual neutro. PDV, frente de caixa, comanda.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -275,7 +275,7 @@ const soma = it => it.reduce((s, i) => s + i.q * i.preco, 0), qtd = it => it.red
 const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
-const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:['cardapio','vendas','loja'].includes(h) ? h : 'pedidos'}; };
+const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','vendas','loja'].includes(h) ? h : 'pedidos'}; };
 function cor() {
   const c = db.loja.cor, r = document.documentElement.style;
   if (!/^#[0-9a-f]{6}$/i.test(c)) { r.removeProperty('--ac'); r.removeProperty('--on'); return; }
@@ -286,9 +286,9 @@ function cor() {
 /* ---------- telas ---------- */
 function lado(v) {
   const l = db.loja;
-  $('#lado').innerHTML = `<a class="marca" href="#pedidos">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
+  $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
-  <nav aria-label="Principal">${[['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('')}</nav>
+  <nav aria-label="Principal">${[['dia','Meu dia','sol'],['pedidos','Pedidos','ticket'],['cardapio','Cardápio','menu'],['vendas','Vendas','caixa'],['loja','Minha loja','loja']].map(([h, t, i]) => `<a href="#${h}" ${h === v || (h === 'pedidos' && v === 'pedido') ? 'aria-current="page"' : ''}>${ic(i)}${t}</a>`).join('')}</nav>
   <p class="soft small pe-lado">${SISTEMA}<br>Protótipo, dados só neste aparelho</p>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
@@ -525,7 +525,8 @@ const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[d
 function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
-  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {cardapio:telaCardapio, vendas:telaVendas, loja:telaLoja, pedidos:telaPedidos}[r.v]();
+  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, vendas:telaVendas, loja:telaLoja, pedidos:telaPedidos}[r.v]();
+  if (r.v === 'dia') buscaTempo();
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
 function janela(d = ui.dlg) {
@@ -691,6 +692,7 @@ document.addEventListener('keydown', e => {
 $('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; });
 addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); });
 setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
+setInterval(() => { if (rota().v === 'dia' && !ui.cid.troca) { buscaTempo(); pintaTempo(); } }, 3e5);
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ui);
