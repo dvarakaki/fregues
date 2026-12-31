@@ -41,6 +41,7 @@ static class Programa
             try { loja.BeginInvoke(new Action(loja.ParaFrente)); } catch (InvalidOperationException) { }
         }, null, Timeout.Infinite, false);
         Application.Run(loja);
+        Dados.Espera();
     }
 
     public static byte[]? Recurso(string nome)
