@@ -63,3 +63,10 @@ begin
   StringChangeEx(Result, '\', '/', True);
   Result := 'Local\Fregues.' + Result + '.Aberto';
 end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usPostUninstall) and DirExists(Pasta) then
+    SuppressibleMsgBox('O Freguês foi removido, mas os dados da loja continuam guardados neste computador:' + #13#10#13#10 + Pasta + #13#10#13#10 +
+      'Se instalar de novo, tudo volta como estava. Para apagar os dados também, apague essa pasta.', mbInformation, MB_OK, IDOK);
+end;
