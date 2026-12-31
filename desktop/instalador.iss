@@ -4,6 +4,7 @@
 
 #define Programa "..\dist\Fregues.exe"
 #define Versao GetFileProductVersion(Programa)
+#define Site "https://github.com/dvarakaki/fregues"
 
 [Setup]
 ; não mude: é por este código que uma versão nova encontra a que já está instalada
@@ -11,6 +12,9 @@ AppId={{36999A67-4A7D-48A8-821C-6F11DCEFCD4A}
 AppName=Freguês
 AppVersion={#Versao}
 AppPublisher=Freguês
+AppPublisherURL={#Site}
+AppSupportURL={#Site}/issues
+AppUpdatesURL={#Site}/releases/latest
 VersionInfoVersion={#Versao}
 VersionInfoDescription=Instalador do Freguês
 PrivilegesRequired=lowest
