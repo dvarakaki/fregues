@@ -385,6 +385,30 @@ function avisa(t, desfaz) {
   relogio = setTimeout(() => a.innerHTML = '', desfaz ? 6000 : 3500);
 }
 const muda = () => { salva(); tela(); };
+const vai = h => { if (location.hash === '#' + h) tela(); else location.hash = h; };
+
+/* foto: encolhe antes de guardar */
+function encolhe(arq, w, h, corta, tipo) {
+  return new Promise((ok, no) => {
+    const im = new Image(), u = URL.createObjectURL(arq);
+    im.onerror = () => { URL.revokeObjectURL(u); no(); };
+    im.onload = () => {
+      const c = document.createElement('canvas'), e = (corta ? Math.max : Math.min)(w / im.width, h / im.height), k = corta ? e : Math.min(1, e);
+      c.width = corta ? w : Math.max(1, Math.round(im.width * k)); c.height = corta ? h : Math.max(1, Math.round(im.height * k));
+      c.getContext('2d').drawImage(im, (c.width - im.width * k) / 2, (c.height - im.height * k) / 2, im.width * k, im.height * k);
+      URL.revokeObjectURL(u); ok(c.toDataURL(tipo, .82));
+    };
+    im.src = u;
+  });
+}
+async function foto(t) {
+  const a = t.files[0], onde = t.dataset.img, i = t.dataset.i, d = ui.dlg; if (!a) return;
+  let u; try { u = onde === 'capa' ? await encolhe(a, 1280, 360, true, 'image/jpeg') : onde === 'logo' ? await encolhe(a, 240, 240, false, 'image/png') : await encolhe(a, 240, 240, true, 'image/jpeg'); }
+  catch { return avisa('Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.'); }
+  if (onde === 'dlg') { if (ui.dlg === d && d) { d.foto = u; janela(); } return; }
+  const o = onde === 'prod' ? pro(i) : db.loja, k = onde === 'prod' ? 'foto' : onde; if (!o) return;
+  const antes = o[k]; o[k] = u; const coube = salva(); if (!coube) o[k] = antes; tela(); if (coube) avisa('Foto salva', () => o[k] = antes);
+}
 
 /* ---------- ações ---------- */
 const cpfOk = s => { const n = s.replace(/\D/g, ''); if (!n) return true; if (n.length !== 11 || /^(\d)\1+$/.test(n)) return false; const dv = k => { let t = 0; for (let i = 0; i < k; i++) t += n[i] * (k + 1 - i); return t * 10 % 11 % 10; }; return dv(9) == n[9] && dv(10) == n[10]; };
