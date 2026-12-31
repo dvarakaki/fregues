@@ -45,6 +45,21 @@ body.parado{cursor:none}body.parado.tocou #toque{opacity:0;pointer-events:none}
 /* sem ninguém nas listas, a cor da loja ocupa a tela toda */
 body.so{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}body.so #lista{position:absolute;top:0;right:0;color:var(--on)}
 
+/* chamada nova: três batidas lentas */
+@keyframes bate{0%,100%{scale:1}40%{scale:1.07}}
+@keyframes acende{0%,100%{background:var(--cor)}40%{background:color-mix(in oklab,var(--cor) 72%,var(--on))}}
+#agora.nova{animation:acende 1s ease-out 3}#agora.nova .n{animation:bate 1s ease-out 3}
+@media(prefers-reduced-motion:reduce){#agora.nova,#agora.nova .n{animation:none}}
+
+/* tela em pé: tablet ou celular */
+@media(max-aspect-ratio:1/1){
+  :root{--u:min(1.5vw,1vh)}
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
+  #toque{left:50%;max-width:calc(100vw - 32px)}#chama .nome{-webkit-line-clamp:1}
+  #chama .n{font-size:min(28vh,calc(86vw/(var(--len)*.6)))}
+  #hora{position:absolute;top:calc(var(--u)*2.4);right:calc(var(--u)*3);color:var(--on)}#marca{padding-right:calc(var(--u)*11)}
+  #prontos ul{grid-template-columns:repeat(3,minmax(0,1fr))}#preparo ul{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
