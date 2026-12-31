@@ -2,6 +2,15 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.16.0] - 2026-12-31
+
+**Instalador**
+
+- `Fregues-Instalador.exe` instala o programa com atalhos no Menu Iniciar e na área de trabalho, sem pedir senha de administrador
+- Instalar uma versão nova por cima atualiza o programa e mantém os dados
+- Desinstalar pelo Windows remove o programa e deixa os dados da loja guardados
+- O `Fregues.exe` avulso continua disponível e usa os mesmos dados
+
 ## [0.15.0] - 2026-12-31
 
 **Cópia de segurança**
