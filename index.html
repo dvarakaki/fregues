@@ -649,7 +649,7 @@ function levaCat(de, para) {
 const TONS = [48,232,92,158,345,290,195,20], tom = k => TONS[Math.max(0, cats().indexOf(k)) % 8];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
-const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : h === 'fechar' ? {v:db.caixa ? 'fechar' : 'caixa'} : h === 'datas' ? {v:'datas'} : {v:!h ? 'dia' : ['dia','resumo','cardapio','estoque','vendas','caixa','loja','painel'].includes(h) ? h : 'pedidos'}; };
+const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : h === 'fechar' ? {v:db.caixa ? 'fechar' : 'caixa'} : h === 'datas' ? {v:'datas'} : {v:!h ? 'dia' : ['dia','resumo','cardapio','adicionais','estoque','vendas','caixa','loja','painel'].includes(h) ? h : 'pedidos'}; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const luz = h => { const l = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
 const contr = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -678,7 +678,7 @@ if (APP && window.chrome?.webview) {
 
 /* ---------- telas ---------- */
 /* menu, do mais usado ao menos usado: [tela, nome, ícone, aba de qual tela no celular, começa um grupo] */
-const MENU = [['dia','Início','casa'],['resumo','Visão geral','caixa','dia'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu'],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','nota','caixa'],['loja','Minha loja','loja']];
+const MENU = [['dia','Início','casa'],['resumo','Visão geral','caixa','dia'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu'],['adicionais','Adicionais','adic','cardapio'],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','nota','caixa'],['loja','Minha loja','loja']];
 function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
@@ -781,6 +781,13 @@ function telaEstoque() {
   return `${abas('estoque', ABP)}<div class="topo row fim"><div class="grow" style="flex-basis:320px"><p class="soft">Baixa sozinho quando você lança no pedido e volta se cancelar. Deixe vazio o que não quer contar.</p></div><div class="seg">${[['','Todos'],['repor',`Para repor (<span id="n-repor">${repor().length}</span>)`]].map(([k, t]) => `<button data-a="fe" data-i="${k}" aria-pressed="${ui.fe === k}">${t}</button>`).join('')}</div></div>
   <div class="row"><div class="campo grow" style="flex-basis:200px">${ic('busca')}<input id="busca" type="search" placeholder="Buscar no estoque" aria-label="Buscar no estoque" value="${esc(ui.q)}"></div><label class="sw"><input type="checkbox" id="l-estSom" data-k="estSom" ${db.loja.estSom ? 'checked' : ''}>Tocar som no alerta</label></div>
   <div id="grade">${listaEst()}</div>`;
+}
+/* ---------- adicionais ---------- */
+const ondeAd = a => { if (a.em.includes('*')) return 'Cardápio todo'; const l = [...a.em, ...a.pr.map(i => pro(i)?.nome).filter(Boolean)]; return l.length > 3 ? l.slice(0, 3).join(', ') + ' e mais ' + (l.length - 3) : l.join(', ') || 'Em nenhum produto'; };
+function telaAdic() {
+  const bloco = (t, d, l) => l.length ? `<div class="cat"><h2>${t}</h2></div><p class="soft small ad-d">${d}</p><div class="caixa lista ad">${l.map(a => `<div><div><button class="link" data-a="editAd" data-i="${a.id}" aria-label="Editar ${esc(a.nome)}">${esc(a.nome)}</button><p class="soft small">${esc(ondeAd(a))}</p></div><b>${a.vem ? '' : a.preco ? '+ ' + din(a.preco) : 'Grátis'}</b><label class="sw"><input type="checkbox" id="ad-${a.id}" data-ad="${a.id}" ${a.disp ? 'checked' : ''} aria-label="Oferecer ${esc(a.nome)}"><span>${a.disp ? 'Oferecendo' : 'Em falta'}</span></label><div class="ac"><button class="b ico nu" data-a="editAd" data-i="${a.id}" aria-label="Mudar ${esc(a.nome)}">${ic('lapis')}</button><button class="b ico nu del" data-a="delAd" data-i="${a.id}" aria-label="Excluir ${esc(a.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : '';
+  return `${abas('adicionais', ABP)}<div class="topo row fim"><p class="soft grow" style="flex-basis:300px">Aparecem quando você lança o produto no pedido, para o cliente pedir com ou sem.</p><button class="b go" data-a="novoAd">${ic('mais')}Novo adicional</button></div>
+  ${db.adic.length ? bloco('Cobra a mais', 'O cliente escolhe se quer, e o preço soma no pedido.', db.adic.filter(a => !a.vem)) + bloco('Já vem, dá para tirar', 'O pedido sai com “sem” e o nome. O preço não muda.', db.adic.filter(a => a.vem)) : `<div class="vazio"><h2>Nenhum adicional ainda</h2><p class="soft">Exemplos: morango por mais R$ 5,00, ou cebola, que já vem e o cliente pode tirar.</p></div>`}`;
 }
 /* quanto o produto ou o adicional gasta de cada coisa do estoque */
 const campoUsa = d => `<details ${db.ing.some(x => d['usa' + x.id]) || d.err?.usa ? 'open' : ''}><summary>O que gasta do estoque</summary>${db.ing.length ? `<p class="soft small">Quanto sai a cada um vendido. Deixe vazio o que não usa.</p><div class="usa">${db.ing.map(x => `<label><span>${esc(x.nome)}</span><input id="f-usa${x.id}" data-f="usa${x.id}" value="${esc(d['usa' + x.id] || '')}" inputmode="decimal" maxlength="8" autocomplete="off"><small class="soft">${UN[x.un][3] || UN[x.un][1] || 'un'}</small></label>`).join('')}</div><span class="err" role="alert">${d.err?.usa || ''}</span>` : '<p class="soft small">Cadastre primeiro os ingredientes em Estoque. Depois, diga aqui quanto cada venda gasta.</p>'}</details>`;
@@ -1363,6 +1370,11 @@ const J = {
   item: d => `<form data-s="salvaItem" novalidate>${cab(d.novo ? 'Item avulso' : esc(d.titulo))}${d.novo ? campo(d, 'nome', 'O que é', 'maxlength="60" autofocus placeholder="Ex.: Bacon extra"') : ''}<div class="duas">${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal" placeholder="0,00"')}${campo(d, 'q', 'Quantidade', 'type="number" min="1" max="999" inputmode="numeric"')}</div>${d.novo ? campo(d, 'custo', 'Quanto custa para você? (opcional)', 'inputmode="decimal" placeholder="0,00"') : ''}
     <div class="f"><label for="f-obs">Observação</label><textarea id="f-obs" data-f="obs" maxlength="120" placeholder="Ex.: sem cebola" ${d.novo ? '' : 'autofocus'}>${esc(d.obs)}</textarea></div>${d.novo ? '' : '<p class="soft small">O preço muda só neste pedido, não no cardápio.</p>'}<button class="b go alto">${d.novo ? 'Lançar' : 'Salvar'}</button></form>`,
   sub: d => `<form data-s="salvaSub" novalidate>${cab(d.em ? 'Nova subcategoria' : 'Nova categoria')}${d.em ? `<p class="soft">Dentro de <strong>${esc(d.em)}</strong></p>` : ''}${campo(d, 'nome', 'Nome', `maxlength="30" autofocus placeholder="${d.em ? 'Ex.: Doce' : 'Ex.: Crepes'}"`, 'Depois, ponha produtos ou outras subcategorias dentro dela.')}<button class="b go alto">Criar</button></form>`,
+  adic: d => `<form data-s="salvaAd" novalidate>${cab(d.id ? 'Editar adicional' : 'Novo adicional')}${campo(d, 'nome', 'Nome', 'maxlength="40" autofocus placeholder="Ex.: Morango"')}
+    <fieldset><legend>Como funciona</legend><div class="segr"><label><input type="radio" name="vem" id="f-vem-0" data-f="vem" data-re value="" ${d.vem ? '' : 'checked'}>Cobra a mais</label><label><input type="radio" name="vem" id="f-vem-1" data-f="vem" data-re value="1" ${d.vem ? 'checked' : ''}>Já vem, dá para tirar</label></div></fieldset>
+    ${d.vem ? '' : `<div class="duas">${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal" placeholder="0,00"', 'Vazio é grátis.')}${campo(d, 'custo', 'Custo (R$)', 'inputmode="decimal" placeholder="opcional"', 'Quanto custa para você.')}</div>`}
+    <fieldset><legend>Onde oferecer</legend><div class="onde"><label class="ck"><input type="checkbox" id="f-em-t" data-f="em*" data-re ${d['em*'] ? 'checked' : ''}>Cardápio todo</label>${d['em*'] ? '' : nos().map((x, i) => `<label class="ck" style="--n:${x.n}"><input type="checkbox" id="f-em-${i}" data-f="em${esc(x.k)}" ${d['em' + x.k] ? 'checked' : ''}>${esc(x.nome)}</label>`).join('')}</div>
+    ${d['em*'] || !db.prod.length ? '' : `<details ${db.prod.some(p => d['pr' + p.id]) ? 'open' : ''}><summary>Só em alguns produtos</summary><div class="onde">${db.prod.map(p => `<label class="ck"><input type="checkbox" id="f-pr-${p.id}" data-f="pr${p.id}" ${d['pr' + p.id] ? 'checked' : ''}>${esc(p.nome)}</label>`).join('')}</div></details>`}<span class="err" role="alert">${d.err?.em || ''}</span></fieldset>${d.vem ? '' : campoUsa(d)}<button class="b go alto">Salvar</button></form>`,
   ing: d => `<form data-s="salvaIng" novalidate>${cab(d.id ? 'Editar item do estoque' : 'Novo item do estoque')}${campo(d, 'nome', 'Nome', 'maxlength="50" autofocus placeholder="Ex.: Nutella"', 'Não aparece no cardápio.')}
     <div class="f"><label for="f-un">Conta em</label><select id="f-un" data-f="un">${Object.entries(UN).map(([k, [t]]) => `<option value="${k}" ${d.un === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="duas">${campo(d, 'est', 'Quanto tem agora?', 'inputmode="decimal" maxlength="8" placeholder="Ex.: 2,5"')}${campo(d, 'min', 'Avisar quando chegar a', 'inputmode="decimal" maxlength="8" placeholder="Ex.: 1"')}</div>
@@ -1401,7 +1413,7 @@ const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[d
 function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
-  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, resumo:telaResumo, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
+  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, resumo:telaResumo, cardapio:telaCardapio, adicionais:telaAdic, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
   if (r.v === 'estoque') { alertas = []; pintaAlerta(); }
   if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { pintaTempo(); buscaTempo(); achaLocal(); buscaNoticias(); }
@@ -1521,6 +1533,9 @@ const A = {
   novoEm: i => { ui.rap.cat = i; tela(); $('#r-nome').scrollIntoView({block:'center'}); $('#r-nome').focus({preventScroll:true}); },
   /* o que estava dentro sobe um nível */
   delCat: i => { const pai = decifra(i).slice(0, -1), volta = levaCat(i, pai); if (pai.length && !db.temas.some(c => chv(c) === chv(pai))) db.temas = [...db.temas, pai]; janela(null); muda(); avisa('Categoria excluída', volta); },
+  novoAd: () => janela({j:'adic', nome:'', vem:'', preco:'', custo:''}),
+  editAd: i => { const a = adi(i); janela({j:'adic', id:a.id, nome:a.nome, vem:a.vem ? '1' : '', preco:a.preco ? num(a.preco) : '', custo:a.custo == null ? '' : num(a.custo), ...Object.fromEntries([...a.em.map(k => ['em' + k, true]), ...a.pr.map(p => ['pr' + p, true])]), ...deUsa(a)}); },
+  delAd: i => { const a = adi(i), k = db.adic.indexOf(a); db.adic.splice(k, 1); muda(); avisa(a.nome + ' excluído', () => db.adic.splice(k, 0, a)); },
   novoIng: () => janela({j:'ing', nome:'', un:'un', est:'', min:''}),
   editIng: i => { const p = ing(i); janela({j:'ing', id:p.id, nome:p.nome, un:p.un, est:temEst(p) ? numQ(Math.max(0, livre(p))) : '', min:numQ(minimo(p))}); },
   delIng: i => { const p = ing(i), k = db.ing.indexOf(p); db.ing.splice(k, 1); janela(null); muda(); avisa(p.nome + ' excluído', () => db.ing.splice(k, 0, p)); },
@@ -1590,6 +1605,9 @@ const S = {
   salvaSub: d => { const [nome] = emPartes(d.nome), c = nome ? acerta([...(d.em ? decifra(d.em) : []), nome]) : []; if (falha(d, !nome ? {nome:'Escreva o nome.'} : nos().some(x => x.k === chv(c)) ? {nome:'Essa já existe.'} : {})) return;
     const era = db.temas; db.temas = [...era, c]; ui.rap.cat = chv(c); ui.q = ''; janela(null); muda(); avisa(`${nome} criada`, () => db.temas = era); $(`[data-a=novoEm][data-i="${CSS.escape(chv(c))}"]`)?.focus(); },
   salvaCat: d => { const [nome] = emPartes(d.nome); if (falha(d, nome ? {} : {nome:'Escreva o nome.'})) return; const pai = d.em ? decifra(d.em) : [], c = chao(nome) === chao(decifra(d.de).at(-1)) && chv(pai) === chv(decifra(d.de).slice(0, -1)) ? [...pai, nome] : acerta([...pai, nome]), volta = levaCat(d.de, c); janela(null); muda(); avisa('Categoria salva', volta); },
+  salvaAd: d => { const e = {}, usa = d.vem ? [] : leUsa(d, e), t = d['em*'], em = t ? ['*'] : nos().filter(x => d['em' + x.k]).map(x => x.k), pr = t ? [] : db.prod.filter(p => d['pr' + p.id]).map(p => p.id), v = k => d.vem || !String(d[k] ?? '').trim() ? null : cent(d[k]);
+    if (!d.nome.trim()) e.nome = 'Escreva o nome.'; for (const k of ['preco', 'custo']) if (Number.isNaN(v(k))) e[k] = 'Digite um valor, como 5,00, ou deixe vazio.'; if (!em.length && !pr.length) e.em = db.prod.length || db.temas.length ? 'Marque onde este adicional aparece.' : 'Marque Cardápio todo.'; if (falha(d, e)) return;
+    const n = {nome:d.nome.trim(), vem:!!d.vem, preco:v('preco') || 0, custo:v('custo'), em, pr, usa}, a = adi(d.id), antes = a && {...a}; if (a) Object.assign(a, n); else db.adic.push({id:db.prox++, disp:true, ...n}); const eu = a || db.adic.at(-1); janela(null); muda(); avisa(a ? 'Adicional salvo' : n.nome + ' adicionado', () => a ? Object.assign(a, antes) : db.adic.splice(db.adic.indexOf(eu), 1)); },
   salvaIng: d => { const e = {}, le = k => String(d[k]).trim() ? qtde(d[k]) : null, est = le('est'), min = le('min'); if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (Number.isNaN(est)) e.est = 'Digite um número, como 2,5.'; if (Number.isNaN(min)) e.min = 'Digite um número, como 1.'; if (falha(d, e)) return;
     const p = ing(d.id), antes = p && {...p}, n = {nome:d.nome.trim(), un:d.un, est:est == null ? null : redondo(est + (p ? preso(p) : 0)), min:min ?? 1}; if (p) Object.assign(p, n); else db.ing.push({id:db.prox++, ...n}); const eu = p || db.ing.at(-1); janela(null); muda(); avisa(p ? 'Item salvo' : n.nome + ' no estoque', () => p ? Object.assign(p, antes) : db.ing.splice(db.ing.indexOf(eu), 1)); },
   reajusta: d => { const x = parseFloat(String(d.pct).replace(',', '.')); if (falha(d, x && x > -100 && x <= 500 ? {} : {pct:'Digite um número, como 10 ou -5.'})) return; const l = db.prod.filter(p => !d.cat || dentro(rumo(p), d.cat)), antes = l.map(p => p.preco);
@@ -1635,6 +1653,7 @@ document.addEventListener('input', e => {
   if (s.l) { r.c[s.l] = s.l === 'mesa' ? +v : v; salva(); return; }
   if (s.k) { db.loja[s.k] = s.k === 'mesas' ? Math.min(60, Math.max(0, parseInt(v) || 0)) : v; salva(); if (s.k === 'nome') $('#marca-nome').textContent = v || 'Minha loja'; if (r.v === 'painel') { const f = alvo(t); pintaPn(); if (document.activeElement !== t) $(f)?.focus({preventScroll:true}); } return; }
   if (s.tx) { const x = parseFloat(v.replace(',', '.')); db.loja.pags[s.tx].taxa = x > 0 && x < 100 ? x : 0; salva(); return; }
+  if (s.ad) { const a = adi(s.ad); a.disp = v; t.nextElementSibling.textContent = v ? 'Oferecendo' : 'Em falta'; salva(); return; }
   if (s.pg) { db.loja.pags[s.pg].on = v; salva(); return; }
   if ('cor' in s) { db.loja.cor = s.cor === 'livre' ? v : s.cor; if (s.cor === 'livre') document.querySelectorAll('[name=cor]').forEach(x => x.checked = false); salva(); cor(); return; }
   if (s.p === 'disp') { const p = pro(s.i); p.disp = v; t.nextElementSibling.textContent = v ? 'À venda' : 'Esgotado'; salva(); return; }
