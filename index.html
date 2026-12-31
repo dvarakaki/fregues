@@ -374,6 +374,7 @@ const DINHEIRO = {
 <script>
 {
 const SISTEMA = 'Freguês';
+const LOGO = `<svg class="marca-s" viewBox="10 -170 646 222" role="img" aria-label="${SISTEMA}"><path d="M34 0V-110A30 30 0 0 1 64 -140H78M12 -92H74M96 0V-104M96 -46A46 46 0 0 1 142 -92M158 -52H238A40 40 0 1 0 226.3 -23.7M348 -52A40 40 0 1 1 268 -52A40 40 0 1 1 348 -52M348 -104V0A38 38 0 0 1 310 38H278M378 -104V-48A36 36 0 0 0 450 -48M450 -104V0M480 -52H560A40 40 0 1 0 548.3 -23.7M638 -92H603A20 20 0 0 0 603 -52H621A20 20 0 0 1 621 -12H582" fill="none" stroke="currentColor" stroke-width="24"/><path d="M498.8 -168H512.9L504.7 -140A15.3 15.3 0 0 1 474.0 -140Z" fill="currentColor"/><path d="M512.9 -168H527.1L535.3 -140A15.3 15.3 0 0 1 504.7 -140Z" fill="currentColor"/><path d="M527.1 -168H541.2L566.0 -140A15.3 15.3 0 0 1 535.3 -140Z" fill="currentColor"/></svg>`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const din = c => (c / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
