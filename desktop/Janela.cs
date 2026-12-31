@@ -83,6 +83,7 @@ class Janela : Moldura
         c.AddWebResourceRequestedFilter(Endereco + "*", CoreWebView2WebResourceContext.All);
         c.WebResourceRequested += Atende;
 
+        c.WebMessageReceived += (_, e) => { if (Daqui(e.Source)) Topo(e.TryGetWebMessageAsString()); };
         c.DocumentTitleChanged += (_, _) => Text = c.DocumentTitle;
         c.ContainsFullScreenElementChanged += (_, _) => TelaCheia(c.ContainsFullScreenElement);
         c.NavigationStarting += (_, e) => { if (!Daqui(e.Uri)) { e.Cancel = true; if (e.IsUserInitiated) AbreFora(e.Uri); } };
@@ -109,6 +110,14 @@ class Janela : Moldura
                 Application.Exit();
             }));
         };
+    }
+
+    /* a página manda "topo;228;#2140c4;#eef0f4": até onde vai a primeira cor, e as duas cores */
+    void Topo(string? recado)
+    {
+        var p = recado?.Split(';') ?? [];
+        if (p.Length != 4 || p[0] != "topo" || !int.TryParse(p[1], out var ate)) return;
+        try { Pinta(ate, ColorTranslator.FromHtml(p[2]), ColorTranslator.FromHtml(p[3])); } catch (Exception) { /* cor que não existe: fica como estava */ }
     }
 
     protected virtual void AbrePagina(string pagina) { }
