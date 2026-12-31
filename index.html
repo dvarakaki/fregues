@@ -1349,7 +1349,7 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ui);
 const liga = d => { if (d?.rap) ui = {...ui, ...d}; if (ui.dlg && !J[ui.dlg.j]) ui.dlg = null; tela(); if (ui.dlg) janela(); };
 hot?.ready ? hot.ready(liga) : liga(hot?.data);
-if (achado) janela({j:'aviso', t:'Confira os seus dados', p:achado === 'nada' ? 'O arquivo de dados está estragado e não achei nenhuma cópia neste computador. O que você vê são exemplos. Se você tem uma cópia em um pendrive, abra em Minha loja, Cópia de segurança.' : `O arquivo de dados estava estragado. Abri ${achado === 'anterior' ? 'como estava antes da última mudança' : 'a cópia automática de ' + nomeCopia(achado)}. Veja se falta alguma venda.`});
+if (achado) janela({j:'aviso', t:'Confira os seus dados', p:achado === 'nada' ? 'O arquivo de dados está estragado e não achei nenhuma cópia neste computador, então o sistema abriu vazio. Se você tem uma cópia em um pendrive, abra em Minha loja, Cópia de segurança.' : `O arquivo de dados estava estragado. Abri ${achado === 'anterior' ? 'como estava antes da última mudança' : 'a cópia automática de ' + nomeCopia(achado)}. Veja se falta alguma venda.`});
 }
 </script>
 </body>
