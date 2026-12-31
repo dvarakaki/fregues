@@ -688,8 +688,8 @@ const A = {
   delData: i => { const l = db.loja.datas, k = l.findIndex(d => d.id == i), [d] = l.splice(k, 1); muda(); avisa(d.nome + ' excluída', () => l.splice(k, 0, d)); },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.', b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
-  limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos e vendas. O nome, as fotos e os ajustes da loja ficam.', b:'Apagar tudo', a:'limpaJa', i:''}),
-  limpaJa: () => { Object.assign(db, {prod:[], com:[], vendas:[], senha:0, nf:0}); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
+  limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.', b:'Apagar tudo', a:'limpaJa', i:''}),
+  limpaJa: () => { Object.assign(db, {prod:[], com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0}); janela(null); salva(); vai('cardapio'); avisa('Pronto. Comece pelo cardápio.'); }
 };
 const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = err; janela(); return true; };
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
