@@ -112,7 +112,6 @@ No Windows, os dados ficam em um arquivo JSON compactado, trocado de uma vez só
 
 ## Próximos passos
 
-- [ ] Cópia de segurança dos dados em um arquivo
 - [ ] Emissão real de nota fiscal (NFC-e)
 
 ## Projeto
