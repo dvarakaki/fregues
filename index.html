@@ -193,6 +193,7 @@ const SISTEMA = 'Passa a Régua';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const din = c => (c / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const num = c => (c / 100).toLocaleString('pt-BR', {minimumFractionDigits:2});
 const cent = t => { t = String(t).replace(/[^\d,.]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); return t === '' || isNaN(t) ? NaN : Math.round(t * 100); };
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
 const faz = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 1 ? 'agora' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
