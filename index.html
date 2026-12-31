@@ -774,16 +774,23 @@ document.addEventListener('input', e => {
   if (s.f === 'recebido') $('#troco').textContent = troco(ui.dlg);
   if ('re' in s) { ui.dlg.err = null; janela(); }
 });
+function mudaEst(t) {
+  const p = pro(t.dataset.i), k = t.dataset.p; if (!p) return; const antes = p[k] ?? null, vazio = !t.value.trim(), n = k === 'est' && vazio ? null : inteiro(t.value), mostra = () => t.value = k === 'min' ? minimo(p) : temEst(p) ? Math.max(0, livre(p)) : '';
+  if (n !== null && isNaN(n)) { mostra(); return avisa('Digite um número inteiro, como 24.'); }
+  const era = k === 'min' ? minimo(p) : temEst(p) ? Math.max(0, livre(p)) : null; if (n === era) return mostra();
+  p[k] = k === 'est' && n !== null ? n + preso(p) : n; mostra(); salva(); $('#se-' + p.id).innerHTML = selo(p); $('#n-repor').textContent = repor().length;
+  avisa(k === 'min' ? `${p.nome}: aviso quando chegar a ${n}` : n === null ? `${p.nome}: sem controle de estoque` : `${p.nome}: ${n} no estoque`, () => p[k] = antes);
+}
 /* edição direto na lista: grava ao sair do campo, sem redesenhar a tela */
 document.addEventListener('change', e => {
-  const t = e.target, s = t.dataset; if (s.img) return foto(t); if (!['nome', 'preco', 'custo'].includes(s.p)) return;
+  const t = e.target, s = t.dataset; if (s.img) return foto(t); if (s.p === 'est' || s.p === 'min') return mudaEst(t); if (!['nome', 'preco', 'custo'].includes(s.p)) return;
   const p = pro(s.i); if (!p) return; const k = s.p, din1 = k !== 'nome', antes = p[k] ?? null, vazio = !t.value.trim(), n = din1 ? (k === 'custo' && vazio ? null : cent(t.value)) : t.value.trim();
   const mostra = v => t.value = v == null ? '' : din1 ? num(v) : v;
   if (k === 'preco' ? !(n > 0) : k === 'custo' ? n !== null && isNaN(n) : !n) { mostra(antes); return avisa(din1 ? 'Digite um valor, como 12,50.' : 'O produto precisa de um nome.'); }
   p[k] = n; mostra(n); salva(); if (din1) $('#lu-' + p.id).innerHTML = ganho(p);
   if (n !== antes) avisa(k === 'nome' ? 'Nome alterado' : k === 'custo' ? `${p.nome}: ${n == null ? 'sem custo' : 'custo ' + din(n)}` : `${p.nome}: ${din(antes)} para ${din(n)}`, () => p[k] = antes);
 });
-document.addEventListener('focusin', e => { if (['preco', 'custo'].includes(e.target.dataset.p)) e.target.select(); });
+document.addEventListener('focusin', e => { if (['preco', 'custo', 'est', 'min'].includes(e.target.dataset.p)) e.target.select(); });
 document.addEventListener('keydown', e => {
   const t = e.target, digita = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
   if (e.key === 'Enter' && t.dataset.p) { e.preventDefault(); const l = [...document.querySelectorAll(`[data-p="${t.dataset.p}"]`)], n = l[l.indexOf(t) + 1]; n ? n.focus() : t.blur(); return; }
