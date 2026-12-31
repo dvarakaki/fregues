@@ -88,6 +88,35 @@ function le() {
   desenha(); proxima();
 }
 
+/* ---------- desenhar ---------- */
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const luz = h => { const l = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
+function cor() {
+  const c = /^#[0-9a-f]{6}$/i.test(loja.cor) ? loja.cor : '#2140c4', L = luz(c), branco = 1.05 / (L + .05), preto = (L + .05) / (luz('#14171f') + .05);
+  document.documentElement.style.setProperty('--cor', c); document.documentElement.style.setProperty('--on', branco >= 4.5 || branco > preto ? '#ffffff' : '#14171f');
+}
+const nome = c => loja.painelNome === false ? '' : c.nome || '';
+function caixa(el, titulo, l, li) {
+  el.hidden = !l.length; if (!l.length) return;
+  const pinta = n => el.innerHTML = `<h2>${titulo}${n < l.length ? `<span>mais ${l.length - n}</span>` : ''}</h2><ul>${l.slice(0, n).map(li).join('')}</ul>`;
+  let n = l.length; pinta(n); const linha = getComputedStyle(el.querySelector('ul')).gridTemplateColumns.split(' ').length; /* sempre sobra uma linha */
+  return () => n > linha && (pinta(--n), true);
+}
+function desenha() {
+  cor();
+  const nl = loja.nome || 'Minha loja'; $('#marca').innerHTML = `${loja.logo ? `<img src="${esc(loja.logo)}" alt="">` : ''}<span>${esc(nl)}</span>`; document.title = 'Painel de senhas: ' + nl;
+  const ok = com.filter(c => c.status === 'pronta').sort((a, b) => (b.cham || 0) - (a.cham || 0) || b.em - a.em), prep = com.filter(c => c.status !== 'pronta').sort((a, b) => a.em - b.em);
+  /* enquanto uma senha está sendo chamada, as seguintes esperam a vez fora da tela grande */
+  const at = ok.find(c => c.id === foco) || ok.find(c => !fila.includes(c.id)) || ok[0], ch = $('#chama');
+  ch.className = at ? '' : 'vazio';
+  const novo = at ? `<h1>Senha</h1><p class="n" style="--len:${Math.max(2, String(at.senha).length)}">${esc(at.senha)}</p>${nome(at) ? `<p class="nome">${esc(nome(at))}</p>` : ''}<p class="onde">${esc(onde(at))}</p>` : `<h1>Aguarde a sua senha</h1><p>Quando o pedido ficar pronto, o número aparece aqui.</p>`;
+  if (novo !== tela) ch.innerHTML = tela = novo;
+  const li = c => `<li><b>${esc(c.senha)}</b>${nome(c) ? `<span>${esc(nome(c))}</span>` : ''}</li>`, l = $('#lista');
+  const menosOk = caixa($('#prontos'), 'Podem retirar', ok.filter(c => c !== at), li), menosPrep = caixa($('#preparo'), 'Em preparo', loja.painelPreparo === false ? [] : prep, c => `<li><b>${esc(c.senha)}</b></li>`);
+  document.body.classList.toggle('so', !menosOk && !menosPrep);
+  for (let i = 0; i < 400 && l.scrollHeight > l.clientHeight + 1; i++) if (!menosPrep?.() && !menosOk?.()) break;
+}
+
 }
 </script>
 </body>
