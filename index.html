@@ -199,13 +199,13 @@ textarea{resize:vertical;min-height:76px}
 
 /* contagem de cédulas e moedas */
 dialog:has(.cont){width:min(860px,calc(100vw - 24px))}
-.cont{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.cont{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
 .cont section{display:grid;align-content:start}.cont h3{display:flex;justify-content:space-between;gap:8px;padding-bottom:6px}.cont h3 span{font-weight:500;color:var(--soft)}
-.ct{display:grid;grid-template-columns:66px auto minmax(0,1fr);gap:10px;align-items:center;min-height:52px;border-top:1px solid var(--line)}
-.ct .step input{width:54px;text-align:center;padding-inline:4px;font-weight:600}.ct>b{text-align:right;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}.ct>b.nada{color:var(--soft)}
-.ced{width:66px;height:34px;border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--t,#fff);background:var(--c);box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4px color-mix(in srgb,var(--t,#fff) 45%,transparent)}
-.moe{width:44px;height:44px;justify-self:center;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-.02em;color:#26200f;background:var(--c);box-shadow:inset 0 0 0 var(--b,2px) var(--a)}
-.total{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:0 -20px -20px;padding:12px 20px 20px;display:grid;gap:10px}.total .row{justify-content:space-between}.total .big{font-size:28px}
+.ct{display:grid;grid-template-columns:68px auto minmax(0,1fr);gap:12px;align-items:center;min-height:54px;border-top:1px solid var(--line)}
+.ct .step input{width:50px;min-height:44px;text-align:center;padding-inline:2px;font-weight:650;border-color:transparent;background:none}.ct .step input:focus{background:var(--card)}.ct>b{text-align:right;font-weight:600;white-space:nowrap}.ct>b.nada{color:var(--soft);font-weight:450}
+.ced{width:68px;height:36px;border-radius:5px;display:grid;place-items:center;font-weight:750;font-size:17px;color:var(--t,#fff);background:var(--c);box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4px color-mix(in srgb,var(--t,#fff) 45%,transparent)}
+.moe{width:44px;height:44px;justify-self:center;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:13px;letter-spacing:-.02em;color:#26200f;background:var(--c);box-shadow:inset 0 0 0 var(--b,2px) var(--a)}
+.total{position:sticky;bottom:0;background-color:var(--card);margin:0 -24px -24px;padding:18px 24px 24px;display:grid;gap:10px}.total .row{justify-content:space-between}.total .big{font-size:32px}
 .feito{display:grid;gap:4px;margin:0;padding:0 0 8px;list-style:none}.feito li{display:flex;justify-content:space-between;gap:12px}
 
 /* caixa e lucro */
