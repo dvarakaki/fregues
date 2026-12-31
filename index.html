@@ -166,12 +166,18 @@ textarea{resize:vertical;min-height:76px}
 .sw input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform var(--vai)}
 .sw input:checked{background:#16794a}.sw input:checked::after{transform:translateX(18px)}
 
-/* vendas */
-.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.res>section{padding:18px}
-.res .big{font-size:clamp(28px,2.6vw,36px)}.big{font-size:clamp(34px,4vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:6px 0}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:9px;font-size:15px}
-.bar i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(var(--ac) 0 0) 0/var(--w) 100% no-repeat var(--fill)}
-.lista.v>div{grid-template-columns:56px minmax(0,1fr) 120px 110px 170px}.lista.v .nf{text-align:right}.lista.v .vl{font-weight:700;text-align:right}
+/* números */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.kpis>div{padding:18px 20px}.kpis>div+div{border-left:1px solid var(--line)}
+.kpis .big{font-size:clamp(26px,2.7vw,36px)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}.res>section{padding:18px 20px 20px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;margin-top:14px;font-size:15px}
+.bar i{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;width:max(4px,var(--w));background:var(--ac)}
+.lista.v>div{grid-template-columns:60px minmax(0,1fr) 130px 120px 150px;padding-block:12px}.lista.v .nf{text-align:right}.lista.v .vl{font-weight:650;font-size:17px;text-align:right}
+.cols{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,1.4vw,16px)}
+.cols li{display:grid;grid-template-rows:124px auto;gap:8px;text-align:center;font-size:14px;color:var(--soft);line-height:1.25}
+.cols li>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;border-bottom:1px solid var(--borda)}
+.cols i{width:100%;max-width:44px;height:calc((100% - 24px)*var(--v));min-height:3px;border-radius:4px 4px 0 0;background:light-dark(color-mix(in oklab,var(--ac) 38%,var(--card)),color-mix(in oklab,var(--ac) 58%,var(--card)));transition:background var(--vai)}
+.cols li:hover i{background:color-mix(in oklab,var(--ac) 78%,var(--card))}.cols li:last-child i{background:var(--ac)}.cols li:last-child{color:var(--ink);font-weight:650}
 
 /* meu dia */
 .frase{font-size:20px;line-height:1.4;font-weight:600;max-width:62ch;margin:0 0 18px}
