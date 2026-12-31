@@ -191,7 +191,7 @@ textarea{resize:vertical;min-height:76px}
 
 /* início */
 .ini{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}.ini>div{display:grid;gap:16px}
-.nots[hidden]{display:none!important}
+.ini [hidden],.nots[hidden]{display:none!important}
 .ini section{padding:20px;display:grid;gap:14px;align-content:start}
 .abre{padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:16px}.kpis h3+.big+p{margin-top:2px}
 .heroi{position:relative;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}.heroi h1{font-size:clamp(32px,3.6vw,46px)}.heroi p{color:var(--soft);margin-top:4px;font-size:17px}
@@ -831,6 +831,8 @@ function datas() {
   return l.filter(d => d[0] >= hoje && (d[3] || d[0] <= maisDias(hoje, 60))).sort((a, b) => a[0] - b[0]);
 }
 
+/* sem internet, o tempo só aparece se a última previsão ainda vale, e as notícias somem */
+const temTempo = () => navigator.onLine || !!db.loja.local && climaVale();
 /* tempo: Open-Meteo, com a última resposta guardada no aparelho */
 const CT = 'food-truck-tempo';
 let clima = null, climaErro = false, climaIndo = ''; try { clima = JSON.parse(localStorage.getItem(CT)); } catch {}
@@ -942,7 +944,7 @@ function telaDia() {
   <section class="caixa kpis tres" aria-label="Dinheiro do dia"><div><h2>Vendido ${hoje ? 'hoje' : 'na ' + dia}</h2><p class="big">${din(a.tot)}</p><p class="soft small">${a.n && antes ? (dif ? `${din(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que na semana passada` : 'Igual à semana passada') : plural(a.n, 'venda', 'vendas')}</p></div>
     <div><h2>Lucro</h2>${lucroGrande(a)}<p class="small"><a href="#vendas">Ver vendas</a></p></div>
     <div><h2>A receber</h2><p class="big">${din(deve)}</p><p class="small">${abre.length ? `<a href="#pedidos">${plural(abre.length, 'pedido', 'pedidos')}</a>` : '<span class="soft">Nada em aberto</span>'}</p></div></section>
-  <div class="ini"><div>${cartaoChamadas()}${db.loja.local ? cartaoEst() : ''}</div><div><section class="ceu ${ui.ceu || 'nuvem'}" id="tempo" style="--o:2" aria-label="Previsão do tempo"></section>${db.loja.local ? '' : cartaoEst()}</div></div>
+  <div class="ini"><div>${cartaoChamadas()}${db.loja.local ? cartaoEst() : ''}</div><div><section class="ceu ${ui.ceu || 'nuvem'}" id="tempo" style="--o:2" aria-label="Previsão do tempo" ${temTempo() ? '' : 'hidden'}></section>${db.loja.local ? '' : cartaoEst()}</div></div>
   <section id="noticias" class="nots" ${navigator.onLine ? '' : 'hidden'}>${cartaoNoticias()}</section>`;
 }
 function telaDatas() {
