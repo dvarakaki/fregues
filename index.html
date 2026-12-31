@@ -186,6 +186,11 @@ textarea{resize:vertical;min-height:76px}
 /* início */
 .ini{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}.ini>div{display:grid;gap:16px}
 .ini section{padding:20px;display:grid;gap:14px;align-content:start}
+.abre{padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:16px}.kpis h3+.big+p{margin-top:2px}
+.heroi{position:relative;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}.heroi h1{font-size:clamp(32px,3.6vw,46px)}.heroi p{color:var(--soft);margin-top:4px;font-size:17px}
+.heroi a{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px 6px 16px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:var(--sombra)}.heroi a span{color:var(--soft)}.heroi a:hover strong{text-decoration:underline}
+.heroi.com{min-height:clamp(170px,19vw,250px);padding:22px 24px;border-radius:18px;overflow:hidden;background:#1a1d24;color:#fff;isolation:isolate}.heroi.com>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:-2}.heroi.com::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(10 12 18/.78),rgb(10 12 18/.5) 38%,transparent 72%)}.heroi.com p{color:#fff}
+@media(min-width:701px){.kpis.tres{grid-template-columns:repeat(3,minmax(0,1fr))!important}.kpis.tres>div:nth-child(3){border-left:1px solid var(--line)!important;border-top:0!important}}.kpis h2{font-size:16px;font-weight:600;color:var(--soft)}
 .cham ul{list-style:none;margin:0;padding:0}.cham li{display:flex;align-items:center;gap:8px;padding:10px 0}.cham li+li{border-top:1px solid var(--line)}
 .cham li a{flex:1;display:flex;align-items:center;gap:14px;min-height:56px;text-decoration:none}.cham li a:hover strong{text-decoration:underline}.cham li .sem{width:60px;height:60px}.cham li a>b{font-size:34px;font-weight:800;font-stretch:78%;line-height:1;color:var(--ok);min-width:38px}.cham li a>span:last-child{display:grid}.cham li strong{line-height:1.25;overflow-wrap:anywhere}.cham small{font-size:14px}
 .fila{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding-top:14px;border-top:1px solid var(--line)}.fila>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fila a{display:grid;place-items:center;min-width:48px;height:44px;padding:0 10px;border-radius:11px;background:var(--wait-bg);color:var(--wait);font-size:20px;font-weight:750;font-stretch:82%;text-decoration:none}
@@ -347,8 +352,10 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
 @media(max-width:900px){.abrir{grid-template:"p" "g" "i"/minmax(0,1fr)}.gv{grid-template-columns:repeat(4,minmax(0,1fr))}.gv.m{grid-template-columns:repeat(6,minmax(0,1fr))}.ab-ir{position:sticky;bottom:16px;z-index:5}#ab-go{box-shadow:var(--alta)}#ab-go small{display:block;font-size:14px;font-weight:550;line-height:1.3}.ab-r{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-r h3{grid-column:1/-1}}
 @media(max-width:800px){.ab-ir{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:700px){.gv{grid-template-columns:repeat(2,minmax(0,1fr))}.gv.m{grid-template-columns:repeat(3,minmax(0,1fr))}.gv .ft{height:92px}}
+@media(max-width:700px){.heroi.com{padding:16px;min-height:200px}.heroi a{padding-left:12px}.kpis.tres{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.tres>div:first-child{grid-column:1/-1}.kpis.tres>div:nth-child(2){border-left:0}.kpis.tres>div:nth-child(n+2){border-top:1px solid var(--line)}.kpis.tres>div:nth-child(3){border-left:1px solid var(--line)}.kpis.tres>div:first-child .big{font-size:36px}
   .news{grid-template-columns:minmax(0,1fr)}.news a{grid-template-columns:112px minmax(0,1fr);gap:4px 14px;align-content:start}.news .ft{grid-row:1/3;aspect-ratio:4/3;margin:0}.news a>.small{align-self:start}}
 @media(max-width:480px){.cham li{flex-wrap:wrap;padding:14px 0}.cham li a{flex:1 0 100%}.cham li>.b{flex:1}.cham .row .lk{display:none}}
+@media(max-width:350px){.kpis.tres>div:nth-child(n+2) .big{font-size:21px}}
 @media(max-width:480px){.mid li{flex-wrap:wrap}.mid li>span{flex-basis:140px}.mid li>div{margin-left:auto}}
 @media(max-width:350px){.mesas{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
