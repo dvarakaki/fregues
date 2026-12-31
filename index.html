@@ -689,6 +689,12 @@ async function buscaNoticias(ja) {
   newsIndo = false; pintaNoticias();
 }
 const diaDe = t => { const n = Math.round((meiaNoite() - meiaNoite(t)) / 864e5); return n <= 0 ? 'hoje, ' + hora(t) : n === 1 ? 'ontem' : ddmm(t); };
+function cartaoNoticias() {
+  return `<div class="row fim"><h2>Notícias para lojistas</h2><button class="lk" data-a="noticias" ${newsIndo ? 'disabled' : ''}>${newsIndo ? 'Buscando…' : 'Atualizar'}</button></div>${news?.l?.length ? `<ul class="news">${news.l.map(n => `<li><a href="${esc(linkBom(n.u))}" target="_blank" rel="noopener noreferrer"><span class="tema">${esc(n.tema)}</span><strong>${esc(n.t)}</strong><span class="soft small">${esc(n.de)}, ${diaDe(n.em)}</span>${ic('fora')}</a></li>`).join('')}</ul>${newsErro ? `<p class="soft small">Sem internet agora. Estas são das ${hora(news.em)}.</p>` : ''}`
+    : newsErro ? '<p>Não consegui buscar as notícias. Confira a internet e aperte Atualizar.</p>' : '<p class="soft" style="min-height:220px">Buscando as notícias…</p>'}`;
+}
+function pintaNoticias() { const e = $('#noticias'); if (!e) return; const f = alvo(document.activeElement), tinha = f && e.contains(document.activeElement); e.innerHTML = cartaoNoticias(); if (tinha) $(f)?.focus({preventScroll:true}); }
+
 function cartaoEst() {
   const l = repor(), usa = db.prod.some(temEst); if (!db.prod.length) return '';
   return `<section class="caixa"><div class="row fim"><h2>Estoque</h2><a class="lk" href="#estoque">${usa ? 'Ver estoque' : 'Pôr quantidades'}${ic('vai')}</a></div>${!usa ? '<p class="soft">Ponha a quantidade dos produtos para eu avisar quando estiver acabando.</p>' : !l.length ? '<p>Nada acabando agora.</p>' : `<ul class="repor">${l.slice(0, 5).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></li>`).join('')}</ul>${l.length > 5 ? `<p class="soft small">E mais ${l.length - 5}.</p>` : ''}`}</section>`;
@@ -861,6 +867,7 @@ const poeLocal = ({nome, lat, lon, fixa = false}) => { db.loja.local = {nome, fi
 
 const semEst = (p, a, i) => janela({j:'conf', t:'Acabou no estoque', p:`Pelo estoque, não tem mais ${esc(p.nome)}. Se ainda tiver aí, pode lançar e acertar a quantidade depois.`, b:'Lançar mesmo assim', a, i});
 const A = {
+  noticias: () => buscaNoticias(true),
   fe: i => { ui.fe = i; tela(); },
   repor: i => { const p = pro(i); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
