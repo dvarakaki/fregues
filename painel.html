@@ -214,14 +214,16 @@ function fala(c) {
   return new Promise(r => { u.onend = u.onerror = r; setTimeout(r, 12000); speechSynthesis.cancel(); speechSynthesis.speak(u); });
 }
 async function proxima() {
-  if (chamando) return; chamando = true;
+  if (chamando || !fila.length) return; chamando = true;
   while (fila.length) {
     const c = com.find(x => x.id === fila[0] && x.status === 'pronta'); if (!c) { fila.shift(); continue; }
+    const fim = Date.now() + n0(loja.pnTempo, 6, 4, 30) * 1000;
     foco = c.id; fila.shift(); desenha();
-    const a = $('#agora'); a.classList.remove('nova'); void a.offsetWidth; a.classList.add('nova');
-    toca(); await espera(1300); if (com.some(x => x.id === c.id && x.status === 'pronta')) { fala(c); await espera(ESPERA - 1300); }
+    const a = $('#agora'); a.className = ''; void a.offsetWidth; a.className = 'nova ' + (['pisca', 'sobe', 'nada'].includes(loja.pnEfeito) ? loja.pnEfeito : 'pulsa');
+    const d = loja.painelSom === false ? 0 : await toca(); await espera(d * 1000 + 150);
+    if (com.some(x => x.id === c.id && x.status === 'pronta')) { await fala(c); await espera(Math.max(400, fim - Date.now())); }
   }
-  chamando = false; foco = null; $('#agora').classList.remove('nova'); desenha();
+  chamando = false; foco = null; $('#agora').className = ''; desenha();
 }
 
 /* ---------- aparelho ---------- */
