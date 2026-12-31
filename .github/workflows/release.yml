@@ -32,4 +32,4 @@ jobs:
       - name: Publish the release
         run: |
           node scripts/release-notes.mjs "$TAG" > notes.md
-          gh release create "$TAG" dist/Fregues.exe --verify-tag --title "$(node scripts/release-notes.mjs "$TAG" --title)" --notes-file notes.md
+          gh release create "$TAG" dist/Fregues-Instalador.exe dist/Fregues.exe --verify-tag --title "$(node scripts/release-notes.mjs "$TAG" --title)" --notes-file notes.md
