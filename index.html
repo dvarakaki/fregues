@@ -484,7 +484,7 @@ const serve = d => !!d && ['prod', 'com', 'vendas'].every(k => Array.isArray(d[k
 
 /* onde os dados ficam: no programa de Windows, em um arquivo, sem limite de vendas; no navegador, no localStorage, onde cabem uns 5 MB */
 const CPN = 'food-truck-painel';
-let db, gravado = '', sujo = false, gravando = false;
+let db, gravado = '', sujo = false, gravando = false, falhou = false;
 const pede = (metodo, u, corpo) => { const x = new XMLHttpRequest(); x.open(metodo, 'dados/' + u, false); x.send(corpo); return x; };
 if (APP) {
   const le = u => { const x = pede('GET', u); if (x.status === 404) return null; const d = x.status === 200 && JSON.parse(x.responseText); if (!serve(d)) throw Error('dados estragados'); return d; };
@@ -494,14 +494,14 @@ if (APP) {
 if (!db) try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db = arruma(db || exemplo());
 const deixaPn = () => { try { localStorage.setItem(CPN, JSON.stringify({loja:db.loja, com:db.com})); } catch {} };
-const gravou = t => { gravado = t; };
+const gravou = t => { gravado = t; falhou = false; };
 /* uma gravação por vez; o que mudar enquanto isso entra na seguinte */
 async function grava() {
   if (gravando) return; gravando = true;
   while (sujo) {
     sujo = false; const t = JSON.stringify(db); if (t === gravado) continue;
     try { if (!(await fetch('dados/loja', {method:'PUT', body:t})).ok) throw 0; gravou(t); }
-    catch { sujo = true; avisa('Não consegui salvar. Confira se o computador tem espaço livre.'); break; }
+    catch { sujo = true; if (!falhou) avisa('Não consegui salvar. Confira se o computador tem espaço livre. Vou continuar tentando.'); falhou = true; setTimeout(grava, 5000); break; }
   }
   gravando = false;
 }
