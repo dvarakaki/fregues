@@ -776,7 +776,7 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 const espEv = (el, ev, ms = 15000) => new Promise((ok, no) => { const r = setTimeout(no, ms); el.addEventListener(ev, () => { clearTimeout(r); ok(); }, {once:true}); el.addEventListener('error', () => { clearTimeout(r); no(); }, {once:true}); });
 function quadro(el, w, h, larg, alt, corta) {
   const c = document.createElement('canvas'), k = corta ? Math.max(larg / w, alt / h) : Math.min(1, larg / w, alt / h); c.width = corta ? larg : Math.round(w * k); c.height = corta ? alt : Math.round(h * k);
-  c.getContext('2d').drawImage(el, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k); return c;
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(el, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k); return c;
 }
 async function preparaMidia(a) {
   const u = URL.createObjectURL(a), video = a.type.startsWith('video/');
@@ -786,8 +786,8 @@ async function preparaMidia(a) {
     const w = video ? el.videoWidth : el.naturalWidth, h = video ? el.videoHeight : el.naturalHeight; if (!w || !h) throw 0;
     if (video && el.duration > 2) { const p = espEv(el, 'seeked', 4000).catch(() => {}); el.currentTime = 1; await p; }
     const mini = quadro(el, w, h, 128, 72, true).toDataURL('image/jpeg', .7);
-    /* foto grande encolhe para o tamanho de uma TV; GIF fica como está para não perder o movimento */
-    const blob = video || a.type === 'image/gif' || Math.max(w, h) <= 1920 && a.size < 8e5 ? a : await new Promise(r => quadro(el, w, h, 1920, 1920).toBlob(r, 'image/webp', .86));
+    /* foto grande encolhe, com folga para aproximar sem perder nitidez; GIF fica como está para não perder o movimento */
+    const blob = video || a.type === 'image/gif' || Math.max(w, h) <= 2560 && a.size < 8e5 ? a : await new Promise(r => quadro(el, w, h, 2560, 2560).toBlob(r, 'image/webp', .86));
     return {mini, blob:blob || a, tipo:video ? 'video' : 'foto'};
   } finally { URL.revokeObjectURL(u); }
 }
