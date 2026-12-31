@@ -596,7 +596,7 @@ function lado(v) {
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
   <nav aria-label="Principal">${MENU.map(([h, n, i, pai]) => { const on = h === v || h === 'pedidos' && v === 'pedido' || h === 'loja' && v === 'painel' || h === 'caixa' && v === 'fechar' || h === 'dia' && v === 'datas', dentro = MENU.some(m => m[3] === h && m[0] === v), q = h === 'pedidos' ? db.com.length : h === 'estoque' ? repor().length : 0;
     return `<a href="#${h}" class="${pai ? 'so-pc ' : ''}${dentro ? 'dentro' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)}${n}${q ? `<em aria-label="${h === 'pedidos' ? plural(q, 'aberto', 'abertos') : q + ' para repor'}">${q}</em>` : ''}${h === 'caixa' ? `<small>${db.caixa ? 'aberto' : 'fechado'}</small>` : ''}</a>`; }).join('')}</nav>
-  <div class="pe-lado"><span>${LOGO}Protótipo. Dados só neste aparelho.</span></div>`;
+  <div class="pe-lado"><span>${LOGO}${APP ? '' : 'Demonstração com dados de exemplo.'}</span></div>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
 
