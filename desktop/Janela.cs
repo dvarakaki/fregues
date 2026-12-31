@@ -65,6 +65,12 @@ class Janela : Form
 
     void Prepara(CoreWebView2 c)
     {
+        /* é um programa, não um navegador: sem F5, imprimir, ferramentas de desenvolvedor nem senhas salvas */
+        var s = c.Settings;
+        s.AreBrowserAcceleratorKeysEnabled = s.AreDevToolsEnabled = s.IsStatusBarEnabled = false;
+        s.IsPasswordAutosaveEnabled = s.IsGeneralAutofillEnabled = s.IsSwipeNavigationEnabled = false;
+        s.IsReputationCheckingRequired = false; /* só abre páginas daqui de dentro, não há o que consultar na internet */
+
         c.AddWebResourceRequestedFilter(Endereco + "*", CoreWebView2WebResourceContext.All);
         c.WebResourceRequested += (_, e) => e.Response = Responde(c.Environment, new Uri(e.Request.Uri).AbsolutePath);
 
