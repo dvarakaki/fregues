@@ -106,8 +106,6 @@ Os dados ficam no `localStorage`; as fotos, os vídeos e os sons do painel, no `
 
 ## Próximos passos
 
-- [ ] Servidor, banco de dados e login
-- [ ] Uso em vários aparelhos ao mesmo tempo
 - [ ] Emissão real de nota fiscal (NFC-e)
 
 ## Projeto
