@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Gestão do food truck</title>
-<meta name="claude:search" content="Protótipo de sistema de gestão para food truck, em português. Abre e fecha mesas e comandas com nome e senha, lança itens do cardápio, registra a forma de pagamento e simula a nota fiscal. Tem cadastro de produtos e resumo de vendas do dia. Visual de lanchonete: mostarda, vermelho e comandas de papel. PDV, frente de caixa.">
+<title>Passa a Régua</title>
+<meta name="claude:search" content="Protótipo de sistema de gestão para food truck, lanchonete e loja pequena, em português. Lança pedidos, abre e fecha mesas e comandas, registra a forma de pagamento e simula a nota fiscal. O cardápio é editado direto na lista e cada loja põe nome, logo, foto, cor e fotos dos produtos. Visual neutro e claro. PDV, frente de caixa, comanda.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -197,6 +197,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
 <script>
 {
+const SISTEMA = 'Passa a Régua';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const din = c => (c / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
