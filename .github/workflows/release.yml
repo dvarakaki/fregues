@@ -26,6 +26,9 @@ jobs:
       - name: Check that the program version matches the tag
         run: grep -F "<Version>${TAG#v}</Version>" desktop/Fregues.csproj
       - run: dotnet build desktop -c Release
+      - name: Build the installer
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" desktop\instalador.iss'
       - name: Publish the release
         run: |
           node scripts/release-notes.mjs "$TAG" > notes.md
