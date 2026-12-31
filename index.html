@@ -251,6 +251,14 @@ const lojaNova = () => ({nome:'Minha loja', logo:'', capa:'', cor:'', mesas:8, z
   local:null, abre:'18:00', fecha:'23:00', vira:4, mei:false, datas:[],
   pags:[['pix','Pix','pix'],['dinheiro','Dinheiro','dinheiro'],['debito','Débito','cartao'],['credito','Crédito','cartao'],['vale','Vale-refeição','vale']].map(([id, nome, i]) => ({id, nome, i, on:true}))});
 
+/* cédulas e moedas do real, em centavos: [valor, cor, cor do texto ou da borda, largura da borda] */
+const CED = [[20000,'#5f6368'],[10000,'#1f6f8f'],[5000,'#8f5a1e'],[2000,'#f0c23b','#26200f'],[1000,'#b23a3a'],[500,'#6f4a98'],[200,'#2f5fa3']];
+const MOE = [[100,'#d5d7da','#d2a93c',6],[50,'#d5d7da','#9a9da3'],[25,'#dcb548','#a8842a'],[10,'#dcb548','#a8842a'],[5,'#d0885a','#96582f'],[1,'#d0885a','#96582f']];
+const VALE = [...CED, ...MOE].map(x => x[0]);
+const nomeVal = v => v >= 200 ? 'R$ ' + v / 100 : v === 100 ? 'R$ 1' : v === 1 ? '1 centavo' : v + ' centavos';
+const somaCont = (c, l = VALE) => l.reduce((s, v) => s + v * (+c?.[v] || 0), 0);
+const quebra = t => { const c = {}; for (const v of VALE.slice(1)) { const n = Math.floor(t / v); if (n) { c[v] = n; t -= n * v; } } return c; };
+
 /* ---------- dados ---------- */
 function exemplo() {
   const prod = [
