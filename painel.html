@@ -108,7 +108,7 @@ function le() {
   /* ao abrir, o que já estava pronto aparece sem tocar de novo */
   if (visto !== null) for (const c of com.filter(c => c.status === 'pronta' && c.cham > visto).sort((a, b) => a.cham - b.cham)) { fila = fila.filter(i => i !== c.id); fila.push(c.id); }
   visto = Math.max(visto ?? 0, max);
-  desenha(); proxima();
+  desenha(); proxima(); midias();
 }
 
 /* ---------- desenhar ---------- */
@@ -130,15 +130,48 @@ function desenha() {
   cor();
   const nl = loja.nome || 'Minha loja'; $('#marca').innerHTML = $('#marca2').innerHTML = `${loja.logo ? `<img src="${esc(loja.logo)}" alt="">` : ''}<span>${esc(nl)}</span>`; document.title = 'Painel de senhas: ' + nl;
   const ok = com.filter(c => c.status === 'pronta').sort((a, b) => (b.cham || 0) - (a.cham || 0) || b.em - a.em), prep = com.filter(c => c.status !== 'pronta').sort((a, b) => a.em - b.em);
+  const b = document.body.classList, desc = mostrando && !chamando, faixa = desc && loja.pnModo !== 'lado';
+  b.toggle('midia', desc); b.toggle('cheia', faixa); $('#midia').className = loja.pnEncaixe === 'inteira' ? 'inteira' : '';
+  $('#recado').hidden = !loja.pnRecado?.trim(); $('#recado').textContent = loja.pnRecado || '';
   /* enquanto uma senha está sendo chamada, as seguintes esperam a vez fora da tela grande */
   const at = ok.find(c => c.id === foco) || ok.find(c => !fila.includes(c.id)) || ok[0], ch = $('#chama');
   ch.className = at ? '' : 'vazio';
   const novo = at ? `<h1>${esc(loja.pnTitulo?.trim() || 'Senha')}</h1><p class="n" style="--len:${Math.max(2, String(at.senha).length)};--resto:${nome(at) ? 24 : 11}">${esc(at.senha)}</p>${nome(at) ? `<p class="nome">${esc(nome(at))}</p>` : ''}<p class="onde">${esc(onde(at))}</p>` : `<h1>${esc(loja.pnVazio?.trim() || 'Aguarde a sua senha')}</h1><p>Quando o pedido ficar pronto, o número aparece aqui.</p>`;
   if (novo !== tela) ch.innerHTML = tela = novo;
   const li = c => `<li><b>${esc(c.senha)}</b>${nome(c) ? `<span>${esc(nome(c))}</span>` : ''}</li>`, l = $('#lista');
-  const menosOk = caixa($('#prontos'), 'Podem retirar', ok.filter(c => c !== at), li), menosPrep = caixa($('#preparo'), 'Em preparo', loja.painelPreparo === false ? [] : prep, c => `<li><b>${esc(c.senha)}</b></li>`);
-  document.body.classList.toggle('so', !menosOk && !menosPrep);
-  for (let i = 0; i < 400 && l.scrollHeight > l.clientHeight + 1; i++) if (!menosPrep?.() && !menosOk?.()) break;
+  const menosOk = caixa($('#prontos'), 'Podem retirar', desc ? ok : ok.filter(c => c !== at), li), menosPrep = caixa($('#preparo'), 'Em preparo', loja.painelPreparo === false || faixa ? [] : prep, c => `<li><b>${esc(c.senha)}</b></li>`);
+  b.toggle('so', !menosOk && !menosPrep);
+  const sobra = () => { if (!faixa) return l.scrollHeight > l.clientHeight + 1; const u = $('#prontos ul'); return u && u.scrollWidth > u.clientWidth + 1; };
+  for (let i = 0; i < 400 && sobra(); i++) if (!menosPrep?.() && !menosOk?.()) break;
+  const v = $('#midia .on'); if (v?.tagName === 'VIDEO') { if (!desc) v.pause(); else if (v.paused && !v.ended) roda(v); }
+}
+
+/* ---------- fotos e vídeos: os arquivos ficam no IndexedDB deste navegador ---------- */
+let mostrando = false, pos = -1, assina = '', giro = 0, proxMidia, banco;
+const urls = new Map(), lm = () => Array.isArray(loja.pnMidia) ? loja.pnMidia : [];
+const abre = () => banco ||= new Promise((ok, no) => { const r = indexedDB.open('food-truck-midia', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => ok(r.result); r.onerror = () => { banco = null; no(r.error); }; });
+const arquivo = async id => { try { const d = await abre(); return await new Promise((ok, no) => { const r = d.transaction('m').objectStore('m').get(id); r.onsuccess = () => ok(r.result); r.onerror = no; }); } catch {} };
+async function endereco(id) { if (!urls.has(id)) { const b = await arquivo(id); if (!b) return; if (!urls.has(id)) urls.set(id, URL.createObjectURL(b)); } return urls.get(id); }
+/* vídeo com som só depois do toque na tela; sem isso o navegador não deixa tocar */
+const roda = v => { v.muted = PREVIA || !loja.pnAudio || !audio; return v.play().catch(() => { v.muted = true; return v.play().catch(() => {}); }); };
+function midias() {
+  const ids = lm().map(m => m.id), a = ids.join(); if (a === assina) { const v = $('#midia video.on'); if (v) v.muted = PREVIA || !loja.pnAudio || !audio; return; }
+  const antes = assina.split(','), nova = assina || PREVIA ? ids.findIndex(i => !antes.includes(i)) : -1; assina = a;
+  for (const [id, u] of urls) if (!ids.includes(id)) { URL.revokeObjectURL(u); urls.delete(id); }
+  pos = nova >= 0 && antes[0] ? nova - 1 : -1; passa();
+}
+const pronto = (el, ev) => new Promise(r => { const t = setTimeout(() => r(false), 15000), f = ok => () => { clearTimeout(t); r(ok); }; el.addEventListener(ev, f(true), {once:true}); el.addEventListener('error', f(false), {once:true}); });
+async function passa() {
+  const eu = ++giro, l = lm(), cx = $('#midia'); clearTimeout(proxMidia);
+  for (let i = 0; i < l.length; i++) {
+    pos = (pos + 1) % l.length; const m = l[pos], u = await endereco(m.id); if (eu !== giro) return; if (!u) continue;
+    const v = m.tipo === 'video', el = document.createElement(v ? 'video' : 'img'); if (v) { el.muted = true; el.playsInline = true; el.preload = 'auto'; el.loop = l.length === 1; } else el.alt = '';
+    const ok = pronto(el, v ? 'loadeddata' : 'load'); el.src = u; if (!await ok) { if (eu !== giro) return; continue; } if (eu !== giro) return;
+    const velhos = [...cx.children]; cx.append(el); void el.offsetWidth; velhos.forEach(x => { x.classList.remove('on'); x.pause?.(); }); el.classList.add('on'); setTimeout(() => velhos.forEach(x => x.remove()), 600);
+    if (v) { el.onended = passa; el.onerror = passa; } else if (l.length > 1) proxMidia = setTimeout(passa, n0(loja.pnSeg, 8, 3, 60) * 1000);
+    mostrando = true; return desenha();
+  }
+  cx.replaceChildren(); mostrando = false; desenha();
 }
 
 /* ---------- chamar ---------- */
