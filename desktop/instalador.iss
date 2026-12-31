@@ -58,6 +58,9 @@ ptbr.FinishedHeadingLabel=Tudo pronto
 ptbr.ConfirmUninstall=Remover o Freguês deste computador?%n%nOs dados da loja continuam guardados, para o caso de instalar de novo.
 
 [CustomMessages]
+ptbr.Atualizar=Atualizar o Freguês
+ptbr.Atualiza=A versão {#Versao} vai entrar no lugar da que está instalada.%n%nSeus produtos, vendas e ajustes continuam como estão.
+ptbr.BotaoAtualizar=&Atualizar
 ptbr.NaMesa=O Freguês está na área de trabalho e no Menu Iniciar.
 ptbr.NoMenu=O Freguês está no Menu Iniciar.
 ptbr.Abrir=Abrir o Freguês agora
@@ -79,6 +82,11 @@ Filename: "{app}\Fregues.exe"; Description: "{cm:Abrir}"; Flags: nowait postinst
 var
   Atalho: TNewCheckBox;
 
+function JaInstalado: Boolean;
+begin
+  Result := RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#StringChange(SetupSetting("AppId"), "{{", "{")}_is1');
+end;
+
 procedure Titulo(L: TNewStaticText);
 begin
   L.Font.Name := 'Segoe UI Semibold';
@@ -98,13 +106,18 @@ begin
   Titulo(WizardForm.WelcomeLabel1);
   WizardForm.WelcomeLabel1.SetBounds(Esquerda, Alto, Largura, ScaleY(40));
   WizardForm.WelcomeLabel2.SetBounds(Esquerda, Alto + ScaleY(48), Largura, ScaleY(110));
+  if JaInstalado then begin
+    WizardForm.WelcomeLabel1.Caption := CustomMessage('Atualizar');
+    WizardForm.WelcomeLabel2.Caption := CustomMessage('Atualiza');
+  end;
 
   { a escolha do atalho fica na primeira tela, em vez de ter uma tela só para ela }
   Atalho := TNewCheckBox.Create(WizardForm);
   Atalho.Parent := WizardForm.WelcomePage;
   Atalho.SetBounds(Esquerda, Alto + ScaleY(168), Largura, ScaleY(22));
   Atalho.Caption := CustomMessage('CreateDesktopIcon');
-  Atalho.Checked := True;
+  Atalho.Checked := not JaInstalado or FileExists(ExpandConstant('{autodesktop}\Freguês.lnk'));
+  Atalho.Visible := not (JaInstalado and Atalho.Checked);
 
   WizardForm.MainPanel.SetBounds(Esquerda, Alto - ScaleY(8), Largura, ScaleY(84));
   Titulo(WizardForm.PageNameLabel);
@@ -138,6 +151,7 @@ var
 begin
   if CurPageID = wpWelcome then begin
     WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+    if JaInstalado then WizardForm.NextButton.Caption := CustomMessage('BotaoAtualizar');
     WizardForm.ActiveControl := WizardForm.NextButton;
   end;
   { o Inno arruma esta tela sozinho ao abrir, então ela só pode ser ajustada agora }
