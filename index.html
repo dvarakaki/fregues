@@ -387,7 +387,7 @@ const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] ||
 const inicio = (t, v = +db.loja.vira) => { const d = new Date(t - v * 36e5); d.setHours(v, 0, 0, 0); return d.getTime(); };
 const maisDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 const AZUL = '#2140c4', CORES = [['', 'Padrão'],['#1c1f27','Preto'],['#0b6e99','Azul-petróleo'],['#0f766e','Verde-água'],['#15803d','Verde'],['#c2410c','Laranja'],['#b91c1c','Vermelho'],['#be185d','Rosa'],['#6d28d9','Roxo']];
-const lojaNova = () => ({nome:'Minha loja', logo:'', capa:'', cor:'', mesas:8, zera:true, notaSempre:false, cnpj:'', ie:'', end:'',
+const lojaNova = () => ({nome:'Minha loja', logo:'', capa:'', cor:'', mesas:8, zera:true, painelNome:true, painelSom:true, painelVoz:true, painelPreparo:true, notaSempre:false, cnpj:'', ie:'', end:'',
   local:null, abre:'18:00', fecha:'23:00', vira:4, mei:false, datas:[],
   pags:[['pix','Pix','pix'],['dinheiro','Dinheiro','dinheiro'],['debito','Débito','cartao'],['credito','Crédito','cartao'],['vale','Vale-refeição','vale']].map(([id, nome, i]) => ({id, nome, i, on:true}))});
 
