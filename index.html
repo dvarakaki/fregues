@@ -45,21 +45,28 @@ main{padding:24px clamp(16px,2.5vw,32px) 48px;outline:0;max-width:1320px;width:1
 .topo{margin-bottom:16px}
 .capa{display:block;width:100%;height:clamp(96px,14vw,170px);object-fit:cover;border-radius:10px;margin-bottom:20px}
 
-/* topo */
-header{background:var(--band);color:var(--on-band)}
-header .top{display:flex;align-items:center;gap:12px 24px;padding-block:12px}
-header .name{font:800 26px/1 var(--head);text-decoration:none;flex:1}
-nav{display:flex;gap:4px}
-nav a{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:600}
-nav a:hover{background:rgb(255 255 255/.35)}
-nav a[aria-current]{background:var(--on-band);color:#fff}
-header .b:not(.dark){background:#fff;border-color:#fff;color:var(--on-band)}
-header :focus-visible{outline-color:#231712}
-.lead{padding-block:12px 22px}
-.toldo{height:30px;background:repeating-linear-gradient(90deg,#c4201a 0 30px,#fff 30px 60px);
-  -webkit-mask:linear-gradient(#000 0 0) 0 0/100% 15px no-repeat,radial-gradient(circle at 15px 0,#000 14.5px,#0000 15px) 0 15px/30px 15px repeat-x;
-  mask:linear-gradient(#000 0 0) 0 0/100% 15px no-repeat,radial-gradient(circle at 15px 0,#000 14.5px,#0000 15px) 0 15px/30px 15px repeat-x}
-main{padding-block:20px 48px;outline:0}
+/* pedidos */
+.mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-bottom:16px}
+.mesas button{min-height:58px;border:1px solid var(--line);border-radius:8px;background:none;padding:4px;line-height:1.2;font-size:14px;color:var(--soft)}
+.mesas b{display:block;font-size:18px;color:var(--ink)}
+.mesas .cheia{background:var(--card);border-color:var(--ink);color:var(--ink)}
+.mesas [aria-pressed=true],.mesas [aria-pressed=true] b{background:var(--ac);color:var(--on)}
+.mesas button:hover{border-color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:4px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.seg [aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,256px),1fr));gap:12px;margin-top:16px}
+.ped{padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
+.ped:hover{border-color:var(--soft)}
+.ped .n{font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.ped h2 a{text-decoration:none}.ped h2 a::after{content:"";position:absolute;inset:0;border-radius:10px}
+.ped h2 a:focus-visible{outline:0}.ped h2 a:focus-visible::after{outline:3px solid #3b82f6}
+.ped .b{position:relative;z-index:1;flex:1}
+.ped ul{list-style:none;margin:0;padding:0;flex:1;font-size:15px}.ped em{color:var(--soft);font-size:14px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tot b{font-size:22px}
+.st{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;font-weight:600;font-size:14px;background:var(--wait-bg);color:var(--wait);white-space:nowrap}
+.st.ok{background:var(--ok-bg);color:var(--ok)}.st.off{background:var(--fill);color:var(--ink)}.st svg{width:15px;height:15px}
+.vazio{text-align:center;padding:40px 16px;display:grid;gap:10px;justify-items:center;border:1px dashed var(--line);border-radius:10px;margin-top:16px}
 
 /* mesas */
 .mesas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:16px}
