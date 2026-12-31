@@ -187,7 +187,7 @@ textarea{resize:vertical;min-height:76px}
 .cham ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
 .cham li{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:12px;background:var(--wait-bg);color:var(--wait)}.cham .ok li{background:var(--ok-bg);color:var(--ok)}
 .cham li a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;text-decoration:none}.cham li a:hover strong{text-decoration:underline}
-.cham .row{flex-wrap:nowrap}.cham li a>b{flex:none;padding-right:1px;font-size:36px;font-weight:800;font-stretch:78%;letter-spacing:-.02em;line-height:1}.cham li a>span{min-width:0;display:grid}.cham li strong{color:var(--ink);line-height:1.25;overflow-wrap:anywhere}.cham li small{font-size:14px}
+.cham .row{flex-wrap:nowrap}.cham ul.ok{grid-template-columns:minmax(0,1fr)}.cham li a>b{flex:none;padding-right:1px;font-size:36px;font-weight:800;font-stretch:78%;letter-spacing:-.02em;line-height:1}.cham li a>span{min-width:0;display:grid}.cham li strong{color:var(--ink);line-height:1.25;overflow-wrap:anywhere}.cham li small{font-size:14px}
 .cham li .b{border-color:transparent;padding-inline:14px}
 .news{list-style:none;margin:-8px 0 -6px;padding:0}.news li+li{border-top:1px solid var(--line)}
 .news a{display:grid;grid-template-columns:104px minmax(0,1fr) 18px;gap:2px 12px;padding:12px 0;text-decoration:none;align-items:baseline}.news strong{font-weight:600;line-height:1.35}.news a:hover strong{text-decoration:underline}
@@ -319,7 +319,8 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
   .dias>div{grid-template-columns:minmax(0,1fr) 24px 84px 78px}
   .news a{grid-template-columns:minmax(0,1fr) 18px}.news a>:is(.tema,strong,.small){grid-column:1}.news svg{grid-area:1/2}
 }
-@media(max-width:350px){.cham .row{flex-wrap:wrap}.ct{grid-template-columns:60px auto minmax(0,1fr);gap:2px 5px}.ced img{width:60px}.ct .step input{width:34px}.ct>b{font-size:14px}}
+@media(max-width:600px){.cham .row .lk{display:none}.cham .ok li{flex-wrap:wrap}.cham .ok li a{flex:1 0 100%}.cham .ok li .b{flex:1}}
+@media(max-width:350px){.cham li{flex-wrap:wrap}.cham li a{flex:1 0 100%}.cham li .b{flex:1}.mesas{grid-template-columns:repeat(4,minmax(0,1fr))}.ct{grid-template-columns:60px auto minmax(0,1fr);gap:2px 5px}.ced img{width:60px}.ct .step input{width:34px}.ct>b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -719,9 +720,9 @@ const abrePainel = (cls = 'lk') => `<a class="${cls}" href="painel.html" target=
 function cartaoChamadas() {
   const l = db.com.filter(c => c.itens.length).sort((a, b) => a.em - b.em), ok = l.filter(c => c.status === 'pronta'), fila = l.filter(c => c.status !== 'pronta');
   const li = (c, bt) => `<li><a href="#pedido-${c.id}"><b>${c.senha}</b><span><strong>${esc(quem(c))}</strong><small>${lugar(c.mesa)}, <span data-t="${c.em}">${faz(c.em)}</span>${c.pago ? ', pago' : ''}</small></span></a>${bt}</li>`, mais = (n, t) => n > 0 ? `<p class="soft small">E mais ${n} ${t}.</p>` : '';
-  return `<section class="caixa cham"><div class="row fim"><h2>Próximas chamadas</h2><a class="lk" href="#pedidos">Ver pedidos${ic('vai')}</a></div>
+  return `<section class="caixa cham"><div class="row fim"><h2>Próximas chamadas</h2>${abrePainel()}</div>
     ${!l.length ? `<p class="soft">Ninguém esperando. O próximo pedido aparece aqui.</p><button class="b go" data-a="novo" style="justify-self:start">${ic('mais')}Novo pedido</button>` : `
-    <div><h3>${ic('ok')}Pode chamar</h3>${ok.length ? `<ul class="ok">${ok.slice(0, 6).map(c => li(c, c.pago ? `<button class="b" data-a="entregue" data-i="${c.id}">Entregue</button>` : `<button class="b" data-a="cobrar" data-i="${c.id}">Cobrar</button>`)).join('')}</ul>${mais(ok.length - 6, 'para chamar')}` : '<p class="soft">Nenhum pronto ainda.</p>'}</div>
+    <div><h3>${ic('ok')}Pode chamar</h3>${ok.length ? `<ul class="ok">${ok.slice(0, 6).map(c => li(c, btChama(c) + (c.pago ? `<button class="b" data-a="entregue" data-i="${c.id}">Entregue</button>` : `<button class="b" data-a="cobrar" data-i="${c.id}">Cobrar</button>`))).join('')}</ul>${mais(ok.length - 6, 'para chamar')}` : '<p class="soft">Nenhum pronto ainda.</p>'}</div>
     ${fila.length ? `<div><h3>${ic('tempo')}Em preparo</h3><ul>${fila.slice(0, 4).map(c => li(c, `<button class="b" data-a="pronta" data-i="${c.id}">${ic('ok')}Pronto</button>`)).join('')}</ul>${mais(fila.length - 4, 'na fila')}</div>` : ''}`}</section>`;
 }
 
