@@ -764,7 +764,7 @@ const A = {
   ctMenos: v => { const n = (+ui.dlg.cont[v] || 0) - 1; poeCt(v, n > 0 ? n : ''); $('#ct-' + v).value = ui.dlg.cont[v] ?? ''; },
   modoCt: m => { const d = ui.dlg; if (m === 'total' && d.modo !== 'total' && somaCont(d.cont)) d.contado = num(somaCont(d.cont)); d.modo = m; d.err = null; janela(); },
   verCaixa: i => janela({j:'verCx', i:+i}),
-  reabre: () => { const c = db.caixas.pop(); db.caixa = {id:c.id, abriu:c.abriu, troco:c.troco}; janela(null); muda(); avisa('Caixa reaberto'); },
+  reabre: () => { const c = db.caixas.pop(); db.caixa = {id:c.id, abriu:c.abriu, troco:c.troco, rasc:c.cont}; janela(null); muda(); avisa('Caixa reaberto'); },
   trocaCid: () => { ui.cid = {q:'', res:null, msg:'', troca:true}; pintaTempo(); $('#cid')?.focus(); },
   voltaTempo: () => { ui.cid.troca = false; ui.cid.msg = ''; pintaTempo(); },
   tentaTempo: () => buscaTempo(),
