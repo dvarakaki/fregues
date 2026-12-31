@@ -759,7 +759,7 @@ async function poeSom(t) {
 }
 const troca2 = (id, d) => { const l = [...db.loja.pnMidia], i = l.findIndex(m => m.id === id), j = i + d; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; db.loja.pnMidia = l; salva(); pintaPn(); (document.querySelector(`[data-a="${d < 0 ? 'pnSobe' : 'pnDesce'}"][data-i="${id}"]:not(:disabled)`) || document.querySelector(`[data-a="${d < 0 ? 'pnDesce' : 'pnSobe'}"][data-i="${id}"]`))?.focus(); };
 /* arquivo que ninguém usa mais sai do aparelho na próxima abertura; assim o Desfazer ainda funciona */
-setTimeout(async () => { try { const usa = new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id]); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
+if (!achado) setTimeout(async () => { try { const usa = new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id]); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
 
 /* ---------- cópia de segurança ---------- */
 /* 2026-12-31 é a cópia do dia; 2026-12-31_140533_antes foi feita antes de trocar ou apagar tudo */
