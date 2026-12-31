@@ -2,6 +2,16 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.0] - 2026-12-31
+
+**Pronto para usar**
+
+- O programa de Windows começa vazio, com os primeiros passos na tela inicial; os exemplos ficam só na demonstração
+- Zerar vendas e pedidos de teste sem perder o cardápio
+- Janela sem a barra branca em cima: as telas vão até o topo, na cor da loja, com os botões de minimizar, maximizar e fechar dentro do sistema
+- O painel de senhas também ficou sem a barra
+- Se os dados estragarem e não houver cópia, o programa abre vazio, e não com exemplos
+
 ## [0.16.0] - 2026-12-31
 
 **Instalador**
