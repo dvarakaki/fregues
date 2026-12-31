@@ -34,7 +34,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .neg,.conta-l dd.neg,.conta-l .fecha dd.neg{color:var(--bad)}
 
 /* a régua: a linha que separa a conta do total */
-.regua,.tot,.pagar,.conta-l .fecha,.total{--m:var(--borda);background-image:linear-gradient(var(--m) 0 0),repeating-linear-gradient(90deg,var(--m) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,var(--m) 0 1px,transparent 1px 8px);background-size:100% 1px,100% 9px,100% 5px;background-repeat:no-repeat}
+.regua,.tot,.pagar,.conta-l .fecha{--m:var(--borda);background-image:linear-gradient(var(--m) 0 0),repeating-linear-gradient(90deg,var(--m) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,var(--m) 0 1px,transparent 1px 8px);background-size:100% 1px,100% 9px,100% 5px;background-repeat:no-repeat}
 
 /* botões */
 .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 16px;border:1px solid var(--borda);border-radius:var(--rc);background:var(--card);font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;transition:background var(--vai),border-color var(--vai),scale var(--vai)}
@@ -232,15 +232,6 @@ button.lk{border:0;background:none;padding:0;cursor:pointer}button.lk:disabled{c
 @container (max-width:160px){.gv li>div{flex-wrap:wrap;justify-content:center;gap:2px;padding:0 6px 8px}.gv strong{flex:1 0 100%;text-align:center}.gv li:not(.tem)>div .b{display:none}}
 .dia.um{grid-template-columns:minmax(0,1fr)}
 
-/* contagem de cédulas e moedas */
-dialog:has(.cont){width:min(940px,calc(100vw - 24px))}
-.cont{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
-.cont section{display:grid;align-content:start}.cont h3{display:flex;justify-content:space-between;gap:8px;padding-bottom:6px}.cont h3 span{font-weight:500;color:var(--soft)}
-.ct{display:grid;grid-template-columns:104px 54px auto minmax(0,1fr);gap:10px;align-items:center;min-height:58px;border-top:1px solid var(--line)}
-.ct .step input{width:50px;min-height:44px;text-align:center;padding-inline:2px;font-weight:650;border-color:transparent;background:none}.ct .step input:focus{background:var(--card)}.ct>b{text-align:right;font-weight:600;white-space:nowrap}.ct>b.nada{color:var(--soft);font-weight:450}
-.ced img{display:block;height:44px;width:auto;max-width:none;border-radius:3px;box-shadow:0 0 0 1px rgb(10 12 18/.14),0 1px 3px rgb(10 12 18/.2)}
-.moe{display:grid;place-items:center}.moe img{border-radius:50%;box-shadow:0 1px 3px rgb(10 12 18/.35)}.ct .vl{font-weight:650;white-space:nowrap}
-.total{position:sticky;bottom:0;background-color:var(--card);margin:0 -24px -24px;padding:18px 24px 24px;display:grid;gap:10px}.total .row{justify-content:space-between}.total .big{font-size:32px}
 .feito{display:grid;gap:4px;margin:0;padding:0 0 8px;list-style:none}.feito li{display:flex;justify-content:space-between;gap:12px}
 
 /* caixa e lucro */
@@ -319,7 +310,6 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
   .lista.e .sem{grid-area:1/1}.lista.e strong{grid-area:1/1/2/-1;padding:0 128px 0 60px}.lista.e .selo{grid-area:1/2/2/-1;justify-self:end}.lista.e>div>.b{align-self:end;min-height:46px;padding-inline:8px}
   .lista.e .mini>span:first-child{position:static;width:auto;height:auto;clip-path:none}
 }
-@media(max-width:900px){.ct{grid-template-columns:88px auto minmax(0,1fr);gap:2px 8px;padding:7px 0}.ct>:is(.ced,.moe){grid-area:1/1}.ct>.vl{grid-area:2/1;font-size:13px;text-align:center;line-height:1.2}.ct>:is(.step,b){grid-row:1/3}.ced img{height:auto;width:88px}.ct>b{font-size:15px}}
 @media(max-width:800px){
   body{display:block;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px))}
   #lado{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}
@@ -339,8 +329,6 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
 }
 @media(max-width:600px){
   .topo>.seg,.row>.seg.grow{display:flex;width:100%}.topo>.seg button,.row>.seg.grow button{flex:1;padding-inline:6px}
-  .cont{grid-template-columns:minmax(0,1fr)}
-  .total{gap:8px;padding:14px 20px 16px;margin:0 -20px -20px}.total .big{font-size:25px}.total .row{align-items:end;gap:0 12px}
   dialog form,dialog .dl{padding:16px 20px 20px}
   .vitrine .f{order:1;flex-basis:100%;padding:0}
   .lista.p>div{padding-inline:14px;column-gap:8px}.lista.p .din input[type=text]{padding-inline:32px 2px!important}.din span{left:9px}
@@ -356,7 +344,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
 @media(max-width:800px){.ab-ir{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:700px){.gv{grid-template-columns:repeat(2,minmax(0,1fr))}.gv.m{grid-template-columns:repeat(3,minmax(0,1fr))}.gv .ft{height:92px}}
 @media(max-width:480px){.mid li{flex-wrap:wrap}.mid li>span{flex-basis:140px}.mid li>div{margin-left:auto}}
-@media(max-width:350px){.cham li{flex-wrap:wrap}.cham li a{flex:1 0 100%}.cham li .b{flex:1}.mesas{grid-template-columns:repeat(4,minmax(0,1fr))}.ct{grid-template-columns:60px auto minmax(0,1fr);gap:2px 5px}.ced img{width:60px}.ct .step input{width:34px}.ct>b{font-size:14px}}
+@media(max-width:350px){.cham li{flex-wrap:wrap}.cham li a{flex:1 0 100%}.cham li .b{flex:1}.mesas{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1115,9 +1103,6 @@ const A = {
   abMais: v => poeAb(v, (+contagemAtual().cont[v] || 0) + 1), abMenos: v => poeAb(v, (+contagemAtual().cont[v] || 0) - 1),
   abBase: v => poeConta({base:+v, cont:{}}), abLimpa: () => { poeConta({base:null, cont:{}}); $('#ab-tot').focus(); },
   abreIgual: () => abreCom(ultCaixa().troco),
-  ctMais: v => { poeCt(v, (+ui.dlg.cont[v] || 0) + 1); $('#ct-' + v).value = ui.dlg.cont[v]; },
-  ctMenos: v => { const n = (+ui.dlg.cont[v] || 0) - 1; poeCt(v, n > 0 ? n : ''); $('#ct-' + v).value = ui.dlg.cont[v] ?? ''; },
-  modoCt: m => { const d = ui.dlg; if (m === 'total' && d.modo !== 'total' && somaCont(d.cont)) d.contado = num(somaCont(d.cont)); d.modo = m; d.err = null; janela(); },
   verCaixa: i => janela({j:'verCx', i:+i}),
   reabre: () => { const c = db.caixas.pop(); db.caixa = {id:c.id, abriu:c.abriu, troco:c.troco, conta:{base:c.cont ? c.base ?? null : c.contado, cont:{...c.cont}}}; janela(null); muda(); avisa('Caixa reaberto'); },
   trocaCid: () => { ui.cid = {q:'', res:null, msg:'', troca:true}; pintaTempo(); $('#cid')?.focus(); },
@@ -1135,7 +1120,6 @@ const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = 
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
 const inteiro = t => /^\d{1,5}$/.test(String(t).trim()) ? +t : NaN;
 const valorOuNada = t => { const c = cent(t ?? ''); return isNaN(c) ? null : c; };
-const semCt = (d, v) => { if (!isNaN(v)) return false; d.err = d.modo === 'total' ? {contado:'Digite o total, ou 0 se não tem nada.'} : {ct:'Digite quantas tem de cada valor. Se não tem dinheiro, ponha 0 em qualquer uma.'}; janela(); return true; };
 const abreCom = v => {
   const id = db.prox++, antes = ui.ab; db.caixa = {id, abriu:Date.now(), troco:v}; ui.ab = {base:0, cont:{}}; if (location.hash === '#fechar') history.replaceState(null, '', '#caixa'); muda(); scrollTo(0, 0);
   avisa(v ? 'Caixa aberto com ' + din(v) : 'Caixa aberto sem troco', () => { if (db.caixa?.id === id && !db.vendas.some(x => x.cx === id) && !db.movs.some(x => x.cx === id)) { db.caixa = null; ui.ab = antes; } });
@@ -1193,11 +1177,9 @@ document.addEventListener('input', e => {
   if (s.p === 'disp') { const p = pro(s.i); p.disp = v; t.nextElementSibling.textContent = v ? 'À venda' : 'Esgotado'; salva(); return; }
   if (t.id === 'ab-tot') { t.value = v.replace(/[^\d,.]/g, ''); const n = cent(t.value); poeConta({base:isNaN(n) ? null : n, cont:{}}, true); return; }
   if (s.ab) { t.value = v.replace(/\D/g, ''); poeAb(s.ab, +t.value); return; }
-  if (s.ct) { t.value = v.replace(/\D/g, ''); poeCt(s.ct, t.value); return; }
   if (!s.f || !ui.dlg) return;
   if (s.f === 'cpf') t.value = v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(?=\d)/, '$1.').replace(/(\.\d{3})(?=\d)/, '$1.').replace(/(\.\d{3}\.\d{3})(?=\d)/, '$1-');
   ui.dlg[s.f] = t.type === 'checkbox' ? t.checked : t.value;
-  if (s.f === 'contado') pintaCt(ui.dlg);
   if (s.f === 'recebido') $('#troco').textContent = troco(ui.dlg);
   if ('re' in s) { ui.dlg.err = null; janela(); }
 });
@@ -1222,7 +1204,6 @@ document.addEventListener('focusout', e => { if (e.target.id === 'ab-tot') setTi
 document.addEventListener('keydown', e => {
   const t = e.target, digita = /INPUT|TEXTAREA|SELECT/.test(t.tagName);
   if (e.key === 'Enter' && t.dataset.ab) { e.preventDefault(); const l = [...document.querySelectorAll('[data-ab]')]; (l[l.indexOf(t) + 1] || $('#ab-go')).focus(); return; }
-  if (e.key === 'Enter' && t.dataset.ct) { e.preventDefault(); const l = [...document.querySelectorAll('[data-ct]')]; (l[l.indexOf(t) + 1] || $('#dlg .total .go')).focus(); return; }
   if (e.key === 'Enter' && t.dataset.p) { e.preventDefault(); const l = [...document.querySelectorAll(`[data-p="${t.dataset.p}"]`)], n = l[l.indexOf(t) + 1]; n ? n.focus() : t.blur(); return; }
   if (e.key === 'Enter' && t.id === 'busca' && rota().v === 'pedido') { e.preventDefault(); const p = ui.q.trim() && achados().find(x => x.disp); if (p) { A.add(p.id); ui.q = t.value = ''; $('#grade').innerHTML = grade(rota().c); } return; }
   if (digita || e.ctrlKey || e.metaKey || e.altKey || $('#dlg').open) return;
