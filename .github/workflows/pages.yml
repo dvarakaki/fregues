@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [index.html, painel.html, 'fontes/**', 'logo/**', 'docs/screenshots/**', .github/workflows/pages.yml]
+    paths: [index.html, painel.html, 'fontes/**', 'fotos/**', 'logo/**', 'docs/screenshots/**', .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p _site/logo _site/docs/screenshots
           cp index.html painel.html _site/
-          cp -r fontes _site/
+          cp -r fontes fotos _site/
           cp logo/*.svg _site/logo/
           cp docs/screenshots/* _site/docs/screenshots/
       - uses: actions/configure-pages@v6
