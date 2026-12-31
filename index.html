@@ -644,6 +644,32 @@ function pintaPn() {
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (rota().v === 'painel') pintaPn(); });
 const previa = m => $('#previa')?.contentWindow.postMessage(m, location.origin);
 
+/* vídeo não cabe no localStorage: os arquivos vão para o IndexedDB e aqui fica só a lista */
+let banco; const abreBanco = () => banco ||= new Promise((ok, no) => { const r = indexedDB.open('food-truck-midia', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => ok(r.result); r.onerror = () => { banco = null; no(r.error); }; });
+const noBanco = async f => { const d = await abreBanco(); return new Promise((ok, no) => { const x = d.transaction('m', 'readwrite'), r = f(x.objectStore('m')); x.oncomplete = () => ok(r.result); x.onerror = x.onabort = () => no(x.error); }); };
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const espEv = (el, ev, ms = 15000) => new Promise((ok, no) => { const r = setTimeout(no, ms); el.addEventListener(ev, () => { clearTimeout(r); ok(); }, {once:true}); el.addEventListener('error', () => { clearTimeout(r); no(); }, {once:true}); });
+function quadro(el, w, h, larg, alt, corta) {
+  const c = document.createElement('canvas'), k = corta ? Math.max(larg / w, alt / h) : Math.min(1, larg / w, alt / h); c.width = corta ? larg : Math.round(w * k); c.height = corta ? alt : Math.round(h * k);
+  c.getContext('2d').drawImage(el, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k); return c;
+}
+async function preparaMidia(a) {
+  const u = URL.createObjectURL(a), video = a.type.startsWith('video/');
+  try {
+    const el = document.createElement(video ? 'video' : 'img'); if (video) { el.muted = true; el.preload = 'auto'; el.playsInline = true; }
+    const ok = espEv(el, video ? 'loadeddata' : 'load'); el.src = u; await ok;
+    const w = video ? el.videoWidth : el.naturalWidth, h = video ? el.videoHeight : el.naturalHeight; if (!w || !h) throw 0;
+    if (video && el.duration > 2) { const p = espEv(el, 'seeked', 4000).catch(() => {}); el.currentTime = 1; await p; }
+    const mini = quadro(el, w, h, 128, 72, true).toDataURL('image/jpeg', .7);
+    /* foto grande encolhe para o tamanho de uma TV; GIF fica como está para não perder o movimento */
+    const blob = video || a.type === 'image/gif' || Math.max(w, h) <= 1920 && a.size < 8e5 ? a : await new Promise(r => quadro(el, w, h, 1920, 1920).toBlob(r, 'image/webp', .86));
+    return {mini, blob:blob || a, tipo:video ? 'video' : 'foto'};
+  } finally { URL.revokeObjectURL(u); }
+}
+async function guarda(blob) {
+  const e = await navigator.storage?.estimate?.().catch(() => null); if (e?.quota && blob.size > e.quota - e.usage) throw 'cheio';
+  const id = novoId(); await noBanco(m => m.put(blob, id)); navigator.storage?.persist?.().catch(() => {}); return id;
+}
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
