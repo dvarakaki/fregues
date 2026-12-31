@@ -690,6 +690,10 @@ async function poeSom(t) {
   let id; try { id = await guarda(a); } catch { return avisa('Este aparelho não tem espaço para esse áudio.'); }
   Object.assign(db.loja, {pnMeu:{id, nome:a.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Meu áudio'}, pnSom:'meu'}); salva(); pintaPn(); previa({som:'meu'});
 }
+const troca2 = (id, d) => { const l = [...db.loja.pnMidia], i = l.findIndex(m => m.id === id), j = i + d; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; db.loja.pnMidia = l; salva(); pintaPn(); (document.querySelector(`[data-a="${d < 0 ? 'pnSobe' : 'pnDesce'}"][data-i="${id}"]:not(:disabled)`) || document.querySelector(`[data-a="${d < 0 ? 'pnDesce' : 'pnSobe'}"][data-i="${id}"]`))?.focus(); };
+/* arquivo que ninguém usa mais sai do aparelho na próxima abertura; assim o Desfazer ainda funciona */
+setTimeout(async () => { try { const usa = new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id]); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
+
 function telaVendas() {
   const zero = inicio(Date.now()), l = db.vendas.filter(v => ui.per === 'tudo' || v.em >= zero).sort((a, b) => b.em - a.em), tot = l.reduce((s, v) => s + v.total, 0);
   const junta = (a, f) => Object.entries(a.reduce((o, x) => { const [k, n] = f(x); o[k] = (o[k] || 0) + n; return o; }, Object.create(null))).sort((a, b) => b[1] - a[1]);
