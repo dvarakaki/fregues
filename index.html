@@ -573,7 +573,7 @@ async function foto(t) {
 /* ---------- ações ---------- */
 const cpfOk = s => { const n = s.replace(/\D/g, ''); if (!n) return true; if (n.length !== 11 || /^(\d)\1+$/.test(n)) return false; const dv = k => { let t = 0; for (let i = 0; i < k; i++) t += n[i] * (k + 1 - i); return t * 10 % 11 % 10; }; return dv(9) == n[9] && dv(10) == n[10]; };
 const notaNova = cpf => ({num:++db.nf, cpf, em:Date.now()});
-const proxSenha = () => { const h = new Date().toDateString(); if (db.loja.zera && db.dia !== h) db.senha = 0; db.dia = h; return ++db.senha; };
+const proxSenha = () => { const h = new Date(inicio(Date.now())).setHours(0, 0, 0, 0); if (Date.parse(db.dia) < h) { if (db.loja.zera) db.senha = 0; db.dia = new Date(h).toDateString(); } return ++db.senha; };
 const cobra = (l, titulo) => janela({j:'cobrar', ids:l.map(c => c.id), titulo, sub:l.map(c => esc(quem(c))).join(', '), total:l.reduce((s, c) => s + soma(c.itens), 0), pg:'', recebido:'', nota:db.loja.notaSempre, cpf:''});
 const limpaVazios = fica => { db.com = db.com.filter(c => { const sai = c !== fica && !c.itens.length && !c.nome && !c.mesa; if (sai && c.senha === db.senha) db.senha--; return !sai; }); };
 const tiraCom = c => { const k = db.com.indexOf(c); db.com.splice(k, 1); return () => db.com.splice(k, 0, c); };
