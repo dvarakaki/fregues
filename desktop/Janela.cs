@@ -18,7 +18,7 @@ class Janela : Form
     const string Endereco = "https://fregues.localhost/";
 
     static Task<CoreWebView2Environment>? motor;
-    readonly WebView2 web = new() { Dock = DockStyle.Fill };
+    protected readonly WebView2 web = new() { Dock = DockStyle.Fill };
     readonly string pagina;
     (FormWindowState estado, Rectangle lugar)? antes;
 
@@ -187,11 +187,33 @@ class Janela : Form
 sealed class JanelaLoja : Janela
 {
     JanelaPainel? painel;
+    bool fechando, salvo;
 
     public JanelaLoja() : base("index.html")
     {
         StartPosition = FormStartPosition.CenterScreen;
         WindowState = FormWindowState.Maximized;
+    }
+
+    /* a página grava logo depois de cada mudança; aqui só garante a última antes de sair */
+    protected override async void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.Cancel || salvo || web.CoreWebView2 is null || e.CloseReason is CloseReason.WindowsShutDown or CloseReason.ApplicationExitCall) return;
+        e.Cancel = true;
+        if (fechando) return;
+        fechando = true;
+        var deu = false;
+        try
+        {
+            var salva = web.CoreWebView2.ExecuteScriptAsync("window.salvaAgora ? salvaAgora() : true");
+            deu = await Task.WhenAny(salva, Task.Delay(15000)) == salva && await salva == "true";
+        }
+        catch (Exception erro) when (erro is InvalidOperationException or System.Runtime.InteropServices.COMException) { }
+        fechando = false;
+        if (!deu && MessageBox.Show(this, "Não consegui salvar as últimas mudanças. Confira se o computador tem espaço livre.\n\nFechar mesmo assim?", "Freguês", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        salvo = true;
+        Close();
     }
 
     protected override void AbrePagina(string pagina)
