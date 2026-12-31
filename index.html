@@ -168,6 +168,30 @@ const soma = it => it.reduce((s, i) => s + i.q * i.preco, 0), qtd = it => it.red
 const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const rota = () => { const h = location.hash.slice(1), m = h.match(/^comanda-(\d+)$/); return m && com(m[1]) ? {v:'comanda', c:com(m[1])} : {v:['cardapio','vendas'].includes(h) ? h : 'comandas'}; };
 
+/* ---------- telas ---------- */
+const status = c => c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronta</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`;
+
+function telaComandas() {
+  const abertas = db.com, naMesa = m => abertas.filter(c => c.mesa === m);
+  if (ui.mesa !== null && !naMesa(ui.mesa).length) ui.mesa = null;
+  const tile = (m) => { const l = naMesa(m); return `<button data-a="mesa" data-i="${m}" class="${l.length ? 'cheia' : ''}" aria-pressed="${ui.mesa === m}">${m ? 'Mesa' : 'Balcão'}<b>${m || l.length}</b>${m ? (l.length ? 'ocupada' : 'livre') : (l.length === 1 ? 'aberta' : 'abertas')}</button>`; };
+  const lead = `<div class="lead"><h1>Comandas abertas</h1><p>${plural(abertas.length, 'aberta', 'abertas')}, ${din(abertas.reduce((s, c) => s + soma(c.itens), 0))} a receber</p>
+    <div class="mesas"><button data-a="mesa" data-i="" aria-pressed="${ui.mesa === null}">Todas<b>${abertas.length}</b>abertas</button>${tile(0)}${Array.from({length:MESAS}, (_, i) => tile(i + 1)).join('')}</div></div>`;
+  let l = ui.mesa === null ? abertas : naMesa(ui.mesa);
+  const totMesa = l.reduce((s, c) => s + soma(c.itens), 0);
+  const seg = [['todas','Todas'],['preparo','Em preparo'],['pronta','Prontas']].map(([k, t]) => `<button data-a="st" data-i="${k}" aria-pressed="${ui.st === k}">${t} (${k === 'todas' ? l.length : l.filter(c => c.status === k).length})</button>`).join('');
+  const barraMesa = ui.mesa ? `<div class="row"><button class="b" data-a="abrir" data-i="${ui.mesa}">${ic('mais')}Outra comanda na mesa ${ui.mesa}</button><button class="b go" data-a="fecharMesa" ${totMesa ? '' : 'disabled'}>Fechar mesa ${ui.mesa}: ${din(totMesa)}</button></div>` : '';
+  if (ui.st !== 'todas') l = l.filter(c => c.status === ui.st);
+  return [lead, `<div class="row"><div class="seg grow" role="group" aria-label="Filtrar por situação">${seg}</div>${barraMesa}</div>
+    ${l.length ? `<div class="board">${l.map(c => `<div class="wrap"><article class="papel">
+      <div class="row" style="justify-content:space-between;align-items:start"><p class="senha"><small>Senha</small>${c.senha}</p>${status(c)}</div>
+      <div><h2><a href="#comanda-${c.id}">${esc(c.nome)}</a></h2><p class="soft">${lugar(c.mesa)}, <span data-t="${c.em}">${faz(c.em)}</span></p></div>
+      <ul class="lin">${c.itens.slice(0, 4).map(i => `<li><span>${i.q}x</span><span>${esc(i.nome)}${i.obs ? `<em>${esc(i.obs)}</em>` : ''}</span></li>`).join('') || '<li class="soft">Nenhum item lançado</li>'}${c.itens.length > 4 ? `<li class="soft">e mais ${c.itens.length - 4}</li>` : ''}</ul>
+      <p class="tot">Total<b>${din(soma(c.itens))}</b></p>
+      <div class="pe">${c.status === 'pronta' || !c.itens.length ? '' : `<button class="b" data-a="pronta" data-i="${c.id}">${ic('ok')}Pronta</button>`}<button class="b ${c.status === 'pronta' ? 'go' : ''}" data-a="fechar" data-i="${c.id}" ${c.itens.length ? '' : 'disabled'}>Fechar</button></div>
+    </article></div>`).join('')}</div>` : `<div class="vazio"><h2>Nenhuma comanda aqui</h2><p class="soft">Abra uma comanda ou escolha outro filtro.</p><button class="b go" data-a="abrir">${ic('mais')}Abrir comanda</button></div>`}`];
+}
+
 }
 </script>
 </body>
