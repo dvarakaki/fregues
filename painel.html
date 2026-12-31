@@ -89,11 +89,14 @@ body.midia.cheia #topo{order:1}body.midia.cheia #marca2,body.midia.cheia #prepar
 
 <script>
 {
-const CH = 'food-truck-v1', ESPERA = 6000;
+const CH = 'food-truck-v1', PREVIA = new URLSearchParams(location.search).has('previa');
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const onde = c => c.mesa ? 'Mesa ' + c.mesa : 'Retire no balcão';
 let bruto = null, loja = {}, com = [], visto = null, foco = null, fila = [], chamando = false, audio = null, trava = null, tela = '';
+/* a prévia dentro do sistema usa pedidos de mentira, para sempre ter o que mostrar */
+const DEMO = [[12,'Marina',3,1],[11,'Rafael',0,1],[13,'João',2],[14,'',0],[15,'Bia',5]].map(([senha, nome, mesa, ok], i) => ({id:'d' + i, senha, nome, mesa, em:i, status:ok ? 'pronta' : 'preparo', itens:[1], cham:ok ? 2 - i : 0}));
+const n0 = (v, d, a, b) => { v = parseFloat(v); return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
 
 /* ---------- ler ---------- */
 function le() {
