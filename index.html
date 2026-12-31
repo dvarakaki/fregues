@@ -421,6 +421,23 @@ async function buscaTempo() {
   } catch { if (k === chave()) climaErro = true; }
   if (climaIndo === k) climaIndo = ''; pintaTempo();
 }
+/* o próximo período de trabalho, mesmo quando passa da meia-noite */
+function turno() {
+  const ag = Date.now(), em = (t, h) => { const [a, b] = h.split(':'), d = new Date(t); d.setHours(+a, +b, 0, 0); return d.getTime(); }, l = db.loja, abre = l.abre || '18:00', fecha = l.fecha || '23:00';
+  for (const n of [-1, 0, 1]) { const dia = maisDias(meiaNoite(), n), s = em(dia, abre); let e = em(dia, fecha); if (e <= s) e = maisDias(e, 1); if (ag < e) return {s, e, quando:ag >= s ? 'Agora' : n === 1 ? 'Amanhã' : 'Hoje'}; }
+}
+function leitura() {
+  if (!climaVale()) return null;
+  const t = turno(), de = new Date(Math.max(t.s, Date.now())).setMinutes(0, 0, 0), h = clima.h.filter(x => x[0] >= de && x[0] < t.e); if (!h.length) return null;
+  const hh = x => new Date(x[0]).getHours() + 'h', molha = h.filter(x => x[2] >= 50), mx = i => Math.round(Math.max(...h.map(x => x[i]))), frio = Math.round(Math.min(...h.map(x => x[1])));
+  const chuva = molha.length > 1 ? `chuva provável entre ${hh(molha[0])} e ${hh([molha.at(-1)[0] + 36e5])}` : molha.length ? `chuva provável por volta das ${hh(molha[0])}` : mx(2) >= 30 ? `pode chover, chance de até ${mx(2)}%` : 'sem chuva prevista no seu horário';
+  const dicas = []; if (mx(4) >= 50) dicas.push(`Vento de até ${mx(4)} km/h, cuidado com toldo e guarda-sol.`); if (mx(1) >= 30) dicas.push(`Calor de ${mx(1)}°, reforce a bebida gelada.`); else if (frio <= 14) dicas.push(`Frio de ${frio}°.`);
+  return {t, h, chuva, dicas};
+}
+function frase() {
+  const l = leitura(), d = datas().filter(x => ['hoje', 'amanhã'].includes(falta(x[0]))).slice(0, 2);
+  return [l && `${l.t.quando}, ${l.chuva}.`, ...(l ? l.dicas : []), ...d.map(x => `${x[1]} é ${falta(x[0])}.`)].filter(Boolean).join(' ');
+}
 
 function telaLoja() {
   const l = db.loja, cp = (k, r, a = '') => `<div class="f"><label for="l-${k}">${r}</label><input id="l-${k}" data-k="${k}" value="${esc(l[k])}" autocomplete="off" ${a}></div>`;
