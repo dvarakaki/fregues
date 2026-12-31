@@ -1247,7 +1247,7 @@ const A = {
   restauraJa: async () => { const c = copiaAberta, era = db; copiaAberta = null; janela(null); if (!c) return; avisa('Trocando os dados…');
     try { for (const [id, b] of c.midia) await noBanco(m => m.put(b, id)); } catch { return avisa('As fotos e os vídeos da cópia não couberam neste aparelho. Nada mudou.'); }
     db = arruma(c.d); db.copiaEm = c.em; antesDe = true; if (!salva()) { db = era; return; } tela(); avisa('Pronto, a cópia está no lugar', () => { db = era; }); },
-  zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.' + ficaCopia, b:'Voltar os exemplos', a:'zeraJa', i:''}),
+  zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou nesta demonstração será apagado.' + ficaCopia, b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { antesDe = true; db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limparVendas: () => janela({j:'conf', t:'Zerar vendas e pedidos?', p:'Apaga as vendas, os pedidos abertos, os caixas e as notas, e a senha volta para o 1. O cardápio, o estoque e os ajustes da loja ficam.' + ficaCopia, b:'Zerar', a:'zeraVendasJa', i:''}),
   zeraVendasJa: () => { antesDe = true; zeraVendas(); janela(null); salva(); vai('dia'); avisa('Pronto. Vendas e pedidos zerados.'); },
