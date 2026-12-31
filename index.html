@@ -394,6 +394,10 @@ const A = {
   cancelaMesmo: i => { const c = com(i), k = db.com.indexOf(c); db.com.splice(k, 1); janela(null); salva(); location.hash = 'comandas'; tela(); avisa(`Comanda ${c.senha} cancelada`, () => db.com.splice(k, 0, c)); },
   fechar: i => { const c = com(i); abreFechar([c], 'Fechar comanda ' + c.senha); },
   fecharMesa: () => abreFechar(db.com.filter(c => c.mesa === ui.mesa), 'Fechar mesa ' + ui.mesa),
+  novoProd: () => janela({j:'prod', nome:'', preco:'', cat:'', desc:'', disp:true, ncm:'', cfop:''}),
+  editProd: i => { const p = pro(i); janela({j:'prod', ...p, preco:(p.preco / 100).toFixed(2).replace('.', ',')}); },
+  delProd: i => janela({j:'conf', t:'Excluir produto?', p:`${esc(pro(i).nome)} sai do cardápio. Comandas e vendas já lançadas não mudam.`, b:'Excluir produto', a:'delMesmo', i}),
+  delMesmo: i => { const p = pro(i), k = db.prod.indexOf(p); db.prod.splice(k, 1); janela(null); muda(); avisa(p.nome + ' excluído', () => db.prod.splice(k, 0, p)); },
 };
 }
 </script>
