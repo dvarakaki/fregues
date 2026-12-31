@@ -709,7 +709,7 @@ async function poeMidia(t) {
     try { const p = await preparaMidia(a); let id; try { id = await guarda(p.blob); } catch { ruins.push(`${a.name}: não coube neste aparelho.`); continue; }
       db.loja.pnMidia = [...db.loja.pnMidia, {id, tipo:p.tipo, nome:a.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Sem nome', mini:p.mini}];
       if (salva()) n++; else { db.loja.pnMidia = db.loja.pnMidia.slice(0, -1); ruins.push(`${a.name}: não coube neste aparelho.`); }
-    } catch { ruins.push(`${a.name}: ${a.type.startsWith('video/') ? 'esse vídeo não toca neste navegador. Tente salvar de novo como MP4 comum.' : 'essa foto não abriu. Tente JPG ou PNG.'}`); }
+    } catch { ruins.push(`${a.name}: ${a.type.startsWith('video/') ? 'esse vídeo não toca aqui. Tente salvar de novo como MP4 comum.' : 'essa foto não abriu. Tente JPG ou PNG.'}`); }
     pintaPn();
   }
   st(ruins.join(' ')); if (n) avisa(n === 1 ? 'Já está no painel' : `${n} arquivos no painel`);
