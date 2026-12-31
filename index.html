@@ -526,13 +526,14 @@ function listaProd() {
     <label class="sw"><input type="checkbox" id="disp-${p.id}" data-p="disp" data-i="${p.id}" ${p.disp ? 'checked' : ''} aria-label="${esc(p.nome)} disponível"><span>${p.disp ? 'À venda' : 'Esgotado'}</span></label>
     <div class="ac"><button class="b ico nu" data-a="editProd" data-i="${p.id}" aria-label="Editar tudo de ${esc(p.nome)}">${ic('lapis')}</button><button class="b ico nu" data-a="dupProd" data-i="${p.id}" aria-label="Duplicar ${esc(p.nome)}">${ic('copia')}</button><button class="b ico nu del" data-a="delProd" data-i="${p.id}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : ''; }).join('');
 }
+const mini = p => p.foto ? `<span class="sem"><img src="${esc(p.foto)}" alt=""></span>` : `<span class="sem" aria-hidden="true">${esc((p.nome.trim()[0] || '').toUpperCase())}</span>`;
 const ABP = [['cardapio','Produtos'],['estoque','Estoque']];
 function listaEst() {
   const so = ui.fe === 'repor', l = so ? achados().filter(p => p.disp && pouco(p)) : achados();
   if (!l.length) return `<div class="vazio"><h2>${!db.prod.length ? 'Seu cardápio está vazio' : so && !ui.q ? 'Nada para repor' : 'Nenhum produto encontrado'}</h2><p class="soft">${!db.prod.length ? '<a href="#cardapio">Cadastre os produtos</a> e depois ponha a quantidade aqui.' : so && !ui.q ? 'Quando algum produto estiver acabando, ele aparece aqui.' : 'Confira o nome.'}</p></div>`;
-  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<h2 class="cat">${esc(k)}</h2><div class="caixa lista e">${g.map(p => `<div><div><strong>${esc(p.nome)}</strong><p id="se-${p.id}">${selo(p)}</p></div>
-    <label class="mini">Quantidade<input type="text" id="es-${p.id}" data-p="est" data-i="${p.id}" value="${temEst(p) ? Math.max(0, livre(p)) : ''}" placeholder="não conta" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Quantidade de ${esc(p.nome)}"></label>
-    <label class="mini">Avisar com<input type="text" id="mi-${p.id}" data-p="min" data-i="${p.id}" value="${minimo(p)}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Avisar quando ${esc(p.nome)} chegar a"></label>
+  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<div class="cat le"><h2>${esc(k)}</h2>${['Situação','Quantidade','Avisar com',''].map(x => `<span aria-hidden="true">${x}</span>`).join('')}</div><div class="caixa lista e" style="--h:${tom(k)}">${g.map(p => `<div>${mini(p)}<strong>${esc(p.nome)}</strong><span class="selo" id="se-${p.id}">${selo(p)}</span>
+    <label class="mini"><span>Quantidade</span><input type="text" id="es-${p.id}" data-p="est" data-i="${p.id}" value="${temEst(p) ? Math.max(0, livre(p)) : ''}" placeholder="não conta" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Quantidade de ${esc(p.nome)}"></label>
+    <label class="mini"><span>Avisar com</span><input type="text" id="mi-${p.id}" data-p="min" data-i="${p.id}" value="${minimo(p)}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Avisar quando ${esc(p.nome)} chegar a"></label>
     <button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></div>`).join('')}</div>` : ''; }).join('');
 }
 function telaEstoque() {
