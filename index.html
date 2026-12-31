@@ -413,6 +413,9 @@ const S = {
   salvaProd: d => { const e = {}, preco = cent(d.preco); if (!d.nome.trim()) e.nome = 'Escreva o nome do produto.'; if (!(preco > 0)) e.preco = 'Digite um preço, como 12,50.'; if (!d.cat.trim()) e.cat = 'Escolha ou crie uma categoria.';
     if (Object.keys(e).length) return falha(d, e); const dados = {nome:d.nome.trim(), cat:d.cat.trim(), preco, desc:d.desc.trim(), disp:d.disp, ncm:d.ncm, cfop:d.cfop};
     d.id ? Object.assign(pro(d.id), dados) : db.prod.push({id:db.prox++, ...dados}); janela(null); muda(); avisa(d.id ? 'Produto alterado' : dados.nome + ' adicionado ao cardápio'); },
+  paga: d => { const e = {}, r = cent(d.recebido || ''); if (!d.pg) e.pg = 'Escolha a forma de pagamento.'; if (d.pg === 'dinheiro' && r < d.total) e.recebido = 'O valor recebido é menor que o total.'; if (d.nota && !cpfOk(d.cpf)) e.cpf = 'CPF inválido. Confira os números.';
+    if (Object.keys(e).length) return falha(d, e); const l = d.ids.map(com), v = {id:db.prox++, em:Date.now(), com:l.map(({senha, nome, mesa}) => ({senha, nome, mesa})), itens:l.flatMap(c => c.itens), total:d.total, pg:d.pg, troco:d.pg === 'dinheiro' && r > d.total ? r - d.total : 0, nota:d.nota ? notaNova(d.cpf) : null};
+    db.vendas.push(v); db.com = db.com.filter(c => !d.ids.includes(c.id)); salva(); if (rota().v !== 'comanda' && location.hash.startsWith('#comanda-')) location.hash = 'comandas'; tela(); janela({j:'pago', i:v.id, novo:true}); },
 };
 
 }
