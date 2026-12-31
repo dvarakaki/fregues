@@ -57,6 +57,8 @@ A forma de pagamento é só um registro: o sistema não cobra nem se conecta a m
 2. Abra o arquivo e siga os passos. Não precisa de senha de administrador.
 3. Abra o **Freguês** pelo Menu Iniciar ou pelo ícone na área de trabalho.
 
+Para atualizar, feche o Freguês e instale a versão nova por cima. Para remover, use **Aplicativos instalados**, nas configurações do Windows.
+
 Na primeira vez, o Windows pode avisar que não conhece o programa, porque ele não tem assinatura digital paga. Escolha **Mais informações** e **Executar assim mesmo**.
 
 Funciona no Windows 10 e 11. Se faltar o [WebView2](https://developer.microsoft.com/pt-br/microsoft-edge/webview2/), que já vem no Windows 11, o programa avisa e mostra onde baixar.
