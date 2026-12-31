@@ -21,4 +21,11 @@
     <Copyright>Licença MIT</Copyright>
   </PropertyGroup>
 
+  <!-- o site inteiro vai dentro do programa -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\index.html;..\painel.html" LogicalName="site/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\fontes\*" LogicalName="site/fontes/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\fotos\*.webp" LogicalName="site/fotos/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
