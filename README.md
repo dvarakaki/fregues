@@ -26,13 +26,15 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 
 | Área | Recursos |
 | --- | --- |
-| **Início** | Vendas e lucro do dia, pedidos prontos, previsão do tempo no horário da loja e notícias do varejo |
-| **Pedidos** | Mesas, comandas e senhas, observações por item e pagamento de um pedido ou da mesa inteira |
-| **Painel de senhas** | Tela para TV ou tablet com fotos, vídeos, sons e voz escolhidos pela loja |
+| **Início** | Vendas e lucro do dia, chamada de senha com a foto do pedido, previsão do tempo no horário da loja e notícias do varejo |
+| **Visão geral** | Por dia, semana, mês, ano ou datas escolhidas, comparando com o período anterior: vendido, lucro, o que mais e menos saiu, formas de pagamento e os dias e horários mais fortes |
+| **Pedidos** | Mesas, comandas ou o nome que a loja usar, senhas, adicionais e observações por item, e pagamento de um pedido ou da mesa inteira |
+| **Painel de senhas** | Tela para TV ou tablet com fotos, vídeos, sons e voz escolhidos pela loja, com tamanho e posição de cada foto |
 | **Caixa** | Abertura e fechamento contando cédulas e moedas, com sobra ou falta calculada na hora |
-| **Cardápio** | Nome, foto, custo e preço editados direto na lista, com o lucro de cada produto |
-| **Estoque** | Baixa automática a cada venda e aviso quando está acabando |
-| **Vendas** | Histórico, formas de pagamento, mais vendidos e últimos sete dias |
+| **Cardápio** | Nome, foto, custo e preço editados direto na lista, com o lucro de cada produto e categorias dentro de categorias |
+| **Adicionais** | O que soma no preço e o que já vem e o cliente pode tirar, por categoria ou por produto |
+| **Estoque** | Produtos, ingredientes e embalagens, com baixa automática a cada venda e alerta quando está acabando |
+| **Vendas** | Histórico de cada venda, com o mesmo filtro de período |
 | **Minha loja** | Nome, logo, foto, cor, horários, taxas da maquininha e cópia de segurança |
 
 A forma de pagamento é só um registro: o sistema não cobra nem se conecta a maquininhas.
