@@ -182,7 +182,7 @@ textarea{resize:vertical;min-height:76px}
 /* início */
 .ini{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}.ini>div{display:grid;gap:16px}
 .ini section{padding:20px;display:grid;gap:14px;align-content:start}
-.abre{padding:18px 20px;display:grid;gap:12px;margin-bottom:16px}.kpis h3+.big+p{margin-top:2px}
+.abre{padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-bottom:16px}.kpis h3+.big+p{margin-top:2px}
 .cham h3{display:flex;align-items:center;gap:7px;margin-bottom:8px}.cham h3 svg{width:18px;height:18px}
 .cham ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
 .cham li{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:12px;background:var(--wait-bg);color:var(--wait)}.cham .ok li{background:var(--ok-bg);color:var(--ok)}
@@ -886,7 +886,7 @@ function telaDia() {
   const a = apura(entre(db.vendas, ini), entre(db.movs, ini)), n = a.n, cx = db.caixa, mx = Math.max(1, ...tot.slice(0, 7)), deve = db.com.filter(c => !c.pago).reduce((s, c) => s + soma(c.itens), 0), ds = datas().filter((d, i, l) => d[3] || l.findIndex(x => x[1] === d[1]) === i), f = frase(), madruga = new Date(ini).setHours(0, 0, 0, 0) !== meiaNoite();
   const h = new Date().getHours(), oi = h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite', abertos = db.com.filter(c => !c.pago && c.itens.length).length;
   return `${db.loja.capa ? `<img class="capa" src="${esc(db.loja.capa)}" alt="Foto da loja">` : ''}<div class="topo row fim"><h1>${oi}</h1><p class="soft">${maiu(new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}))}</p></div><p class="frase" id="frase" ${f ? '' : 'hidden'}>${esc(f)}</p>
-  ${cx ? '' : `<section class="caixa abre"><h2>O caixa está fechado</h2>${abreForm()}</section>`}
+  ${cx ? '' : `<section class="caixa abre"><div><h2>O caixa está fechado</h2><p class="soft">Abra para as vendas em dinheiro entrarem na conta da gaveta.</p></div><div class="row">${ultCaixa()?.troco ? `<button class="b go" data-a="abreIgual">Abrir com ${din(ultCaixa().troco)}, como da última vez</button><a class="b" href="#caixa">Outro valor</a>` : '<a class="b go" href="#caixa">Abrir caixa</a>'}</div></section>`}
   <section class="caixa kpis" aria-label="Dinheiro do dia"><div><h3 class="soft">${madruga ? `Vendido ${semana(ini)}, até as ${db.loja.vira}h` : 'Vendido hoje'}</h3><p class="big">${din(tot[0])}</p><p class="soft small">${plural(n, 'venda', 'vendas')}${tot[7] ? `. Há uma semana, ${din(tot[7])}` : ''}</p></div>
     <div><h3 class="soft">Lucro</h3>${lucroGrande(a)}<p class="soft small">${n ? 'Média de ' + din(Math.round(tot[0] / n)) + ' por venda' : 'Aparece com a primeira venda'}</p></div>
     <div><h3 class="soft">Na gaveta</h3><p class="big">${cx ? din(gaveta(cx).deve) : '-'}</p><p class="small"><a href="#caixa">${cx ? 'Ver caixa' : 'Caixa fechado'}</a></p></div>
