@@ -485,7 +485,7 @@ const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const TONS = [48,232,92,158,345,290,195,20], tom = k => TONS[Math.max(0, cats().indexOf(k)) % 8];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
-const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja'].includes(h) ? h : 'pedidos'}; };
+const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja','painel'].includes(h) ? h : 'pedidos'}; };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const luz = h => { const l = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
 const contr = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -505,8 +505,8 @@ function lado(v) {
   const l = db.loja;
   $('#lado').innerHTML = `<a class="marca" href="#dia">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i aria-hidden="true">${esc((l.nome.trim()[0] || 'L').toUpperCase())}</i>`}<span id="marca-nome">${esc(l.nome || 'Minha loja')}</span></a>
   <button class="b go alto" id="novo" data-a="novo">${ic('mais')}Novo pedido <kbd>N</kbd></button>
-  <nav aria-label="Principal">${MENU.map(([h, n, i, pai, gr]) => { const on = h === v || h === 'pedidos' && v === 'pedido', dentro = MENU.some(m => m[3] === h && m[0] === v), q = h === 'pedidos' ? db.com.length : h === 'estoque' ? repor().length : 0;
-    return `<a href="#${h}" class="${pai ? 'so-pc ' : ''}${dentro ? 'dentro ' : ''}${gr ? 'gr' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)}${n}${q ? `<em aria-label="${h === 'pedidos' ? plural(q, 'aberto', 'abertos') : q + ' para repor'}">${q}</em>` : ''}${h === 'caixa' ? `<small>${db.caixa ? 'aberto' : 'fechado'}</small>` : ''}</a>`; }).join('')}</nav>
+  <nav aria-label="Principal">${MENU.map(([h, n, i, pai]) => { const on = h === v || h === 'pedidos' && v === 'pedido' || h === 'loja' && v === 'painel', dentro = MENU.some(m => m[3] === h && m[0] === v), q = h === 'pedidos' ? db.com.length : h === 'estoque' ? repor().length : 0;
+    return `<a href="#${h}" class="${pai ? 'so-pc ' : ''}${dentro ? 'dentro' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)}${n}${q ? `<em aria-label="${h === 'pedidos' ? plural(q, 'aberto', 'abertos') : q + ' para repor'}">${q}</em>` : ''}${h === 'caixa' ? `<small>${db.caixa ? 'aberto' : 'fechado'}</small>` : ''}</a>`; }).join('')}</nav>
   <div class="pe-lado"><span>${SISTEMA}, protótipo.<br>Dados só neste aparelho.</span></div>`;
 }
 const situacao = c => (c.pago ? `<span class="st off">Pago</span> ` : '') + (c.status === 'pronta' ? `<span class="st ok">${ic('ok')}Pronto</span>` : `<span class="st">${ic('tempo')}Em preparo</span>`);
@@ -819,7 +819,7 @@ function cartaoNoticias() {
 function pintaNoticias() { const e = $('#noticias'); if (!e) return; const f = alvo(document.activeElement), tinha = f && e.contains(document.activeElement); e.innerHTML = cartaoNoticias(); if (tinha) $(f)?.focus({preventScroll:true}); }
 
 const btChama = c => `<button class="b" data-a="chama" data-i="${c.id}" aria-label="Chamar a senha ${c.senha} no painel">${ic('voz')}Chamar</button>`;
-const abrePainel = (cls = 'lk') => `<a class="${cls}" href="painel.html" target="painel">${ic('tv')}Painel de senhas</a>`;
+const abrePainel = (cls = 'lk', r = 'Painel de senhas') => `<a class="${cls}" href="painel.html" target="painel">${ic('tv')}${r}</a>`;
 /* próximas chamadas: quem já pode ser chamado e quem vem depois, por ordem de chegada */
 function cartaoChamadas() {
   const l = db.com.filter(c => c.itens.length).sort((a, b) => a.em - b.em), ok = l.filter(c => c.status === 'pronta'), fila = l.filter(c => c.status !== 'pronta');
@@ -867,8 +867,7 @@ function telaLoja() {
     <div class="duas">${cp('abre', 'Abre às', 'type="time"')}${cp('fecha', 'Fecha às', 'type="time"')}</div>
     <div class="f"><label for="l-vira">O dia de vendas termina às</label><select id="l-vira" data-k="vira">${[0,1,2,3,4,5,6].map(h => `<option value="${h}" ${+l.vira === h ? 'selected' : ''}>${h ? h + 'h da manhã' : 'Meia-noite'}</option>`).join('')}</select><span class="soft small">Venda feita de madrugada, antes desse horário, conta no dia anterior.</span></div>
     <label class="sw"><input type="checkbox" id="l-zera" data-k="zera" ${l.zera ? 'checked' : ''}>Senha recomeça do 1 todo dia</label>`)}
-  ${sec('Painel de senhas', 'A tela que o cliente vê. Quando você marca Pronto, a senha aparece lá.', `<label class="sw"><input type="checkbox" id="l-painelNome" data-k="painelNome" ${l.painelNome ? 'checked' : ''}>Mostrar o nome do cliente</label><label class="sw"><input type="checkbox" id="l-painelPreparo" data-k="painelPreparo" ${l.painelPreparo ? 'checked' : ''}>Mostrar as senhas em preparo</label><label class="sw"><input type="checkbox" id="l-painelSom" data-k="painelSom" ${l.painelSom ? 'checked' : ''}>Tocar um som ao chamar</label><label class="sw"><input type="checkbox" id="l-painelVoz" data-k="painelVoz" ${l.painelVoz ? 'checked' : ''}>Falar a senha em voz alta</label>
-    <div class="pe">${abrePainel('b')}</div><p class="soft small">Ligue a TV neste computador como segunda tela, abra o painel e arraste a janela para ela. Em outro aparelho ainda não funciona.</p>`)}
+  ${sec('Painel de senhas', 'A tela que o cliente vê. Quando você marca Pronto, a senha aparece lá.', `<div class="pe"><a class="b" href="#painel">${ic('lapis')}Personalizar</a>${abrePainel('b', 'Abrir o painel')}</div><p class="soft small">Ponha fotos, vídeos, sons e recados do seu jeito.</p>`)}
   ${sec('Formas de pagamento', 'A taxa é o que a maquininha cobra. Ela sai do lucro nas próximas vendas.', `<div class="pgs">${l.pags.map((p, i) => p.fora ? '' : `<div class="row fim"><label class="sw grow"><input type="checkbox" id="pg-on-${esc(p.id)}" data-pg="${i}" ${p.on ? 'checked' : ''}>${esc(p.nome)}</label><label class="row small soft" style="gap:6px;flex-wrap:nowrap">Taxa <input id="tx-${esc(p.id)}" data-tx="${i}" value="${p.taxa ? String(p.taxa).replace('.', ',') : ''}" placeholder="0" inputmode="decimal" autocomplete="off" style="width:68px" aria-label="Taxa de ${esc(p.nome)} em porcentagem">%</label>${p.meu ? `<button class="b ico nu del" data-a="delPag" data-i="${i}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button>` : ''}</div>`).join('')}</div>
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
@@ -940,7 +939,8 @@ const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[d
 function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
-  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, pedidos:telaPedidos}[r.v]();
+  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
+  if (r.v === 'painel') pintaPn();
   if (r.v === 'dia') { buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
@@ -1120,7 +1120,7 @@ document.addEventListener('input', e => {
   if (s.n) { ui.nd[s.n] = v; return; }
   if (s.c) { ui.cid[s.c] = v; return; }
   if (s.l) { r.c[s.l] = s.l === 'mesa' ? +v : v; salva(); return; }
-  if (s.k) { db.loja[s.k] = s.k === 'mesas' ? Math.min(60, Math.max(0, parseInt(v) || 0)) : v; salva(); if (s.k === 'nome') $('#marca-nome').textContent = v || 'Minha loja'; return; }
+  if (s.k) { db.loja[s.k] = s.k === 'mesas' ? Math.min(60, Math.max(0, parseInt(v) || 0)) : v; salva(); if (s.k === 'nome') $('#marca-nome').textContent = v || 'Minha loja'; if (r.v === 'painel') { const f = alvo(t); pintaPn(); if (document.activeElement !== t) $(f)?.focus({preventScroll:true}); } return; }
   if (s.tx) { const x = parseFloat(v.replace(',', '.')); db.loja.pags[s.tx].taxa = x > 0 && x < 100 ? x : 0; salva(); return; }
   if (s.pg) { db.loja.pags[s.pg].on = v; salva(); return; }
   if ('cor' in s) { db.loja.cor = s.cor === 'livre' ? v : s.cor; if (s.cor === 'livre') document.querySelectorAll('[name=cor]').forEach(x => x.checked = false); salva(); cor(); return; }
@@ -1142,7 +1142,7 @@ function mudaEst(t) {
 }
 /* edição direto na lista: grava ao sair do campo, sem redesenhar a tela */
 document.addEventListener('change', e => {
-  const t = e.target, s = t.dataset; if (s.img) return foto(t); if (s.p === 'est' || s.p === 'min') return mudaEst(t); if (!['nome', 'preco', 'custo'].includes(s.p)) return;
+  const t = e.target, s = t.dataset; if (s.img) return foto(t); if (s.pn) return s.pn === 'som' ? poeSom(t) : poeMidia(t); if (s.p === 'est' || s.p === 'min') return mudaEst(t); if (!['nome', 'preco', 'custo'].includes(s.p)) return;
   const p = pro(s.i); if (!p) return; const k = s.p, din1 = k !== 'nome', antes = p[k] ?? null, vazio = !t.value.trim(), n = din1 ? (k === 'custo' && vazio ? null : cent(t.value)) : t.value.trim();
   const mostra = v => t.value = v == null ? '' : din1 ? num(v) : v;
   if (k === 'preco' ? !(n > 0) : k === 'custo' ? n !== null && isNaN(n) : !n) { mostra(antes); return avisa(din1 ? 'Digite um valor, como 12,50.' : 'O produto precisa de um nome.'); }
