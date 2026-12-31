@@ -695,6 +695,16 @@ function cartaoNoticias() {
 }
 function pintaNoticias() { const e = $('#noticias'); if (!e) return; const f = alvo(document.activeElement), tinha = f && e.contains(document.activeElement); e.innerHTML = cartaoNoticias(); if (tinha) $(f)?.focus({preventScroll:true}); }
 
+/* próximas chamadas: quem já pode ser chamado e quem vem depois, por ordem de chegada */
+function cartaoChamadas() {
+  const l = db.com.filter(c => c.itens.length).sort((a, b) => a.em - b.em), ok = l.filter(c => c.status === 'pronta'), fila = l.filter(c => c.status !== 'pronta');
+  const li = (c, bt) => `<li><a href="#pedido-${c.id}"><b>${c.senha}</b><span><strong>${esc(quem(c))}</strong><small>${lugar(c.mesa)}, <span data-t="${c.em}">${faz(c.em)}</span>${c.pago ? ', pago' : ''}</small></span></a>${bt}</li>`, mais = (n, t) => n > 0 ? `<p class="soft small">E mais ${n} ${t}.</p>` : '';
+  return `<section class="caixa cham"><div class="row fim"><h2>Próximas chamadas</h2><a class="lk" href="#pedidos">Ver pedidos${ic('vai')}</a></div>
+    ${!l.length ? `<p class="soft">Ninguém esperando. O próximo pedido aparece aqui.</p><button class="b go" data-a="novo" style="justify-self:start">${ic('mais')}Novo pedido</button>` : `
+    <div><h3>${ic('ok')}Pode chamar</h3>${ok.length ? `<ul class="ok">${ok.slice(0, 6).map(c => li(c, c.pago ? `<button class="b" data-a="entregue" data-i="${c.id}">Entregue</button>` : `<button class="b" data-a="cobrar" data-i="${c.id}">Cobrar</button>`)).join('')}</ul>${mais(ok.length - 6, 'para chamar')}` : '<p class="soft">Nenhum pronto ainda.</p>'}</div>
+    ${fila.length ? `<div><h3>${ic('tempo')}Em preparo</h3><ul>${fila.slice(0, 4).map(c => li(c, `<button class="b" data-a="pronta" data-i="${c.id}">${ic('ok')}Pronto</button>`)).join('')}</ul>${mais(fila.length - 4, 'na fila')}</div>` : ''}`}</section>`;
+}
+
 function cartaoEst() {
   const l = repor(), usa = db.prod.some(temEst); if (!db.prod.length) return '';
   return `<section class="caixa"><div class="row fim"><h2>Estoque</h2><a class="lk" href="#estoque">${usa ? 'Ver estoque' : 'Pôr quantidades'}${ic('vai')}</a></div>${!usa ? '<p class="soft">Ponha a quantidade dos produtos para eu avisar quando estiver acabando.</p>' : !l.length ? '<p>Nada acabando agora.</p>' : `<ul class="repor">${l.slice(0, 5).map(p => `<li style="--h:${tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : livre(p) === 1 ? 'Resta 1' : 'Restam ' + livre(p)}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></li>`).join('')}</ul>${l.length > 5 ? `<p class="soft small">E mais ${l.length - 5}.</p>` : ''}`}</section>`;
