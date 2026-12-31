@@ -419,6 +419,27 @@ const S = {
   emite: d => { if (!cpfOk(d.cpf)) return falha(d, {cpf:'CPF inválido. Confira os números.'}); ven(d.i).nota = notaNova(d.cpf); muda(); janela({j:'pago', i:d.i}); }
 };
 
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.i ?? ''); });
+document.addEventListener('submit', e => { e.preventDefault(); S[e.target.dataset.s](ui.dlg); });
+document.addEventListener('input', e => {
+  const t = e.target, r = rota();
+  if (t.id === 'busca') { ui.q = t.value; $('#grade').innerHTML = r.v === 'comanda' ? grade(r.c) : listaProd(); return; }
+  if (t.dataset.c === 'disp') { const p = pro(t.dataset.i); p.disp = t.checked; muda(); avisa(`${p.nome}: ${p.disp ? 'disponível' : 'esgotado'}`); return; }
+  if (!t.dataset.f || !ui.dlg) return;
+  if (t.dataset.f === 'cpf') t.value = t.value.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(?=\d)/, '$1.').replace(/(\.\d{3})(?=\d)/, '$1.').replace(/(\.\d{3}\.\d{3})(?=\d)/, '$1-');
+  ui.dlg[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.dataset.f === 'recebido') $('#troco').textContent = troco(ui.dlg);
+  if ('r' in t.dataset) { ui.dlg.err = null; janela(); }
+});
+$('#dlg').addEventListener('close', () => ui.dlg = null);
+addEventListener('hashchange', () => { ui.q = ''; ui.cat = ''; ui.tab = 'menu'; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); });
+setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
+$('#abrir-topo').innerHTML = ic('mais') + 'Abrir comanda';
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ui);
+const liga = d => { if (d?.st) ui = {...ui, ...d}; tela(); if (ui.dlg) janela(); };
+hot?.ready ? hot.ready(liga) : liga(hot?.data);
 }
 </script>
 </body>
