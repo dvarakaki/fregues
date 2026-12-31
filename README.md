@@ -33,7 +33,7 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 | **Cardápio** | Nome, foto, custo e preço editados direto na lista, com o lucro de cada produto |
 | **Estoque** | Baixa automática a cada venda e aviso quando está acabando |
 | **Vendas** | Histórico, formas de pagamento, mais vendidos e últimos sete dias |
-| **Minha loja** | Nome, logo, foto, cor, horários e taxas da maquininha |
+| **Minha loja** | Nome, logo, foto, cor, horários, taxas da maquininha e cópia de segurança |
 
 A forma de pagamento é só um registro: o sistema não cobra nem se conecta a maquininhas.
 
