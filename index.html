@@ -112,11 +112,20 @@ textarea{resize:vertical;min-height:72px}
 .sw input:checked{background:#1f7a45}.sw input:checked::after{transform:translateX(16px)}
 
 /* vendas */
-.caixa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;background:var(--card);border-radius:12px;padding:24px;margin:20px 0 28px}
-.caixa .big{font:800 clamp(52px,8vw,84px)/.9 var(--head)}
-.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 96px;gap:12px;align-items:center;min-height:36px}
-.bar i{display:block;height:20px;background:var(--red);border-radius:3px}.bar b{text-align:right}
-.lista.v>div{grid-template-columns:60px minmax(0,1fr) 130px 110px 190px}.lista.v .nf{text-align:right}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.res>section{padding:18px}
+.big{font-size:clamp(34px,4vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:6px 0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:9px;font-size:15px}
+.bar i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(var(--ac) 0 0) 0/var(--w) 100% no-repeat var(--fill)}
+.lista.v>div{grid-template-columns:56px minmax(0,1fr) 120px 110px 170px}.lista.v .nf{text-align:right}.lista.v .vl{font-weight:700;text-align:right}
+
+/* minha loja */
+.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.cfg>section{padding:18px;display:grid;gap:14px}
+.imgs{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.imgs .pv{width:76px;height:76px;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;color:var(--soft)}
+.imgs .pv.l{width:150px}.pv img{width:100%;height:100%;object-fit:contain}.pv.l img{object-fit:cover}
+.cores{display:flex;gap:8px;flex-wrap:wrap}
+.cores label{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);position:relative;display:grid;place-items:center;color:#fff;cursor:pointer}
+.cores input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.cores svg{visibility:hidden}.cores :checked~svg{visibility:visible}
 
 /* janelas */
 dialog{border:0;padding:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
