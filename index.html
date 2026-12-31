@@ -42,6 +42,22 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .b:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .b.wide{width:100%}
 
+/* topo */
+header{background:var(--band);color:var(--on-band)}
+header .top{display:flex;align-items:center;gap:12px 24px;padding-block:12px}
+header .name{font:800 26px/1 var(--head);text-decoration:none;flex:1}
+nav{display:flex;gap:4px}
+nav a{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:600}
+nav a:hover{background:rgb(255 255 255/.35)}
+nav a[aria-current]{background:var(--on-band);color:#fff}
+header .b:not(.dark){background:#fff;border-color:#fff;color:var(--on-band)}
+header :focus-visible{outline-color:#231712}
+.lead{padding-block:12px 22px}
+.toldo{height:30px;background:repeating-linear-gradient(90deg,#c4201a 0 30px,#fff 30px 60px);
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/100% 15px no-repeat,radial-gradient(circle at 15px 0,#000 14.5px,#0000 15px) 0 15px/30px 15px repeat-x;
+  mask:linear-gradient(#000 0 0) 0 0/100% 15px no-repeat,radial-gradient(circle at 15px 0,#000 14.5px,#0000 15px) 0 15px/30px 15px repeat-x}
+main{padding-block:20px 48px;outline:0}
+
 </style>
 </head>
 <body>
