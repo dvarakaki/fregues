@@ -46,6 +46,8 @@ A forma de pagamento é só um registro: o sistema não cobra nem se conecta a m
 | <img src="docs/screenshots/pedido.webp" alt="Tela de pedido com fotos dos produtos e a conta ao lado"> | <img src="docs/screenshots/caixa.webp" alt="Fechamento do caixa com contagem de cédulas e moedas"> |
 | **Cardápio** | **Painel de senhas** |
 | <img src="docs/screenshots/cardapio.webp" alt="Lista de produtos com custo, preço e lucro"> | <img src="docs/screenshots/painel.webp" alt="Painel mostrando a senha chamada para o cliente"> |
+| **Visão geral** | **Adicionais** |
+| <img src="docs/screenshots/visao-geral.webp" alt="Visão geral do mês com vendido, lucro, vendas e produtos, e o gráfico por dia comparado com o mês anterior"> | <img src="docs/screenshots/adicionais.webp" alt="Escolha dos adicionais ao lançar um lanche, com o que soma no preço e o que dá para tirar"> |
 
 <details>
 <summary>No celular</summary>
