@@ -421,6 +421,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
 <header id="lado"></header>
 <main id="main" tabindex="-1"></main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="alerta" role="alert"></div>
 <div id="aviso" role="status" aria-live="polite"></div>
 
 <script>/* fotos oficiais do Banco Central do Brasil (bcb.gov.br/cedulasemoedas), por valor em centavos */
@@ -548,7 +549,7 @@ const serve = d => !!d && ['prod', 'com', 'vendas'].every(k => Array.isArray(d[k
 
 /* onde os dados ficam: no programa de Windows, em um arquivo, sem limite de vendas; no navegador, no localStorage, onde cabem uns 5 MB */
 const CPN = 'food-truck-painel';
-let db, achado = '', antesDe = false, gravado = '', sujo = false, gravando = false, falhou = false;
+let db, achado = '', antesDe = false, gravado = '', sujo = false, gravando = false, falhou = false, alertas = [], vigiando = false;
 const pede = (metodo, u, corpo) => { const x = new XMLHttpRequest(); x.open(metodo, 'dados/' + u, false); x.send(corpo); return x; };
 if (APP) {
   let ruim = false;
@@ -574,8 +575,8 @@ async function grava() {
   }
   gravando = false;
 }
-const salva = APP ? () => { sujo = true; deixaPn(); Promise.resolve().then(grava); return true; }
-  : () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
+const salva = APP ? () => { vigia(); sujo = true; deixaPn(); Promise.resolve().then(grava); return true; }
+  : () => { vigia(); try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
 /* o programa chama ao fechar */
 if (APP) window.salvaAgora = () => { const t = JSON.stringify(db); if (t === gravado) return true; try { if (pede('PUT', 'loja' + (antesDe ? '?antes' : ''), t).status !== 200) return false; antesDe = false; gravou(t); return true; } catch { return false; } };
 if (APP) { deixaPn(); salva(); }
@@ -1401,6 +1402,7 @@ function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
   $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, resumo:telaResumo, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
+  if (r.v === 'estoque') { alertas = []; pintaAlerta(); }
   if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { pintaTempo(); buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
@@ -1422,6 +1424,18 @@ function avisa(t, desfaz) {
   relogio = setTimeout(() => a.innerHTML = '', desfaz ? 6000 : 3000);
 }
 const muda = () => { salva(); tela(); };
+/* a cada mudança, vê o que chegou ao limite. db.avisados lembra o que já foi avisado (1 acabando, 2 acabou), para não repetir */
+function vigia() {
+  if (vigiando) return; vigiando = true;
+  queueMicrotask(() => { vigiando = false; const l = repor(), era = db.avisados || {}, fica = Object.fromEntries(l.map(p => [p.id, acabou(p) ? 2 : 1])), novos = l.filter(p => (era[p.id] || 0) < fica[p.id]).map(p => p.id);
+    if (JSON.stringify(era) !== JSON.stringify(fica)) { db.avisados = fica; salva(); } if (novos.length && rota().v !== 'estoque') { alertas = [...new Set([...novos, ...alertas])]; if (db.loja.estSom) bipe(); } pintaAlerta(); });
+}
+function pintaAlerta() {
+  const l = repor(), v = alertas.map(i => l.find(p => p.id === i)).filter(Boolean), cabe = innerHeight < 780 && innerWidth > 800 ? 1 : 3, h = !v.length ? '' : `<div><h2>${ic('cubo')}${v.every(acabou) ? 'Acabou' : 'Estoque baixo'}</h2><button data-a="fechaAl" aria-label="Fechar alerta">${ic('x')}</button><ul>${v.slice(0, cabe).map(p => `<li><strong>${esc(p.nome)}</strong><span>${acabou(p) ? 'acabou' : resta(p)}${cabe === 1 && v.length > 1 ? `, e mais ${v.length - 1}` : ''}</span></li>`).join('')}</ul>${cabe > 1 && v.length > cabe ? `<p>e mais ${v.length - cabe}</p>` : ''}<button class="b" data-a="verAl">Ver estoque</button></div>`, e = $('#alerta');
+  if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
+}
+let somAl;
+function bipe() { try { somAl ||= new AudioContext(); if (somAl.state === 'suspended') somAl.resume(); [[660, 0], [880, .16]].forEach(([f, t]) => { const o = somAl.createOscillator(), g = somAl.createGain(), a = somAl.currentTime + t; o.frequency.value = f; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.16, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + .3); o.connect(g).connect(somAl.destination); o.start(a); o.stop(a + .32); }); } catch {} }
 const casa = () => ['', '#dia'].includes(location.hash) ? 'dia' : 'pedidos';
 const vai = h => { if (location.hash === '#' + h) tela(); else location.hash = h; };
 
@@ -1510,6 +1524,7 @@ const A = {
   novoIng: () => janela({j:'ing', nome:'', un:'un', est:'', min:''}),
   editIng: i => { const p = ing(i); janela({j:'ing', id:p.id, nome:p.nome, un:p.un, est:temEst(p) ? numQ(Math.max(0, livre(p))) : '', min:numQ(minimo(p))}); },
   delIng: i => { const p = ing(i), k = db.ing.indexOf(p); db.ing.splice(k, 1); janela(null); muda(); avisa(p.nome + ' excluído', () => db.ing.splice(k, 0, p)); },
+  fechaAl: () => { alertas = []; pintaAlerta(); }, verAl: () => { alertas = []; pintaAlerta(); ui.fe = 'repor'; vai('estoque'); },
   reajuste: () => janela({j:'reaj', cat:'', pct:'', arr:true}),
   pnTela: i => { $('#tv').classList.toggle('pe-tv', i === 'pe'); document.querySelectorAll('[data-a=pnTela]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i)); },
   pnAjusta: i => { const m = db.loja.pnMidia.find(m => m.id === i); if (m) janela({j:'ajuste', i, tinha:!!m.aj, aj:null}); },
@@ -1669,6 +1684,7 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ui);
 const liga = d => { if (d?.rap) ui = {...ui, ...d}; if (ui.dlg && !J[ui.dlg.j]) ui.dlg = null; tela(); if (ui.dlg) janela(); };
 hot?.ready ? hot.ready(liga) : liga(hot?.data);
+alertas = repor().map(p => p.id); pintaAlerta();
 if (achado) janela({j:'aviso', t:'Confira os seus dados', p:achado === 'nada' ? 'O arquivo de dados está estragado e não achei nenhuma cópia neste computador, então o sistema abriu vazio. Se você tem uma cópia em um pendrive, abra em Minha loja, Cópia de segurança.' : `O arquivo de dados estava estragado. Abri ${achado === 'anterior' ? 'como estava antes da última mudança' : 'a cópia automática de ' + nomeCopia(achado)}. Veja se falta alguma venda.`});
 }
 </script>
