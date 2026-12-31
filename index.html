@@ -763,7 +763,7 @@ if (!achado) setTimeout(async () => { try { const usa = new Set([...db.loja.pnMi
 
 /* ---------- cópia de segurança ---------- */
 /* o arquivo .fregues: uma linha com os tamanhos, os dados em JSON e, em seguida, as fotos, os vídeos e o áudio do painel */
-let copiaUrl = '';
+let copiaUrl = '', copiaAberta = null;
 async function fazCopia() {
   const midia = []; for (const id of new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id])) { const b = id && await noBanco(m => m.get(id)); if (b) midia.push([id, b]); }
   const d = new Blob([JSON.stringify(db)]);
@@ -779,6 +779,8 @@ async function leCopia(f) {
   return {d, em:c.em, midia:c.midia.map(m => [m.id, pega(m.tam, m.tipo)])};
 }
 const diaHora = t => `${new Date(t).toLocaleDateString('pt-BR')} às ${hora(t)}`;
+const perguntaCopia = (c, t) => { copiaAberta = c; janela({j:'conf', t:'Usar esta cópia?', p:`${t}: ${esc(c.d.loja.nome || 'Minha loja')}, com ${plural(c.d.prod.length, 'produto', 'produtos')} e ${plural(c.d.vendas.length, 'venda', 'vendas')}. Ela troca tudo o que está no sistema agora, que tem ${plural(db.vendas.length, 'venda', 'vendas')}.${ficaCopia}`, b:'Usar esta cópia', a:'restauraJa', i:''}); };
+async function abreCopia(t) { const f = t.files[0]; t.value = ''; if (!f) return; try { const c = await leCopia(f); perguntaCopia(c, 'Cópia de ' + diaHora(c.em)); } catch (e) { avisa(typeof e === 'string' ? e : 'Não consegui ler esse arquivo.'); } }
 const copiou = () => { db.copiaEm = Date.now(); salva(); pintaCopias(); avisa('Cópia salva'); };
 if (APP) window.chrome?.webview?.addEventListener('message', e => { if (e.data === 'copia-salva') copiou(); else if (e.data === 'copia-falhou') avisa('A cópia não foi salva. Confira se há espaço e tente de novo.'); else if (e.data === 'copia-desistiu') avisa('A cópia não foi salva.'); });
 /* 2026-12-31 é a cópia do dia; 2026-12-31_140533_antes foi feita antes de trocar ou apagar tudo */
@@ -1034,7 +1036,7 @@ function telaLoja() {
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
-  ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button></div>`)}
+  ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button><label class="b up">Abrir uma cópia<input type="file" id="cp-arq" accept=".fregues" data-cp aria-label="Abrir uma cópia"></label></div>`)}
   ${sec('Dados deste protótipo', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
 }
 
@@ -1214,6 +1216,9 @@ const A = {
   maisV: () => { ui.nv += 200; tela(); },
   copia: async () => { avisa('Preparando a cópia…'); try { const b = await fazCopia(); URL.revokeObjectURL(copiaUrl); const a = document.createElement('a'), d = new Date(), z = n => String(n).padStart(2, '0'); a.href = copiaUrl = URL.createObjectURL(b);
     a.download = `${(db.loja.nome || 'Minha loja').replace(/[\\/:*?"<>|.\s\x00-\x1f]+/g, ' ').trim()} ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.fregues`; a.click(); if (!APP) copiou(); } catch { avisa('Não consegui fazer a cópia.'); } },
+  restauraJa: async () => { const c = copiaAberta, era = db; copiaAberta = null; janela(null); if (!c) return; avisa('Trocando os dados…');
+    try { for (const [id, b] of c.midia) await noBanco(m => m.put(b, id)); } catch { return avisa('As fotos e os vídeos da cópia não couberam neste aparelho. Nada mudou.'); }
+    db = arruma(c.d); db.copiaEm = c.em; antesDe = true; if (!salva()) { db = era; return; } tela(); avisa('Pronto, a cópia está no lugar', () => { db = era; }); },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou neste protótipo será apagado.' + ficaCopia, b:'Voltar os exemplos', a:'zeraJa', i:''}),
   zeraJa: () => { antesDe = true; db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
   limpar: () => janela({j:'conf', t:'Começar do zero?', p:'Apaga produtos, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
@@ -1295,7 +1300,7 @@ function mudaEst(t) {
 }
 /* edição direto na lista: grava ao sair do campo, sem redesenhar a tela */
 document.addEventListener('change', e => {
-  const t = e.target, s = t.dataset; if (s.img) return foto(t); if (s.pn) return s.pn === 'som' ? poeSom(t) : poeMidia(t); if (s.p === 'est' || s.p === 'min') return mudaEst(t); if (!['nome', 'preco', 'custo'].includes(s.p)) return;
+  const t = e.target, s = t.dataset; if (s.img) return foto(t); if ('cp' in s) return abreCopia(t); if (s.pn) return s.pn === 'som' ? poeSom(t) : poeMidia(t); if (s.p === 'est' || s.p === 'min') return mudaEst(t); if (!['nome', 'preco', 'custo'].includes(s.p)) return;
   const p = pro(s.i); if (!p) return; const k = s.p, din1 = k !== 'nome', antes = p[k] ?? null, vazio = !t.value.trim(), n = din1 ? (k === 'custo' && vazio ? null : cent(t.value)) : t.value.trim();
   const mostra = v => t.value = v == null ? '' : din1 ? num(v) : v;
   if (k === 'preco' ? !(n > 0) : k === 'custo' ? n !== null && isNaN(n) : !n) { mostra(antes); return avisa(din1 ? 'Digite um valor, como 12,50.' : 'O produto precisa de um nome.'); }
