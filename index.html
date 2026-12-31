@@ -405,6 +405,22 @@ function datas() {
   return l.filter(d => d[0] >= hoje && (d[3] || d[0] <= maisDias(hoje, 60))).sort((a, b) => a[0] - b[0]);
 }
 
+/* tempo: Open-Meteo, com a última resposta guardada no aparelho */
+const CT = 'food-truck-tempo';
+let clima = null, climaErro = false, climaIndo = ''; try { clima = JSON.parse(localStorage.getItem(CT)); } catch {}
+const chave = () => db.loja.local ? db.loja.local.lat + ',' + db.loja.local.lon : '';
+const climaVale = () => !!clima && clima.k === chave() && clima.h.at(-1)[0] > Date.now();
+const ceu = c => c >= 95 ? ['raio','Trovoada'] : c >= 80 && c <= 82 ? ['chuva','Pancadas de chuva'] : c >= 71 && c <= 86 ? ['nuvem','Neve'] : c >= 61 ? ['chuva','Chuva'] : c >= 51 ? ['chuva','Garoa'] : c >= 45 ? ['nuvem','Neblina'] : c === 3 ? ['nuvem','Nublado'] : c === 2 ? ['nuvem','Parcialmente nublado'] : ['sol','Céu limpo'];
+async function buscaTempo() {
+  const k = chave(); if (!k || climaIndo === k || (climaVale() && Date.now() - clima.em < 18e5)) return;
+  climaIndo = k; climaErro = false; pintaTempo();
+  try {
+    const [lat, lon] = k.split(','), q = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,weather_code,wind_gusts_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&timeformat=unixtime&forecast_days=6`, {signal:AbortSignal.timeout(20000)});
+    if (!q.ok) throw 0; const j = await q.json(), h = j.hourly, d = j.daily;
+    if (k === chave()) { clima = {k, em:Date.now(), h:h.time.map((t, i) => [t * 1000, h.temperature_2m[i], h.precipitation_probability[i] ?? 0, h.weather_code[i], h.wind_gusts_10m[i] ?? 0]), d:d.time.map((t, i) => [t * 1000, d.weather_code[i], d.temperature_2m_max[i], d.temperature_2m_min[i], d.precipitation_probability_max[i] ?? 0])}; try { localStorage.setItem(CT, JSON.stringify(clima)); } catch {} }
+  } catch { if (k === chave()) climaErro = true; }
+  if (climaIndo === k) climaIndo = ''; pintaTempo();
+}
 
 function telaLoja() {
   const l = db.loja, cp = (k, r, a = '') => `<div class="f"><label for="l-${k}">${r}</label><input id="l-${k}" data-k="${k}" value="${esc(l[k])}" autocomplete="off" ${a}></div>`;
