@@ -330,6 +330,11 @@ function cupom(v) {
 const J = {
   abrir: d => `<form data-s="${d.id ? 'salvaCom' : 'criaCom'}" novalidate>${cab(d.id ? 'Editar comanda' : 'Abrir comanda')}<div class="pagar"><span>Senha</span><b>${d.senha}</b></div>${campo(d, 'nome', 'Nome da pessoa', 'maxlength="40" autofocus')}${opsMesa(d)}<button class="b go wide">${d.id ? 'Salvar' : 'Abrir e lançar pedido'}</button></form>`,
   obs: d => `<form data-s="salvaObs">${cab('Observação')}<div class="f"><label for="f-obs">${esc(d.nome)}</label><textarea id="f-obs" data-f="obs" maxlength="120" placeholder="Ex.: sem cebola, bem passado" autofocus>${esc(d.obs)}</textarea></div><button class="b go wide">Salvar observação</button></form>`,
+  prod: d => `<form data-s="salvaProd" novalidate>${cab(d.id ? 'Editar produto' : 'Adicionar produto')}${campo(d, 'nome', 'Nome', 'maxlength="60" autofocus')}<div class="duas">${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal" placeholder="0,00"')}${campo(d, 'cat', 'Categoria', 'list="cats" maxlength="30"')}</div><datalist id="cats">${cats().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    ${campo(d, 'desc', 'Descrição (opcional)', 'maxlength="90"')}<label class="sw"><input type="checkbox" id="f-disp" data-f="disp" ${d.disp ? 'checked' : ''}>Disponível para vender</label>
+    <details ${d.ncm || d.cfop ? 'open' : ''}><summary>Dados para a nota fiscal</summary><div class="duas">${campo(d, 'ncm', 'NCM', 'inputmode="numeric" maxlength="10"')}${campo(d, 'cfop', 'CFOP', 'inputmode="numeric" maxlength="5"')}</div><p class="soft small">Peça esses códigos ao contador. Dá para preencher depois.</p></details>
+    <button class="b go wide">${d.id ? 'Salvar alterações' : 'Adicionar ao cardápio'}</button></form>`,
+  conf: d => `<div class="dl">${cab(d.t)}<p>${d.p}</p><div class="pe"><button class="b" data-a="x" autofocus>Voltar</button><button class="b go" data-a="${d.a}" data-i="${d.i}">${d.b}</button></div></div>`,
 };
 
 }
