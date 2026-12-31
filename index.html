@@ -335,6 +335,15 @@ const J = {
     <details ${d.ncm || d.cfop ? 'open' : ''}><summary>Dados para a nota fiscal</summary><div class="duas">${campo(d, 'ncm', 'NCM', 'inputmode="numeric" maxlength="10"')}${campo(d, 'cfop', 'CFOP', 'inputmode="numeric" maxlength="5"')}</div><p class="soft small">Peça esses códigos ao contador. Dá para preencher depois.</p></details>
     <button class="b go wide">${d.id ? 'Salvar alterações' : 'Adicionar ao cardápio'}</button></form>`,
   conf: d => `<div class="dl">${cab(d.t)}<p>${d.p}</p><div class="pe"><button class="b" data-a="x" autofocus>Voltar</button><button class="b go" data-a="${d.a}" data-i="${d.i}">${d.b}</button></div></div>`,
+  fechar: d => `<form data-s="paga" novalidate>${cab(d.titulo)}<div class="pagar"><span>${d.sub}</span><b>${din(d.total)}</b></div>
+    <fieldset><legend>Como a pessoa pagou?</legend><div class="ops">${Object.entries(PAG).map(([k, [t, i]]) => `<label class="pay"><input type="radio" name="pg" id="pg-${k}" data-f="pg" data-r value="${k}" ${d.pg === k ? 'checked' : ''}>${ic(i)}${t}</label>`).join('')}</div><span class="err" role="alert">${d.err?.pg || ''}</span></fieldset>
+    ${d.pg === 'dinheiro' ? `${campo(d, 'recebido', 'Valor recebido (opcional)', 'inputmode="decimal" placeholder="0,00"')}<strong id="troco" aria-live="polite">${troco(d)}</strong>` : ''}
+    <label class="sw"><input type="checkbox" id="f-nota" data-f="nota" data-r ${d.nota ? 'checked' : ''}>Emitir nota fiscal</label>${d.nota ? campoCpf(d) : ''}
+    <button class="b go wide">${d.nota ? 'Confirmar pagamento e emitir nota' : 'Confirmar pagamento'}</button></form>`,
+  emitir: d => `<form data-s="emite" novalidate>${cab('Emitir nota fiscal')}<div class="pagar"><span>${d.sub}</span><b>${din(d.total)}</b></div>${campoCpf(d)}<button class="b go wide">Emitir nota</button></form>`,
+  pago: d => { const v = ven(d.i); return `<div class="dl">${cab(d.novo ? 'Comanda fechada' : 'Nota fiscal')}${d.novo ? `<p>${din(v.total)} em ${PAG[v.pg][0].toLowerCase()}.${v.troco ? ` <strong>Troco: ${din(v.troco)}</strong>` : ''}</p>` : ''}
+    ${v.nota ? cupom(v) : '<p class="soft">Venda registrada sem nota. Você ainda pode emitir agora ou depois, em Vendas.</p>'}
+    <div class="pe">${v.nota ? (d.novo ? '' : `<button class="b del" data-a="cancNota" data-i="${v.id}">Cancelar nota</button>`) : `<button class="b" data-a="emitir" data-i="${v.id}">${ic('nota')}Emitir nota</button>`}<button class="b go" data-a="x">Concluir</button></div></div>`; }
 };
 
 }
