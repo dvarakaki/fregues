@@ -263,7 +263,7 @@ if (PREVIA) addEventListener('message', async e => {
   le(); if (e.data?.som) return toca(e.data.som, 1);
   if (e.data?.chama && !chamando) { const c = DEMO[DEMO[0].cham > DEMO[1].cham ? 1 : 0]; c.cham = visto = Math.max(Date.now(), visto + 1); fila.push(c.id); proxima(); }
 });
-addEventListener('resize', desenha); document.fonts?.ready.then(desenha);
+addEventListener('resize', desenha); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', pintaTopo); document.fonts?.ready.then(desenha);
 window.speechSynthesis?.getVoices();
 le(); botao(); acordado();
 }
