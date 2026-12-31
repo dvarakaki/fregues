@@ -118,6 +118,19 @@ textarea{resize:vertical;min-height:72px}
 .bar i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(var(--ac) 0 0) 0/var(--w) 100% no-repeat var(--fill)}
 .lista.v>div{grid-template-columns:56px minmax(0,1fr) 120px 110px 170px}.lista.v .nf{text-align:right}.lista.v .vl{font-weight:700;text-align:right}
 
+/* meu dia */
+.frase{font-size:20px;line-height:1.4;font-weight:600;max-width:62ch;margin:0 0 18px}
+.dia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.dia>section{padding:18px;display:grid;gap:12px}
+#tempo{grid-column:1/-1}
+.horas{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:6px}
+.horas>div{display:grid;justify-items:center;gap:3px;padding:10px 2px;border-radius:8px;background:var(--fill);font-size:15px}
+.horas b{font-size:18px}.horas .molha{background:light-dark(#dbe8ff,#1c3157);color:light-dark(#14356f,#cfe0ff)}
+.dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.dias>div{display:grid;justify-items:center;gap:3px;font-size:15px}.dias>div>:first-child{font-weight:600}.dias>div>:last-child{color:var(--soft);white-space:nowrap}
+.datas{list-style:none;margin:0;padding:0}.datas li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;padding:6px 0;border-top:1px solid var(--line)}
+.datas li:first-child{border:0}.datas .q{font-weight:700}
+.nova{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nova input:first-child{grid-column:1/-1}
+
 /* minha loja */
 .cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.cfg>section{padding:18px;display:grid;gap:14px}
 .imgs{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
@@ -152,12 +165,12 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center}
 .sofone{display:none}
 
 @media(max-width:1080px){.duo{grid-template-columns:minmax(0,1fr) 310px}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.res>:first-child{grid-column:1/-1}.lista.v>div{grid-template-columns:52px minmax(0,1fr) auto}.lista.v .vl{grid-column:3;grid-row:1}.lista.v .pg{grid-column:2}.lista.v .nf{grid-column:3}}
-@media(max-width:980px){.cfg{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:52px minmax(0,1fr) 124px}.lista.p .sw{grid-column:1/3}.lista.p .ac{justify-content:end}}
+@media(max-width:980px){.dia{grid-template-columns:minmax(0,1fr)}.cfg{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:52px minmax(0,1fr) 124px}.lista.p .sw{grid-column:1/3}.lista.p .ac{justify-content:end}}
 @media(max-width:800px){
   body{display:block;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px))}
   #lado{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line)}
   #lado .pe-lado,kbd{display:none}
-  nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--card);border-top:1px solid var(--line);grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
+  nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--card);border-top:1px solid var(--line);grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
   nav a{flex-direction:column;justify-content:center;gap:1px;font-size:13px;padding:2px;min-height:50px}
   main{padding-top:16px}h1{font-size:25px}
   .mesas{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mesas button{font-size:13px;padding:4px 1px}
@@ -169,7 +182,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center}
   .prods{grid-template-columns:repeat(2,minmax(0,1fr))}
   #aviso{bottom:calc(var(--nav) + 72px)}
 }
-@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:52px minmax(0,1fr) 112px;padding-inline:10px;column-gap:8px}}
+@media(max-width:600px){.dias{grid-template-columns:minmax(0,1fr)}.dias>div{grid-template-columns:minmax(0,1fr) 24px 92px 92px;align-items:center;justify-items:start}.dias>div>:last-child{justify-self:end}nav a{font-size:13px;letter-spacing:-.01em}.res{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:52px minmax(0,1fr) 112px;padding-inline:10px;column-gap:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
