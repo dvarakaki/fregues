@@ -103,7 +103,7 @@ function le() {
   let t; try { t = localStorage.getItem(CH); } catch {}
   if (t === bruto) return; bruto = t;
   let db; try { db = JSON.parse(t); } catch {}
-  loja = db?.loja ?? {}; com = (db?.com ?? []).filter(c => c.itens?.length);
+  loja = db?.loja ?? {}; com = PREVIA ? DEMO : (db?.com ?? []).filter(c => c.itens?.length);
   const max = Math.max(0, ...com.map(c => c.cham || 0));
   /* ao abrir, o que já estava pronto aparece sem tocar de novo */
   if (visto !== null) for (const c of com.filter(c => c.status === 'pronta' && c.cham > visto).sort((a, b) => a.cham - b.cham)) { fila = fila.filter(i => i !== c.id); fila.push(c.id); }
@@ -229,9 +229,10 @@ async function proxima() {
 /* ---------- aparelho ---------- */
 async function acordado() { try { if (!trava || trava.released) trava = await navigator.wakeLock?.request('screen') ?? null; } catch {} }
 const cheia = () => !!document.fullscreenElement;
-const botao = () => { $('#toque').hidden = cheia(); $('#toque').textContent = document.body.classList.contains('tocou') ? 'Voltar para a tela cheia' : 'Toque para ligar o som e a tela cheia'; };
+const botao = () => { $('#toque').hidden = PREVIA || cheia(); $('#toque').textContent = document.body.classList.contains('tocou') ? 'Voltar para a tela cheia' : 'Toque para ligar o som e a tela cheia'; };
 document.addEventListener('click', () => {
-  const primeira = !audio; try { audio ||= new AudioContext(); audio.resume().then(() => primeira && toca(), () => {}); } catch {}
+  if (PREVIA) return;
+  const primeira = !audio; try { audio ||= new AudioContext(); audio.resume().then(() => { if (primeira && loja.painelSom !== false) toca(loja.pnSom, 1); const v = $('#midia video.on'); if (v && !chamando) roda(v); }, () => {}); } catch {}
   document.body.classList.add('tocou'); acordado();
   if (!cheia()) document.documentElement.requestFullscreen?.().catch(() => {});
   botao(); mexeu();
@@ -244,6 +245,13 @@ relogio(); setInterval(relogio, 5000);
 addEventListener('storage', e => { if (e.key === CH || e.key === null) le(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { le(); acordado(); } });
 setInterval(le, 4000);
+/* pedidos da tela de personalizar: ouvir um som ou ver uma chamada de teste */
+if (PREVIA) addEventListener('message', async e => {
+  if (e.source !== parent || e.origin !== location.origin) return;
+  try { audio ||= new AudioContext(); await audio.resume(); } catch {}
+  le(); if (e.data?.som) return toca(e.data.som, 1);
+  if (e.data?.chama && !chamando) { const c = DEMO[DEMO[0].cham > DEMO[1].cham ? 1 : 0]; c.cham = visto = Math.max(Date.now(), visto + 1); fila.push(c.id); proxima(); }
+});
 addEventListener('resize', desenha); document.fonts?.ready.then(desenha);
 window.speechSynthesis?.getVoices();
 le(); botao(); acordado();
