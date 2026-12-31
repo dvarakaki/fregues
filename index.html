@@ -872,16 +872,17 @@ function cartaoTempo() {
 function pintaTempo() { const e = $('#tempo'); if (!e) return; const f = alvo(document.activeElement); e.innerHTML = cartaoTempo(); $('#frase').textContent = frase(); $('#frase').hidden = !frase(); if (f && e.querySelector(f)) $(f).focus({preventScroll:true}); }
 
 /* notícias: Mercado & Consumo (alimentação e varejo) e Agência Brasil (economia), com a última busca guardada no aparelho */
-const CN = 'food-truck-noticias';
+const CN = 'food-truck-noticias2';
 let news = null, newsErro = 0, newsIndo = false; try { news = JSON.parse(localStorage.getItem(CN)); } catch {}
 const semTags = t => new DOMParser().parseFromString(String(t ?? ''), 'text/html').body.textContent.trim().slice(0, 180);
 const linkBom = u => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)(mercadoeconsumo\.com\.br|agenciabrasil\.ebc\.com\.br)$/.test(x.hostname) ? x.href : ''; } catch { return ''; } };
+const fotoBoa = u => { try { const x = new URL(u); return x.protocol === 'https:' && /^(mercadoeconsumo\.com\.br|imagens\.ebc\.com\.br)$/.test(x.hostname) ? x.href : ''; } catch { return ''; } };
 async function buscaNoticias(ja) {
   if (newsIndo || !ja && (news && Date.now() - news.em < 18e5 || Date.now() - newsErro < 6e4)) return;
   newsIndo = true; newsErro = 0; pintaNoticias();
   const pega = async u => { const r = await fetch(u, {signal:AbortSignal.timeout(20000), credentials:'omit', referrerPolicy:'no-referrer'}); if (!r.ok) throw 0; return r; };
-  const mc = async (cat, tema) => (await (await pega(`https://mercadoeconsumo.com.br/wp-json/wp/v2/posts?categories=${cat}&per_page=4&_fields=date,link,title`)).json()).map(x => ({t:semTags(x.title?.rendered), u:linkBom(x.link), em:+new Date(x.date + '-03:00'), tema, de:'Mercado & Consumo'}));
-  const ab = async () => [...new DOMParser().parseFromString(await (await pega('https://agenciabrasil.ebc.com.br/rss/economia/feed.xml')).text(), 'text/xml').querySelectorAll('item')].slice(0, 4).map(x => ({t:semTags(x.querySelector('title')?.textContent), u:linkBom(x.querySelector('link')?.textContent.trim()), em:+new Date(x.querySelector('pubDate')?.textContent), tema:'Economia', de:'Agência Brasil'}));
+  const mc = async (cat, tema) => (await (await pega(`https://mercadoeconsumo.com.br/wp-json/wp/v2/posts?categories=${cat}&per_page=4&_embed=wp:featuredmedia&_fields=date,link,title,_links,_embedded`)).json()).map(x => ({t:semTags(x.title?.rendered), u:linkBom(x.link), f:(m => fotoBoa(m?.media_details?.sizes?.['jnews-750x375']?.source_url || m?.source_url))(x._embedded?.['wp:featuredmedia']?.[0]), em:+new Date(x.date + '-03:00'), tema, de:'Mercado & Consumo'}));
+  const ab = async () => [...new DOMParser().parseFromString(await (await pega('https://agenciabrasil.ebc.com.br/rss/economia/feed.xml')).text(), 'text/xml').querySelectorAll('item')].slice(0, 4).map(x => ({t:semTags(x.querySelector('title')?.textContent), u:linkBom(x.querySelector('link')?.textContent.trim()), f:fotoBoa(x.querySelector('imagem-destaque')?.textContent.trim()), em:+new Date(x.querySelector('pubDate')?.textContent), tema:'Economia', de:'Agência Brasil'}));
   const vistos = new Set(), l = (await Promise.allSettled([mc(39, 'Alimentação'), mc(16, 'Varejo'), ab()])).flatMap((r, i) => r.status === 'fulfilled' ? r.value.filter(n => n.t && n.u && n.em && !vistos.has(n.t) && vistos.add(n.t)).slice(0, 3 - i) : []);
   if (l.length) { news = {em:Date.now(), l}; try { localStorage.setItem(CN, JSON.stringify(news)); } catch {} } else newsErro = Date.now();
   newsIndo = false; pintaNoticias();
