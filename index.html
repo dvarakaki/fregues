@@ -322,7 +322,7 @@ const sobra = d => d === 0 ? '<span class="st ok">Bateu certinho</span>' : d > 0
 const cats = () => [...new Set(db.prod.map(p => p.cat))];
 const quem = c => c.nome || 'Senha ' + c.senha;
 const pag = id => db.loja.pags.find(p => p.id === id)?.nome || 'Outro';
-const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','vendas','caixa','loja'].includes(h) ? h : 'pedidos'}; };
+const rota = () => { const h = location.hash.slice(1), m = h.match(/^pedido-(\d+)$/); return m && com(m[1]) ? {v:'pedido', c:com(m[1])} : {v:!h ? 'dia' : ['dia','cardapio','estoque','vendas','caixa','loja'].includes(h) ? h : 'pedidos'}; };
 function cor() {
   const c = db.loja.cor, r = document.documentElement.style;
   if (!/^#[0-9a-f]{6}$/i.test(c)) { r.removeProperty('--ac'); r.removeProperty('--on'); return; }
@@ -407,6 +407,20 @@ function listaProd() {
     <div class="mini" id="lu-${p.id}">${ganho(p)}</div>
     <label class="sw"><input type="checkbox" id="disp-${p.id}" data-p="disp" data-i="${p.id}" ${p.disp ? 'checked' : ''} aria-label="${esc(p.nome)} disponível"><span>${p.disp ? 'Disponível' : 'Esgotado'}</span></label>
     <div class="ac"><button class="b ico" data-a="editProd" data-i="${p.id}" aria-label="Editar tudo de ${esc(p.nome)}">${ic('lapis')}</button><button class="b ico" data-a="dupProd" data-i="${p.id}" aria-label="Duplicar ${esc(p.nome)}">${ic('copia')}</button><button class="b ico del" data-a="delProd" data-i="${p.id}" aria-label="Excluir ${esc(p.nome)}">${ic('lixo')}</button></div></div>`).join('')}</div>` : ''; }).join('');
+}
+const ABP = [['cardapio','Produtos'],['estoque','Estoque']];
+function listaEst() {
+  const so = ui.fe === 'repor', l = so ? achados().filter(p => p.disp && pouco(p)) : achados();
+  if (!l.length) return `<div class="vazio"><h2>${!db.prod.length ? 'Seu cardápio está vazio' : so && !ui.q ? 'Nada para repor' : 'Nenhum produto encontrado'}</h2><p class="soft">${!db.prod.length ? '<a href="#cardapio">Cadastre os produtos</a> e depois ponha a quantidade aqui.' : so && !ui.q ? 'Quando algum produto estiver acabando, ele aparece aqui.' : 'Confira o nome.'}</p></div>`;
+  return cats().map(k => { const g = l.filter(p => p.cat === k); return g.length ? `<h2 class="cat">${esc(k)}</h2><div class="caixa lista e">${g.map(p => `<div><div><strong>${esc(p.nome)}</strong><p id="se-${p.id}">${selo(p)}</p></div>
+    <label class="mini">Quantidade<input type="text" id="es-${p.id}" data-p="est" data-i="${p.id}" value="${temEst(p) ? Math.max(0, livre(p)) : ''}" placeholder="não conta" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Quantidade de ${esc(p.nome)}"></label>
+    <label class="mini">Avisar com<input type="text" id="mi-${p.id}" data-p="min" data-i="${p.id}" value="${minimo(p)}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Avisar quando ${esc(p.nome)} chegar a"></label>
+    <button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">${ic('mais')}Chegou</button></div>`).join('')}</div>` : ''; }).join('');
+}
+function telaEstoque() {
+  return `${abas('estoque', ABP)}<div class="topo row fim"><div><h1>Estoque</h1><p class="soft">Baixa sozinho quando você lança no pedido e volta se cancelar. Deixe vazio o que não quer contar.</p></div><div class="seg">${[['','Todos'],['repor',`Para repor (<span id="n-repor">${repor().length}</span>)`]].map(([k, t]) => `<button data-a="fe" data-i="${k}" aria-pressed="${ui.fe === k}">${t}</button>`).join('')}</div></div>
+  <div class="campo">${ic('busca')}<input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value="${esc(ui.q)}"></div>
+  <div id="grade">${listaEst()}</div>`;
 }
 function telaCardapio() {
   const r = ui.rap;
@@ -602,7 +616,7 @@ const alvo = e => !e ? null : e.id ? '#' + CSS.escape(e.id) : e.dataset?.a ? `[d
 function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
-  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, pedidos:telaPedidos}[r.v]();
+  $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, pedidos:telaPedidos}[r.v]();
   if (r.v === 'dia') { buscaTempo(); achaLocal(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
@@ -756,7 +770,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('submit', e => { e.preventDefault(); S[e.target.dataset.s](ui.dlg); });
 document.addEventListener('input', e => {
   const t = e.target, s = t.dataset, r = rota(), v = t.type === 'checkbox' ? t.checked : t.value;
-  if (t.id === 'busca') { ui.q = v; $('#grade').innerHTML = r.v === 'pedido' ? grade(r.c) : listaProd(); return; }
+  if (t.id === 'busca') { ui.q = v; $('#grade').innerHTML = r.v === 'pedido' ? grade(r.c) : r.v === 'estoque' ? listaEst() : listaProd(); return; }
   if (s.r) { ui.rap[s.r] = v; return; }
   if (s.x) { ui[s.x] = v; return; }
   if (s.n) { ui.nd[s.n] = v; return; }
