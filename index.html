@@ -565,6 +565,20 @@ function cor() {
   const l = mescla(c, '#0b0d11', .66); const aqui = (x, y) => { const e = mescla(x, '#000000', .26); return contr(e, x) > 1.25 && contr(e, y) >= 4.5 ? e : mescla(x, y, .1); }; par('--lado-aqui', aqui(c, sobre(c)), mescla(l, '#ffffff', .15)); par('--lado', c, l); par('--lado-on', sobre(c), '#ffffff');
 }
 
+/* no programa de Windows, a faixa dos botões da janela continua as cores daqui; com um aviso aberto, escurece junto */
+let topo = '';
+function pintaTopo() {
+  const veu = $('#dlg').open ? .55 : 0, hex = el => '#' + getComputedStyle(el).backgroundColor.match(/[\d.]+/g).slice(0, 3).map((v, i) => Math.round(v * (1 - veu) + [10, 12, 18][i] * veu).toString(16).padStart(2, '0')).join('');
+  const ate = $('#lado').getBoundingClientRect().right, t = ['topo', Math.round((ate < document.documentElement.clientWidth ? ate : innerWidth) * devicePixelRatio), hex($('#lado')), hex(document.body)].join(';');
+  if (t !== topo) window.chrome.webview.postMessage(topo = t);
+}
+if (APP && window.chrome?.webview) {
+  document.documentElement.classList.add('app');
+  new ResizeObserver(pintaTopo).observe($('#lado')); addEventListener('resize', pintaTopo);
+  new MutationObserver(pintaTopo).observe($('#dlg'), {attributeFilter:['open']}); new MutationObserver(pintaTopo).observe(document.documentElement, {attributeFilter:['style']});
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', pintaTopo);
+}
+
 /* ---------- telas ---------- */
 /* menu, do mais usado ao menos usado: [tela, nome, ícone, aba de qual tela no celular, começa um grupo] */
 const MENU = [['dia','Início','casa'],['pedidos','Pedidos','ticket'],['caixa','Caixa','gaveta'],['cardapio','Cardápio','menu'],['estoque','Estoque','cubo','cardapio'],['vendas','Vendas','caixa','caixa'],['loja','Minha loja','loja']];
