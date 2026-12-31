@@ -439,7 +439,9 @@ const somaCont = (c, l = VALE) => l.reduce((s, v) => s + v * (+c?.[v] || 0), 0);
 const quebra = t => { const c = {}; for (const v of VALE.slice(1)) { const n = Math.floor(t / v); if (n) { c[v] = n; t -= n * v; } } return c; };
 
 /* ---------- dados ---------- */
-/* fotos de exemplo, do Unsplash, guardadas na pasta fotos; cada loja troca pelas suas */
+/* como uma loja nova começa no programa de Windows */
+const vazio = () => ({fotosEx:true, loja:lojaNova(), prod:[], com:[], vendas:[], movs:[], caixas:[], caixa:null, senha:0, nf:0, prox:1, dia:new Date().toDateString()});
+/* exemplos da demonstração no navegador. As fotos são do Unsplash e ficam na pasta fotos */
 const CAPA = 'fotos/capa.webp', FOTOS = Object.fromEntries(['X-Burger', 'X-Salada', 'X-Bacon', 'X-Tudo', 'Smash duplo', 'Dog simples', 'Dog completo', 'Batata frita', 'Batata cheddar e bacon', 'Anéis de cebola', 'Refrigerante lata', 'Água', 'Suco de laranja', 'Brownie', 'Churros'].map(n => [n, `fotos/${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-')}.webp`]));
 function exemplo() {
   const prod = [
@@ -499,7 +501,7 @@ if (APP) {
 }
 /* até a versão 0.14 o programa também guardava no localStorage */
 if (!db && !achado) try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
-db = arruma(db || exemplo());
+db = arruma(db || (APP ? vazio() : exemplo()));
 const deixaPn = () => { try { localStorage.setItem(CPN, JSON.stringify({loja:db.loja, com:db.com})); } catch {} };
 const gravou = t => { gravado = t; falhou = false; if (localStorage.getItem(CH) !== null) { localStorage.removeItem(CH); deixaPn(); } };
 /* uma gravação por vez; o que mudar enquanto isso entra na seguinte */
