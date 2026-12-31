@@ -1150,6 +1150,7 @@ function telaDia() {
     <div><h2>Lucro</h2>${lucroGrande(a)}<p class="small"><a href="#resumo">Ver visão geral</a></p></div>
     <div><h2>A receber</h2><p class="big">${din(deve)}</p><p class="small">${abre.length ? `<a href="#pedidos">${plural(abre.length, 'pedido', 'pedidos')}</a>` : '<span class="soft">Nada em aberto</span>'}</p></div></section>
   <div class="ini"><div>${cartaoChamadas()}${estEsq ? cartaoEst() : ''}</div><div><section class="ceu ${ui.ceu || 'nuvem'}" id="tempo" style="--o:2" aria-label="Previsão do tempo" ${temTempo() ? '' : 'hidden'}></section>${estEsq ? '' : cartaoEst()}</div></div>
+  ${cartaoSemana()}
   <section id="noticias" class="nots" ${navigator.onLine ? '' : 'hidden'}>${cartaoNoticias()}</section>`;
 }
 function telaDatas() {
