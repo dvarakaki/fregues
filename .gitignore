@@ -14,5 +14,7 @@ desktop.ini
 # Build output and dependencies
 node_modules/
 dist/
+bin/
+obj/
 _site/
 *.log
