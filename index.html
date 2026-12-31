@@ -597,7 +597,21 @@ const cab = t => `<div class="cab"><h2 id="dt">${t}</h2><button type="button" cl
 const campo = (d, k, rot, attr = '', dica = '') => `<div class="f"><label for="f-${k}">${rot}</label><input id="f-${k}" data-f="${k}" value="${esc(d[k])}" autocomplete="off" ${attr} ${d.err?.[k] ? 'aria-invalid="true"' : ''} aria-describedby="e-${k}"><span class="err" id="e-${k}">${d.err?.[k] || ''}</span>${dica ? `<span class="soft small">${dica}</span>` : ''}</div>`;
 const campoCpf = d => campo(d, 'cpf', 'CPF do cliente (opcional)', 'inputmode="numeric" placeholder="000.000.000-00" maxlength="14"');
 const troco = d => { const r = cent(d.recebido || ''); return isNaN(r) ? '' : r < d.total ? 'Faltam ' + din(d.total - r) : 'Troco: ' + din(r - d.total); };
-const difere = d => { const r = cent(d.contado || ''); if (isNaN(r)) return ''; const x = r - gaveta(db.caixa).deve; return x === 0 ? 'Bateu certinho.' : x > 0 ? 'Sobrou ' + din(x) : 'Faltou ' + din(-x); };
+/* quanto a pessoa contou: pela soma das cédulas ou pelo total digitado */
+const contou = d => d.modo === 'total' ? cent(d.contado || '') : Object.keys(d.cont).length ? somaCont(d.cont) : NaN;
+const linhaCt = (d, [v, c, x, b], m) => { const q = d.cont[v] ?? '', n = nomeVal(v); return `<div class="ct"><span class="${m ? 'moe' : 'ced'}" style="--c:${c};${x ? (m ? '--a:' : '--t:') + x : ''}${b ? ';--b:' + b + 'px' : ''}" aria-hidden="true">${m ? (v === 100 ? 'R$1' : v + '¢') : v / 100}</span>
+  <div class="step"><button type="button" class="b ico" data-a="ctMenos" data-i="${v}" aria-label="Menos uma de ${n}">${ic('menos')}</button><input type="text" id="ct-${v}" data-ct="${v}" value="${q}" placeholder="0" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Quantas ${m ? 'moedas' : 'cédulas'} de ${n}"><button type="button" class="b ico" data-a="ctMais" data-i="${v}" aria-label="Mais uma de ${n}">${ic('mais')}</button></div><b id="cs-${v}" class="${+q ? '' : 'nada'}">${num(v * (+q || 0))}</b></div>`; };
+const contador = d => `<div class="seg" role="group" aria-label="Como contar">${[['cont','Cédulas e moedas'],['total','Só o total']].map(([k, t]) => `<button type="button" data-a="modoCt" data-i="${k}" aria-pressed="${d.modo === k}">${t}</button>`).join('')}</div>
+  ${d.modo === 'total' ? campo(d, 'contado', 'Total em dinheiro (R$)', 'inputmode="decimal" placeholder="0,00"') : `<div class="cont">${[['ced','Cédulas',CED],['moe','Moedas',MOE]].map(([k, t, l]) => `<section><h3>${t}<span id="cg-${k}">${din(somaCont(d.cont, l.map(x => x[0])))}</span></h3>${l.map(x => linhaCt(d, x, k === 'moe')).join('')}</section>`).join('')}</div>`}`;
+const totalCt = d => din(contou(d) || 0);
+function pintaCt(d) {
+  if (d.modo !== 'total') { for (const v of VALE) { const q = +d.cont[v] || 0, e = $('#cs-' + v); e.textContent = num(v * q); e.className = q ? '' : 'nada'; } $('#cg-ced').textContent = din(somaCont(d.cont, CED.map(x => x[0]))); $('#cg-moe').textContent = din(somaCont(d.cont, MOE.map(x => x[0]))); }
+  $('#ct-tot').textContent = totalCt(d); $('#e-ct').textContent = ''; if ($('#dif')) $('#dif').textContent = difere(d);
+  if (d.j === 'fechaCx') { db.caixa.rasc = d.cont; salva(); }
+}
+const poeCt = (v, n) => { const d = ui.dlg; if (n === '') delete d.cont[v]; else d.cont[v] = Math.min(999, Math.max(0, +n)); pintaCt(d); };
+const contagem = c => c && VALE.some(v => +c[v]) ? `<details><summary>Cédulas e moedas contadas</summary><ul class="feito">${VALE.filter(v => +c[v]).map(v => `<li><span>${c[v]} x ${nomeVal(v)}</span><span>${din(v * c[v])}</span></li>`).join('')}</ul></details>` : '';
+const difere = d => { const r = contou(d); if (isNaN(r)) return ''; const x = r - gaveta(db.caixa).deve; return x === 0 ? 'Bateu certinho.' : x > 0 ? 'Sobrou ' + din(x) : 'Faltou ' + din(-x); };
 const notas = t => [...new Set([t, ...[2000, 5000, 10000, 20000].filter(n => n > t)])].slice(0, 4);
 function cupom(v) {
   const l = db.loja;
@@ -627,8 +641,9 @@ const J = {
   mov: d => `<form data-s="salvaMov" novalidate>${cab({gasto:'Registrar gasto', tira:'Retirar dinheiro', poe:'Colocar dinheiro'}[d.tipo])}${campo(d, 'valor', 'Valor (R$)', 'inputmode="decimal" placeholder="0,00" autofocus')}${campo(d, 'nome', d.tipo === 'gasto' ? 'Gastou com o quê?' : 'Motivo (opcional)', `maxlength="50" placeholder="${{gasto:'Ex.: gás, gelo, pão', tira:'Ex.: levei para casa', poe:'Ex.: mais troco'}[d.tipo]}"`)}
     ${d.tipo === 'gasto' ? `<fieldset><legend>Pagou com</legend><div class="ops">${db.caixa ? `<label><input type="radio" name="de" id="de-cx" data-f="de" value="cx" ${d.de === 'cx' ? 'checked' : ''}>${ic('dinheiro')}Dinheiro da gaveta</label>` : ''}<label><input type="radio" name="de" id="de-fora" data-f="de" value="fora" ${d.de === 'fora' ? 'checked' : ''}>${ic('cartao')}Pix, cartão ou outro</label></div></fieldset><p class="soft small">Gasto diminui o lucro do dia. Não lance aqui o que já está no custo dos produtos, para não descontar duas vezes.</p>` : '<p class="soft small">Só muda o dinheiro da gaveta, não mexe no lucro.</p>'}<button class="b go alto">Salvar</button></form>`,
   fechaCx: d => { const g = gaveta(db.caixa), deve = db.com.filter(c => !c.pago && c.itens.length), outros = db.loja.pags.filter(p => p.id !== 'dinheiro').map(p => [p.nome, g.vs.filter(v => v.pg === p.id).reduce((s, v) => s + v.total, 0)]).filter(x => x[1]);
-    return `<form data-s="fecha" novalidate>${cab('Fechar caixa')}${deve.length ? `<p class="dica">Ainda tem ${plural(deve.length, 'pedido', 'pedidos')} sem pagar, ${din(deve.reduce((s, c) => s + soma(c.itens), 0))}.</p>` : ''}${contaGaveta(db.caixa, g)}${campo(d, 'contado', 'Conte o dinheiro da gaveta (R$)', 'inputmode="decimal" placeholder="0,00" autofocus')}<strong id="dif" aria-live="polite">${difere(d)}</strong>
-    ${outros.length ? `<div><h3>Confira na maquininha e no Pix</h3><dl class="conta-l">${outros.map(([n, t]) => linha(esc(n), t)).join('')}</dl></div>` : ''}<button class="b go alto">Fechar caixa</button></form>`; },
+    return `<form data-s="fecha" novalidate>${cab('Fechar caixa')}${deve.length ? `<p class="dica">Ainda tem ${plural(deve.length, 'pedido', 'pedidos')} sem pagar, ${din(deve.reduce((s, c) => s + soma(c.itens), 0))}.</p>` : ''}${contador(d)}<details><summary>Deve ter na gaveta: ${din(g.deve)}</summary>${contaGaveta(db.caixa, g)}</details>
+    ${outros.length ? `<div><h3>Confira na maquininha e no Pix</h3><dl class="conta-l">${outros.map(([n, t]) => linha(esc(n), t)).join('')}</dl></div>` : ''}<div class="total"><div class="row"><div><span class="soft">Contado</span><p class="big" id="ct-tot">${totalCt(d)}</p></div><strong id="dif" aria-live="polite">${difere(d)}</strong></div><span class="err" id="e-ct" role="alert">${d.err?.ct || ''}</span><button class="b go alto">Fechar caixa</button></div></form>`; },
+  abreCx: d => `<form data-s="abreContado" novalidate>${cab('Contar o troco')}${contador(d)}<div class="total"><div><span class="soft">Troco inicial</span><p class="big" id="ct-tot">${totalCt(d)}</p></div><span class="err" id="e-ct" role="alert">${d.err?.ct || ''}</span><button class="b go alto">Abrir caixa</button></div></form>`,
   verCx: d => { const c = db.caixas.find(x => x.id == d.i), g = gaveta(c), a = apura(g.vs, [...g.ms, ...entre(db.movs, c.abriu, c.fechou).filter(m => !m.cx)]); return `<div class="dl">${cab(d.novo ? 'Caixa fechado' : 'Caixa de ' + ddmm(c.abriu))}<p class="soft">${quando(c.abriu)} até ${quando(c.fechou)}</p><div>${sobra(c.contado - c.esperado)}</div>
     <dl class="conta-l">${linha('Deveria ter na gaveta', c.esperado)}${linha('Contado', c.contado)}</dl><h3>${plural(a.n, 'venda', 'vendas')} neste caixa</h3>${contaLucro(a) || `<dl class="conta-l">${linha('Vendido', a.tot)}</dl>`}${avisoCusto(a)}
     <div class="pe">${!db.caixa && c === db.caixas.at(-1) ? '<button class="b" data-a="reabre">Reabrir</button>' : ''}<button class="b go" data-a="x" autofocus>Concluir</button></div></div>`; },
@@ -743,7 +758,11 @@ const A = {
   cancNotaJa: i => { ven(i).nota.canc = true; janela(null); muda(); avisa('Nota cancelada (simulação)'); },
   mov: i => janela({j:'mov', tipo:i, valor:'', nome:'', de:db.caixa ? 'cx' : 'fora'}),
   delMov: i => { const k = db.movs.findIndex(m => m.id == i), [m] = db.movs.splice(k, 1); muda(); avisa(`${m.nome || MOV[m.tipo]} excluído`, () => db.movs.splice(k, 0, m)); },
-  fechaCaixa: () => janela({j:'fechaCx', contado:''}),
+  fechaCaixa: () => janela({j:'fechaCx', modo:'cont', contado:'', cont:{...db.caixa.rasc}}),
+  contaTroco: () => janela({j:'abreCx', modo:'cont', contado:ui.troco, cont:{}}),
+  ctMais: v => { poeCt(v, (+ui.dlg.cont[v] || 0) + 1); $('#ct-' + v).value = ui.dlg.cont[v]; },
+  ctMenos: v => { const n = (+ui.dlg.cont[v] || 0) - 1; poeCt(v, n > 0 ? n : ''); $('#ct-' + v).value = ui.dlg.cont[v] ?? ''; },
+  modoCt: m => { const d = ui.dlg; if (m === 'total' && d.modo !== 'total' && somaCont(d.cont)) d.contado = num(somaCont(d.cont)); d.modo = m; d.err = null; janela(); },
   verCaixa: i => janela({j:'verCx', i:+i}),
   reabre: () => { const c = db.caixas.pop(); db.caixa = {id:c.id, abriu:c.abriu, troco:c.troco}; janela(null); muda(); avisa('Caixa reaberto'); },
   trocaCid: () => { ui.cid = {q:'', res:null, msg:'', troca:true}; pintaTempo(); $('#cid')?.focus(); },
@@ -761,6 +780,8 @@ const falha = (d, err) => { if (!Object.keys(err).length) return false; d.err = 
 const errosProd = d => { const e = {}; if (!d.nome.trim()) e.nome = 'Escreva o nome.'; if (!(cent(d.preco) > 0)) e.preco = 'Digite um preço, como 12,50.'; if (String(d.custo ?? '').trim() && isNaN(cent(d.custo))) e.custo = 'Digite um valor, como 8,50, ou deixe vazio.'; return e; };
 const inteiro = t => /^\d{1,5}$/.test(String(t).trim()) ? +t : NaN;
 const valorOuNada = t => { const c = cent(t ?? ''); return isNaN(c) ? null : c; };
+const semCt = (d, v) => { if (!isNaN(v)) return false; d.err = d.modo === 'total' ? {contado:'Digite o total, ou 0 se não tem nada.'} : {ct:'Digite quantas tem de cada valor. Se não tem dinheiro, ponha 0 em qualquer uma.'}; janela(); return true; };
+const abreCom = v => { db.caixa = {id:db.prox++, abriu:Date.now(), troco:v}; ui.troco = ''; muda(); avisa('Caixa aberto com ' + din(v)); };
 const S = {
   rapido: d => { const r = ui.rap, e = errosProd(r); const k = ['nome', 'custo', 'preco'].find(x => e[x]); if (k) { avisa(e[k]); return $('#r-' + k).focus(); }
     const p = {id:db.prox++, nome:r.nome.trim(), cat:r.cat.trim() || 'Outros', preco:cent(r.preco), custo:valorOuNada(r.custo), desc:'', foto:'', disp:true, est:null, min:5, ncm:'', cfop:''}; db.prod.push(p); ui.rap = {nome:'', custo:'', preco:'', cat:r.cat}; ui.q = ''; muda(); $('#r-nome').focus(); avisa(p.nome + ' adicionado', () => db.prod.splice(db.prod.indexOf(p), 1)); },
@@ -775,7 +796,7 @@ const S = {
   salvaRepor: d => { const q = inteiro(d.q), p = pro(d.i); if (falha(d, q > 0 ? {} : {q:'Digite um número, como 24.'})) return; const antes = p.est ?? null, base = antes == null ? preso(p) : Math.max(antes, preso(p)); p.est = base + q; janela(null); muda(); avisa(`${p.nome}: agora tem ${livre(p)}`, () => p.est = antes); },
   salvaMov: d => { const e = {}, v = cent(d.valor); if (!(v > 0)) e.valor = 'Digite um valor, como 25,00.'; if (d.tipo === 'gasto' && !d.nome.trim()) e.nome = 'Escreva com o que gastou.'; if (falha(d, e)) return;
     db.movs.push({id:db.prox++, em:Date.now(), tipo:d.tipo, valor:v, nome:d.nome.trim(), cx:d.tipo === 'gasto' && d.de === 'fora' ? 0 : db.caixa.id}); janela(null); muda(); avisa(`${MOV[d.tipo]}: ${din(v)}`); },
-  fecha: d => { const v = cent(d.contado); if (falha(d, isNaN(v) ? {contado:'Conte o dinheiro e digite o valor, ou 0.'} : {})) return; const c = {...db.caixa, fechou:Date.now(), esperado:gaveta(db.caixa).deve, contado:v}; db.caixas.push(c); db.caixa = null; muda(); janela({j:'verCx', i:c.id, novo:true}); },
+  fecha: d => { const v = contou(d); if (semCt(d, v)) return; const {rasc, ...cx} = db.caixa, c = {...cx, fechou:Date.now(), esperado:gaveta(db.caixa).deve, contado:v, cont:d.modo === 'total' ? null : d.cont}; db.caixas.push(c); db.caixa = null; muda(); janela({j:'verCx', i:c.id, novo:true}); },
   cidade: async () => {
     const c = ui.cid, q = c.q.trim(); c.res = null; if (q.length < 2) { c.msg = 'Digite o nome da cidade.'; return pintaTempo(); }
     c.msg = 'Buscando…'; pintaTempo(); let l;
@@ -809,10 +830,11 @@ document.addEventListener('input', e => {
   if (s.pg) { db.loja.pags[s.pg].on = v; salva(); return; }
   if ('cor' in s) { db.loja.cor = s.cor === 'livre' ? v : s.cor; if (s.cor === 'livre') document.querySelectorAll('[name=cor]').forEach(x => x.checked = false); salva(); cor(); return; }
   if (s.p === 'disp') { const p = pro(s.i); p.disp = v; t.nextElementSibling.textContent = v ? 'Disponível' : 'Esgotado'; salva(); return; }
+  if (s.ct) { t.value = v.replace(/\D/g, ''); poeCt(s.ct, t.value); return; }
   if (!s.f || !ui.dlg) return;
   if (s.f === 'cpf') t.value = v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(?=\d)/, '$1.').replace(/(\.\d{3})(?=\d)/, '$1.').replace(/(\.\d{3}\.\d{3})(?=\d)/, '$1-');
   ui.dlg[s.f] = t.type === 'checkbox' ? t.checked : t.value;
-  if (s.f === 'contado') $('#dif').textContent = difere(ui.dlg);
+  if (s.f === 'contado') pintaCt(ui.dlg);
   if (s.f === 'recebido') $('#troco').textContent = troco(ui.dlg);
   if ('re' in s) { ui.dlg.err = null; janela(); }
 });
