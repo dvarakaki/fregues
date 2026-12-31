@@ -494,7 +494,7 @@ if (APP) {
 if (!db) try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
 db = arruma(db || exemplo());
 const deixaPn = () => { try { localStorage.setItem(CPN, JSON.stringify({loja:db.loja, com:db.com})); } catch {} };
-const gravou = t => { gravado = t; falhou = false; };
+const gravou = t => { gravado = t; falhou = false; if (localStorage.getItem(CH) !== null) { localStorage.removeItem(CH); deixaPn(); } };
 /* uma gravação por vez; o que mudar enquanto isso entra na seguinte */
 async function grava() {
   if (gravando) return; gravando = true;
