@@ -21,6 +21,8 @@ DisableProgramGroupPage=yes
 ShowLanguageDialog=no
 WizardStyle=modern
 SetupIconFile=fregues.ico
+UninstallDisplayIcon={app}\Fregues.exe
+UninstallDisplayName=Freguês
 OutputDir=..\dist
 OutputBaseFilename=Fregues-Instalador
 
