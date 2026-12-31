@@ -1082,8 +1082,8 @@ let achouEm = 0, achando = false, vez = 0;
 function achaLocal(pedido) {
   const l = db.loja.local; if (achando || !pedido && (!navigator.onLine || l?.fixa || Date.now() - achouEm < 18e5)) return;
   const diz = m => { achando = false; if (!pedido && !db.loja.local) { ui.cid.msg = ''; return pintaTempo(); } if (!pedido && db.loja.local?.fixa) return; ui.cid.msg = db.loja.local && !ui.cid.troca ? 'Não consegui atualizar sua localização. Esta é a previsão do último lugar.' : m; pintaTempo(); };
-  if (!navigator.geolocation) { achouEm = Infinity; return diz('Este navegador não informa a localização. Digite a cidade.'); }
-  achando = true; if (!l || pedido) { ui.cid.msg = 'Procurando sua localização. Se o navegador perguntar, clique em Permitir.'; ui.cid.res = null; pintaTempo(); }
+  if (!navigator.geolocation) { achouEm = Infinity; return diz('Este aparelho não informa a localização. Digite a cidade.'); }
+  achando = true; if (!l || pedido) { ui.cid.msg = 'Procurando sua localização. Se aparecer uma pergunta, escolha Permitir.'; ui.cid.res = null; pintaTempo(); }
   const eu = ++vez;
   navigator.geolocation.getCurrentPosition(p => { if (eu !== vez) return; achando = false; achouEm = Date.now(); if (!pedido && (db.loja.local?.fixa || ui.cid.troca)) return; poeLocal({nome:'', lat:p.coords.latitude, lon:p.coords.longitude}); },
     e => { if (eu !== vez) return; achouEm = Infinity; diz(e.code === 1 ? 'A localização não foi liberada. Libere no cadeado ao lado do endereço do site ou digite a cidade.' : 'Não consegui achar sua localização. Digite a cidade.'); }, {timeout:12000, maximumAge:6e5});
