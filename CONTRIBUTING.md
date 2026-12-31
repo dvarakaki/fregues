@@ -2,7 +2,7 @@
 
 ## Rodar o projeto
 
-Siga [Como rodar no navegador](README.md#como-rodar-no-navegador) e recarregue a página a cada mudança. Para testar no programa de Windows, veja [Como gerar o .exe](README.md#como-gerar-o-exe).
+Siga [Como rodar no navegador](README.md#como-rodar-no-navegador) e recarregue a página a cada mudança. Para testar no programa de Windows, veja [Como gerar o .exe](README.md#como-gerar-o-exe) e use a variável de ambiente `FREGUES_PASTA` para apontar outra pasta de dados e não mexer nos seus.
 
 Antes de enviar, confira as páginas (precisa do Node.js 20 ou mais novo):
 
