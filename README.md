@@ -53,8 +53,9 @@ A forma de pagamento é só um registro: o sistema não cobra nem se conecta a m
 
 ## Como usar no Windows
 
-1. Baixe o `Fregues.exe` na [última versão](https://github.com/dvarakaki/fregues/releases/latest).
-2. Abra o arquivo. Não há instalação.
+1. Baixe o `Fregues-Instalador.exe` na [última versão](https://github.com/dvarakaki/fregues/releases/latest).
+2. Abra o arquivo e siga os passos. Não precisa de senha de administrador.
+3. Abra o **Freguês** pelo Menu Iniciar ou pelo ícone na área de trabalho.
 
 Na primeira vez, o Windows pode avisar que não conhece o programa, porque ele não tem assinatura digital paga. Escolha **Mais informações** e **Executar assim mesmo**.
 
