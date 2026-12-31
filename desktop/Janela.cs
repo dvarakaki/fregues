@@ -39,6 +39,12 @@ class Janela : Form
             Prepara(web.CoreWebView2);
             web.CoreWebView2.Navigate(Endereco + pagina);
         }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            if (MessageBox.Show(this, "Falta neste computador o WebView2, uma peça gratuita da Microsoft que já vem no Windows 11.\n\nEla precisa de internet só para instalar, uma vez. Abrir a página da Microsoft agora?", "Freguês", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                AbreFora("https://developer.microsoft.com/pt-br/microsoft-edge/webview2/");
+            Application.Exit();
+        }
         catch (Exception erro) when (!IsDisposed)
         {
             MessageBox.Show(this, "O Freguês não conseguiu abrir.\n\n" + erro.Message, "Freguês", MessageBoxButtons.OK, MessageBoxIcon.Error);
