@@ -151,25 +151,26 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center}
 .link{border:0;background:none;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 .sofone{display:none}
 
-@media(max-width:960px){.duo{grid-template-columns:minmax(0,1fr) 330px;gap:18px}.lista.v>div{grid-template-columns:56px minmax(0,1fr) auto}.lista.v .nf{grid-column:2/-1;text-align:left}.lista.v .pg{grid-column:2}.lista.v .pr{grid-column:3;grid-row:1}}
-@media(max-width:760px){
-  body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px))}
-  nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--band);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px var(--shade)}
-  nav a{flex:1;flex-direction:column;justify-content:center;gap:0;font-size:14px;padding:2px;min-height:52px}
-  .mesas{grid-template-columns:repeat(5,minmax(0,1fr))}.mesas button{min-height:72px}
-  .largo{display:none}
-  .mesas button{padding-inline:2px}
-  .duo{display:block}.duo[data-tab=menu] .lado,.duo[data-tab=comanda] .menu{display:none}.lado{position:static}
-  .duo[data-tab=menu]{padding-bottom:76px}
-  .barra{display:flex;position:fixed;inset:auto 12px calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px));z-index:15;justify-content:space-between;min-height:56px}
-  .duo[data-tab=comanda] .barra{display:none}
-  .lista>div{grid-template-columns:minmax(0,1fr) auto}.caixa{grid-template-columns:minmax(0,1fr);gap:20px;padding:18px}
-  #aviso{bottom:calc(var(--nav) + 78px)}
-  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:94dvh}
+@media(max-width:1080px){.duo{grid-template-columns:minmax(0,1fr) 310px}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.res>:first-child{grid-column:1/-1}.lista.v>div{grid-template-columns:52px minmax(0,1fr) auto}.lista.v .vl{grid-column:3;grid-row:1}.lista.v .pg{grid-column:2}.lista.v .nf{grid-column:3}}
+@media(max-width:980px){.cfg{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:52px minmax(0,1fr) 124px}.lista.p .sw{grid-column:1/3}.lista.p .ac{justify-content:end}}
+@media(max-width:800px){
+  body{display:block;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px))}
+  #lado{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line)}
+  #lado .pe-lado,kbd{display:none}
+  nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--card);border-top:1px solid var(--line);grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
+  nav a{flex-direction:column;justify-content:center;gap:1px;font-size:13px;padding:2px;min-height:50px}
+  main{padding-top:16px}h1{font-size:25px}
+  .mesas{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mesas button{font-size:13px;padding:4px 1px}
+  .duo{display:block}.duo[data-tab=menu] .conta,.duo[data-tab=conta] .menu{display:none}.duo[data-tab=menu]{padding-bottom:70px}
+  .conta{position:static}.conta .itens{max-height:none}.quem{flex-basis:100%;max-width:none}
+  .barra{display:flex;position:fixed;inset:auto 12px calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px));z-index:15;justify-content:space-between;min-height:52px}
+  .duo[data-tab=conta] .barra{display:none}.sofone{display:inline-flex}
+  .rapido{grid-template-columns:repeat(2,minmax(0,1fr))}.rapido label:first-of-type,.rapido .b{grid-column:1/-1}
+  .prods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #aviso{bottom:calc(var(--nav) + 72px)}
 }
-@media(min-width:761px){.sofone{display:none!important}}
-@media(max-width:420px){.bar{grid-template-columns:92px minmax(0,1fr) 84px;gap:8px}header .top{gap:8px}.prods{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}.lista.p>div{grid-template-columns:52px minmax(0,1fr) 112px;padding-inline:10px;column-gap:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
