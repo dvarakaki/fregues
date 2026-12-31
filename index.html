@@ -112,8 +112,8 @@ textarea{resize:vertical;min-height:72px}
 .sw input:checked{background:#1f7a45}.sw input:checked::after{transform:translateX(16px)}
 
 /* vendas */
-.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.res>section{padding:18px}
-.big{font-size:clamp(34px,4vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:6px 0}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.res>section{padding:18px}
+.res .big{font-size:clamp(28px,2.6vw,36px)}.big{font-size:clamp(34px,4vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:6px 0}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:9px;font-size:15px}
 .bar i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(var(--ac) 0 0) 0/var(--w) 100% no-repeat var(--fill)}
 .lista.v>div{grid-template-columns:56px minmax(0,1fr) 120px 110px 170px}.lista.v .nf{text-align:right}.lista.v .vl{font-weight:700;text-align:right}
@@ -130,6 +130,16 @@ textarea{resize:vertical;min-height:72px}
 .datas{list-style:none;margin:0;padding:0}.datas li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;padding:6px 0;border-top:1px solid var(--line)}
 .datas li:first-child{border:0}.datas .q{font-weight:700}
 .nova{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nova input:first-child{grid-column:1/-1}
+
+/* caixa e lucro */
+.conta-l{display:grid;gap:2px;margin:0}.conta-l>div{display:flex;justify-content:space-between;gap:12px;min-height:30px;align-items:center}
+.conta-l dt{color:var(--soft)}.conta-l dd{margin:0;font-weight:500}.conta-l .fecha{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}.conta-l .fecha :is(dt,dd){color:var(--ink);font-weight:700}
+.neg,.conta-l dd.neg,.conta-l .fecha dd.neg{color:var(--bad)}
+.lad{display:grid;gap:14px}.lad>section{padding:18px;display:grid;gap:12px}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.par .big{font-size:clamp(26px,3vw,36px)}
+.lista.m>div{grid-template-columns:56px minmax(0,1fr) auto 44px}.lista.h>div{grid-template-columns:minmax(0,1fr) auto auto}
+.mini{display:grid;gap:2px;font-size:13px;color:var(--soft)}.mini>b{font-size:16px;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap}.mini>b small{font-weight:400;color:var(--soft)}.mini>b.neg{color:var(--bad)}
+.dica{background:var(--wait-bg);color:var(--wait);border-radius:8px;padding:8px 12px;font-size:15px}
 
 /* minha loja */
 .cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.cfg>section{padding:18px;display:grid;gap:14px}
