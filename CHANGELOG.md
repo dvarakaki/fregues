@@ -2,6 +2,37 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-31
+
+**Visão geral da loja**
+
+- Tela nova com os números por dia, semana, mês, ano, tudo ou entre duas datas escolhidas, comparando com o período anterior
+- Vendido, lucro, vendas e produtos são botões: o escolhido vira o gráfico, com a sombra do período anterior atrás e a porcentagem de alta ou queda
+- Clicar em uma barra abre aquele mês ou dia, com um botão para voltar; clicar em um produto mostra só ele no gráfico
+- Saída por produto, do que mais saiu ao que menos saiu, com quantidade, valor e lucro; o que não vendeu nada também aparece
+- Quanto saiu em cada data, em reais ou em quantidade, de todos os produtos ou de um só
+- Formas de pagamento da mais usada à menos usada, venda por categoria, média por dia da semana e um mapa dos dias e horários que mais vendem
+- Vendas ganhou o mesmo filtro de período, e o Início mostra um resumo dos últimos 7 dias
+
+**Cardápio, adicionais e estoque**
+
+- Categorias dentro de categorias, em até quatro níveis, como Crepes, Doce e Nutella; dá para mudar uma de lugar com tudo o que está dentro
+- Adicionais por categoria ou por produto: os que somam no preço e os que já vêm e o cliente pode tirar. A escolha aparece ao lançar o produto e vai para o pedido, o total e o lucro
+- O estoque aceita o que não vai para o cardápio, como ingrediente e embalagem, em unidade, quilo, litro, pacote ou caixa; cada produto pode dizer quanto gasta
+- Alerta com som quando alguma coisa está acabando ou acabou
+
+**Início e pedidos**
+
+- A foto grande voltou ao Início, e a chamada de senha fica sempre lá, com a foto do pedido e o botão de chamar também para o que está em preparo
+- O nome das mesas pode ser trocado, por exemplo por Comanda ou Ficha, nos pedidos, no painel e na voz
+
+**Fotos do painel de senhas**
+
+- Cada foto ou vídeo tem o seu ajuste: arraste para escolher o lugar e aumente ou diminua, vendo o painel como ele fica na TV e na tela em pé
+- Quando sobra espaço em volta, o fundo pode ser a própria foto desfocada, a cor do painel ou preto
+- Ao lado das senhas, dá para escolher a largura da foto
+- Fotos grandes são guardadas com mais nitidez
+
 ## [1.0.1] - 2026-12-31
 
 **Instalador com a cara do Freguês**
