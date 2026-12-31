@@ -70,6 +70,7 @@ class Janela : Form
         s.AreBrowserAcceleratorKeysEnabled = s.AreDevToolsEnabled = s.IsStatusBarEnabled = false;
         s.IsPasswordAutosaveEnabled = s.IsGeneralAutofillEnabled = s.IsSwipeNavigationEnabled = false;
         s.IsReputationCheckingRequired = false; /* só abre páginas daqui de dentro, não há o que consultar na internet */
+        c.ContextMenuRequested += (_, e) => e.Handled = !e.ContextMenuTarget.IsEditable;
 
         c.AddWebResourceRequestedFilter(Endereco + "*", CoreWebView2WebResourceContext.All);
         c.WebResourceRequested += (_, e) => e.Response = Responde(c.Environment, new Uri(e.Request.Uri).AbsolutePath);
