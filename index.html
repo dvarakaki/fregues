@@ -588,7 +588,7 @@ function tela() {
   const r = rota(), foco = alvo(document.activeElement);
   cor(); lado(r.v);
   $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, cardapio:telaCardapio, vendas:telaVendas, caixa:telaCaixa, loja:telaLoja, pedidos:telaPedidos}[r.v]();
-  if (r.v === 'dia') buscaTempo();
+  if (r.v === 'dia') { buscaTempo(); achaLocal(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
 function janela(d = ui.dlg) {
@@ -775,7 +775,7 @@ document.addEventListener('keydown', e => {
 $('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; });
 addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); });
 setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
-setInterval(() => { if (rota().v === 'dia' && !ui.cid.troca) { buscaTempo(); pintaTempo(); } }, 3e5);
+setInterval(() => { if (rota().v === 'dia' && !ui.cid.troca) { buscaTempo(); pintaTempo(); achaLocal(); } }, 3e5);
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ui);
