@@ -392,6 +392,8 @@ const A = {
   obs: i => { const l = rota().c.itens[i]; janela({j:'obs', i:+i, nome:l.nome, obs:l.obs}); },
   cancelarCom: i => { const c = com(i); janela({j:'conf', t:'Cancelar comanda?', p:`A comanda da senha ${c.senha}, ${esc(c.nome)}, sai da lista sem registrar venda.`, b:'Cancelar comanda', a:'cancelaMesmo', i}); },
   cancelaMesmo: i => { const c = com(i), k = db.com.indexOf(c); db.com.splice(k, 1); janela(null); salva(); location.hash = 'comandas'; tela(); avisa(`Comanda ${c.senha} cancelada`, () => db.com.splice(k, 0, c)); },
+  fechar: i => { const c = com(i); abreFechar([c], 'Fechar comanda ' + c.senha); },
+  fecharMesa: () => abreFechar(db.com.filter(c => c.mesa === ui.mesa), 'Fechar mesa ' + ui.mesa),
 };
 }
 </script>
