@@ -561,7 +561,7 @@ if (APP) window.salvaAgora = () => { const t = JSON.stringify(db); if (t === gra
 if (APP) { deixaPn(); salva(); }
 else try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
-let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'mes', pn:0, de:'', ate:'', ord:'mais', todosP:false, gm:'tot', gp:'', nv:200, fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
+let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'mes', pn:0, de:'', ate:'', ord:'mais', todosP:false, gm:'tot', gp:'', comp:true, trilha:[], nv:200, fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
 const com = id => db.com.find(c => c.id == id), ven = id => db.vendas.find(v => v.id == id), pro = id => db.prod.find(p => p.id == id);
 const soma = it => it.reduce((s, i) => s + i.q * i.preco, 0), qtd = it => it.reduce((s, i) => s + i.q, 0);
 /* estoque: est guarda o que ainda não foi pago; o que está em pedido aberto fica reservado e volta sozinho se cancelar */
@@ -860,11 +860,11 @@ const dataTxt = t => new Date(t).toLocaleDateString('pt-BR'), mesTxt = t => new 
 const segunda = t => maisDias(t, -(new Date(t).getDay() + 6) % 7);
 function periodo(per = ui.per, n = ui.pn) {
   const hj = inicio(Date.now()), a = new Date(hj), y = a.getFullYear(), m = a.getMonth(), d = a.getDate(), p = {per};
-  if (per === 'dia') { const t = diaEm(y, m, d + n); Object.assign(p, {de:t, ate:diaEm(y, m, d + n + 1), nome:n === 0 && meiaNoite(hj) === meiaNoite() ? 'Hoje' : maiu(semana(t)), sub:dataTxt(t), antes:[maisDias(t, -7), maisDias(t, -6)], que:'que uma semana antes'}); }
-  else if (per === 'semana') { const t = maisDias(segunda(hj), 7 * n), f = maisDias(t, 7); Object.assign(p, {de:t, ate:f, nome:n === 0 ? 'Esta semana' : n === -1 ? 'Semana passada' : 'Semana', sub:`${dataTxt(t)} a ${dataTxt(maisDias(t, 6))}`, antes:[maisDias(t, -7), t], que:'que na semana anterior'}); }
-  else if (per === 'mes') { const t = diaEm(y, m + n, 1); Object.assign(p, {de:t, ate:diaEm(y, m + n + 1, 1), nome:maiu(mesTxt(t)), sub:n === 0 ? 'Este mês' : '', antes:[diaEm(y, m + n - 1, 1), t], que:'que no mês anterior'}); }
-  else if (per === 'ano') Object.assign(p, {de:diaEm(y + n, 0, 1), ate:diaEm(y + n + 1, 0, 1), nome:String(y + n), sub:n === 0 ? 'Este ano' : '', antes:[diaEm(y + n - 1, 0, 1), diaEm(y + n, 0, 1)], que:'que no ano anterior'});
-  else if (per === 'livre') { const [i, f] = [ui.de || iso(hj), ui.ate || iso(hj)].sort().map(deIso), q = nDias(i, f) + 1; Object.assign(p, {de:i, ate:maisDias(f, 1), nome:q === 1 ? dataTxt(i) : `${dataTxt(i)} a ${dataTxt(f)}`, sub:plural(q, 'dia', 'dias'), antes:[maisDias(i, -q), i], que:q === 1 ? 'que no dia anterior' : `que nos ${q} dias anteriores`}); }
+  if (per === 'dia') { const t = diaEm(y, m, d + n); Object.assign(p, {de:t, ate:diaEm(y, m, d + n + 1), nome:n === 0 && meiaNoite(hj) === meiaNoite() ? 'Hoje' : maiu(semana(t)), sub:dataTxt(t), antes:[maisDias(t, -7), maisDias(t, -6)], que:'uma semana antes'}); }
+  else if (per === 'semana') { const t = maisDias(segunda(hj), 7 * n), f = maisDias(t, 7); Object.assign(p, {de:t, ate:f, nome:n === 0 ? 'Esta semana' : n === -1 ? 'Semana passada' : 'Semana', sub:`${dataTxt(t)} a ${dataTxt(maisDias(t, 6))}`, antes:[maisDias(t, -7), t], que:'semana anterior'}); }
+  else if (per === 'mes') { const t = diaEm(y, m + n, 1); Object.assign(p, {de:t, ate:diaEm(y, m + n + 1, 1), nome:maiu(mesTxt(t)), sub:n === 0 ? 'Este mês' : '', antes:[diaEm(y, m + n - 1, 1), t], que:'mês anterior'}); }
+  else if (per === 'ano') Object.assign(p, {de:diaEm(y + n, 0, 1), ate:diaEm(y + n + 1, 0, 1), nome:String(y + n), sub:n === 0 ? 'Este ano' : '', antes:[diaEm(y + n - 1, 0, 1), diaEm(y + n, 0, 1)], que:'ano anterior'});
+  else if (per === 'livre') { const [i, f] = [ui.de || iso(hj), ui.ate || iso(hj)].sort().map(deIso), q = nDias(i, f) + 1; Object.assign(p, {de:i, ate:maisDias(f, 1), nome:q === 1 ? dataTxt(i) : `${dataTxt(i)} a ${dataTxt(f)}`, sub:plural(q, 'dia', 'dias'), antes:[maisDias(i, -q), i], que:q === 1 ? 'dia anterior' : `${q} dias anteriores`}); }
   else { const t = inicio([...db.vendas, ...db.movs].reduce((x, v) => Math.min(x, v.em), Date.now())); Object.assign(p, {de:t, ate:Infinity, nome:'Desde o começo', sub:`${dataTxt(t)} até hoje`}); }
   p.fim = Math.min(p.ate, maisDias(hj, 1)); p.agora = p.de <= Date.now() && Date.now() < p.ate; return p;
 }
@@ -873,10 +873,12 @@ function passos(per, t) {
   const hj = inicio(Date.now()), a = new Date(hj), b = new Date(inicio(t));
   return Math.min(0, per === 'dia' ? nDias(hj, +b) : per === 'semana' ? nDias(segunda(hj), segunda(+b)) / 7 : per === 'mes' ? (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() : per === 'ano' ? b.getFullYear() - a.getFullYear() : 0);
 }
-const barraPer = () => { const p = periodo(), anda = !['tudo', 'livre'].includes(p.per), cedo = periodo('tudo').de;
+const nomePer = p => p.per === 'mes' || p.per === 'ano' || p.nome === 'Hoje' ? p.nome : p.per === 'dia' || p.per === 'semana' ? `${p.nome}, ${p.sub}` : p.nome;
+const barraPer = () => { const p = periodo(), anda = !['tudo', 'livre'].includes(p.per), cedo = periodo('tudo').de, t = ui.trilha.at(-1);
   return `<div class="per"><div class="chips" role="group" aria-label="Período">${PER.map(([k, t]) => `<button data-a="per" data-i="${k}" aria-pressed="${ui.per === k}">${t}</button>`).join('')}</div>
   <div class="row">${p.per === 'livre' ? `<label>De <input type="date" id="pd-de" data-pd="de" value="${esc(ui.de)}"></label><label>até <input type="date" id="pd-ate" data-pd="ate" value="${esc(ui.ate)}"></label>`
-    : `${anda ? `<button class="b ico" data-a="perAnda" data-i="-1" aria-label="Anterior" ${p.de <= cedo ? 'disabled' : ''}>${ic('volta')}</button>` : ''}<p class="qual" aria-live="polite"><strong>${p.nome}</strong>${p.sub ? `<span class="soft small">${p.sub}</span>` : ''}</p>${anda ? `<button class="b ico" data-a="perAnda" data-i="1" aria-label="Próximo" ${ui.pn >= 0 ? 'disabled' : ''}>${ic('vai')}</button>${ui.pn < 0 ? '<button class="b nu" data-a="perAnda" data-i="0">Voltar para hoje</button>' : ''}` : ''}`}</div></div>`; };
+    : `${anda ? `<button class="b ico" data-a="perAnda" data-i="-1" aria-label="Anterior" ${p.de <= cedo ? 'disabled' : ''}>${ic('volta')}</button>` : ''}<p class="qual" aria-live="polite"><strong>${p.nome}</strong>${p.sub ? `<span class="soft small">${p.sub}</span>` : ''}</p>${anda ? `<button class="b ico" data-a="perAnda" data-i="1" aria-label="Próximo" ${ui.pn >= 0 ? 'disabled' : ''}>${ic('vai')}</button>` : ''}`}</div>
+  ${t ? `<button class="b tom" data-a="perVolta">${ic('volta')}${esc(nomePer(periodo(t.per, t.pn)))}</button>` : ui.pn < 0 && anda ? '<button class="b nu" data-a="perAnda" data-i="0">Voltar para hoje</button>' : ''}</div>`; };
 
 /* o mesmo produto junta mesmo se mudou de nome; item avulso junta pelo nome */
 const chaveI = i => i.pid ? 'p' + i.pid : 'a' + i.nome.trim().toLowerCase();
@@ -949,6 +951,35 @@ function corpoResumo() {
 }
 const telaResumo = () => `${abas('resumo', [['dia','Início'],['resumo','Visão geral']])}${barraPer()}<div id="rel">${corpoResumo()}</div>`;
 const pintaRel = () => { const f = alvo(document.activeElement); $('#rel').innerHTML = rota().v === 'vendas' ? listaVendas() : corpoResumo(); if (f) $(f)?.focus({preventScroll:true}); };
+
+/* movimento: os números contam, as barras crescem de onde estavam e as linhas da tabela trocam de lugar. Curto, e só quando algo mudou por um clique */
+const calmo = matchMedia('(prefers-reduced-motion:reduce)'), curva = 'cubic-bezier(.2,.7,.3,1)';
+function retrato() {
+  const e = $('#rel'); if (!e) return null;
+  return {num:new Map([...e.querySelectorAll('[data-num]')].map(x => [x.dataset.num, +x.dataset.v])), bar:[...e.querySelectorAll('.gc>*')].map(x => x.querySelector('.eh')?.offsetHeight || 0), lin:new Map([...e.querySelectorAll('.pr [data-k]')].map(x => [x.dataset.k, x.getBoundingClientRect().top])), topo:e.querySelector('.pr')?.getBoundingClientRect().top};
+}
+let contando = 0;
+function anima(antes) {
+  const e = $('#rel'); escondeBal(); if (!e || calmo.matches) return;
+  const bs = [...e.querySelectorAll('.gc>*')], mesmo = antes?.bar.length === bs.length, hs = bs.map(x => x.querySelector('.eh')?.offsetHeight || 0);
+  if (!mesmo || hs.some((h, i) => h !== antes.bar[i])) bs.forEach((x, i) => { const b = x.querySelector('.eh'); if (b) b.animate([{transform:`scaleY(${mesmo ? antes.bar[i] / hs[i] : 0})`}, {transform:'none'}], {duration:280, delay:mesmo ? 0 : Math.min(i * 8, 160), easing:curva, fill:'backwards'}); });
+  if (antes) {
+    const t = e.querySelector('.pr')?.getBoundingClientRect().top; e.querySelectorAll('.pr [data-k]').forEach(x => { const era = antes.lin.get(x.dataset.k), d = era == null ? null : (era - antes.topo) - (x.getBoundingClientRect().top - t); if (d) x.animate([{transform:`translateY(${d}px)`}, {transform:'none'}], {duration:280, easing:curva}); else if (d == null) x.animate([{opacity:0}, {opacity:1}], {duration:220, easing:'ease-out'}); });
+    const ns = [...e.querySelectorAll('[data-num]')].map(x => ({x, f:MED.find(m => m[0] === x.dataset.num)[2], a:antes.num.get(x.dataset.num) ?? 0, b:+x.dataset.v})).filter(n => n.a !== n.b), v = ++contando, ini = performance.now();
+    const passo = agora => { if (v !== contando) return; const q = Math.min(1, (agora - ini) / 320), c = 1 - (1 - q) ** 3; for (const n of ns) { const y = Math.round(n.a + (n.b - n.a) * c); n.x.textContent = (y < 0 ? '-' : '') + n.f(Math.abs(y)); } if (q < 1) requestAnimationFrame(passo); }; if (ns.length) requestAnimationFrame(passo);
+  }
+}
+const comVida = f => { const a = retrato(); f(); anima(a); presa(); };
+/* a faixa do período ganha sombra só quando fica presa no topo */
+const presa = () => { const e = $('.per'); if (e) e.classList.toggle('preso', scrollY > 0 && e.getBoundingClientRect().top <= 0); };
+/* o balão */
+const balao = document.body.appendChild(Object.assign(document.createElement('div'), {id:'balao', hidden:true})); balao.setAttribute('aria-hidden', 'true');
+const escondeBal = () => { balao.hidden = true; };
+function mostraBal(e) {
+  const t = e.target.closest?.('[data-bal]'); if (!t || $('#dlg').open) return escondeBal();
+  const novo = balao.hidden; balao.innerHTML = t.dataset.bal; balao.hidden = false; const r = t.getBoundingClientRect(), alto = t.querySelector('.eh,.gr i,.cx>i'), y = Math.min(r.bottom, alto ? alto.getBoundingClientRect().top : r.top), w = balao.offsetWidth, h = balao.offsetHeight;
+  if (novo) balao.style.transition = 'none'; balao.style.transform = `translate(${Math.round(Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)))}px,${Math.round(Math.max(8, y - h - (alto ? 26 : 8)))}px)`; if (novo) { balao.offsetWidth; balao.style.transition = ''; }
+}
 function cartaoSemana() {
   const hj = inicio(Date.now()), de = maisDias(hj, -6), l = entre(db.vendas, de); if (!l.length) return '';
   return `<section class="caixa sete" style="margin-top:16px"><div class="row fim"><h2>Últimos 7 dias, em reais</h2><a class="lk" href="#resumo">Ver visão geral${ic('vai')}</a></div>${ultimos7()}${fatos(l, mede(fatias({per:'livre', de, ate:maisDias(hj, 1)}).l, l), 'dia')}</section>`;
@@ -1328,9 +1359,11 @@ const A = {
   x: () => janela(null),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
-  st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => { const p = periodo(); if (i === 'livre' && ui.per !== 'livre') { ui.de = iso(p.de); ui.ate = iso(maisDias(p.fim, -1)); } ui.pn = p.agora ? 0 : passos(i, p.de); ui.per = i; ui.nv = 200; tela(); },
-  perAnda: i => { ui.pn = +i ? Math.min(0, ui.pn + +i) : 0; ui.nv = 200; tela(); }, verPer: i => { const [per, t] = i.split(':'); ui.per = per; ui.pn = passos(per, +t); tela(); $('#main').focus({preventScroll:true}); scrollTo(0, 0); },
-  ord: i => { ui.ord = i; pintaRel(); }, gm: i => { ui.gm = i; pintaRel(); }, todosP: () => { ui.todosP = !ui.todosP; pintaRel(); }, tab: i => { ui.tab = i; tela(); scrollTo(0, 0); },
+  st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => comVida(() => { const p = periodo(); if (i === 'livre' && ui.per !== 'livre') { ui.de = iso(p.de); ui.ate = iso(maisDias(p.fim, -1)); } ui.pn = p.agora ? 0 : passos(i, p.de); ui.per = i; ui.nv = 200; ui.trilha = []; tela(); }),
+  perAnda: i => comVida(() => { ui.pn = +i ? Math.min(0, ui.pn + +i) : 0; ui.nv = 200; tela(); }), perVolta: () => comVida(() => { Object.assign(ui, ui.trilha.pop()); tela(); }),
+  verPer: i => comVida(() => { const [per, t] = i.split(':'); ui.trilha.push({per:ui.per, pn:ui.pn}); ui.per = per; ui.pn = passos(per, +t); tela(); $('#main').focus({preventScroll:true}); }),
+  ord: i => comVida(() => { ui.ord = i; pintaRel(); }), gm: i => comVida(() => { ui.gm = i; pintaRel(); }), comp: () => comVida(() => { ui.comp = !ui.comp; pintaRel(); }), todosP: () => comVida(() => { ui.todosP = !ui.todosP; pintaRel(); }),
+  foca: i => { comVida(() => { ui.gp = ui.gp === i ? '' : i; pintaRel(); }); const g = $('#grafico'), t = g.getBoundingClientRect(); if (ui.gp && (t.top < 0 || t.top > innerHeight - 200)) g.scrollIntoView({behavior:calmo.matches ? 'auto' : 'smooth', block:'start'}); }, tab: i => { ui.tab = i; tela(); scrollTo(0, 0); },
   pronta: i => { const c = com(i), a = c.status; c.status = a === 'pronta' ? 'preparo' : 'pronta'; if (c.status === 'pronta') c.cham = Date.now(); muda(); if (c.status === 'pronta') avisa(`${quem(c)}: pronto`, () => c.status = a); },
   chama: i => { const c = com(i); c.cham = Date.now(); salva(); avisa(`Chamando ${c.nome ? `a senha ${c.senha}, ${c.nome}` : 'a senha ' + c.senha}`); },
   entregue: i => { const c = com(i), volta = tiraCom(c); salva(); vai(casa()); avisa(`${quem(c)}: entregue`, volta); },
@@ -1442,8 +1475,8 @@ document.addEventListener('input', e => {
   if (t.id === 'busca') { ui.q = v; $('#grade').innerHTML = r.v === 'pedido' ? grade(r.c) : r.v === 'estoque' ? listaEst() : listaProd(); return; }
   if (s.r) { ui.rap[s.r] = v; return; }
   if (s.x) { ui[s.x] = v; return; }
-  if (s.pd) { if (+v.slice(0, 4) >= 2000) { ui[s.pd] = v; ui.nv = 200; pintaRel(); } return; } /* enquanto digita o ano, a data ainda não vale */
-  if ('gp' in s) { ui.gp = v; pintaRel(); return; }
+  if (s.pd) { if (+v.slice(0, 4) >= 2000) { ui[s.pd] = v; ui.nv = 200; comVida(pintaRel); } return; } /* enquanto digita o ano, a data ainda não vale */
+  if ('gp' in s) { ui.gp = v; comVida(pintaRel); return; }
   if (s.n) { ui.nd[s.n] = v; return; }
   if (s.c) { ui.cid[s.c] = v; return; }
   if (s.l) { r.c[s.l] = s.l === 'mesa' ? +v : v; salva(); return; }
@@ -1487,7 +1520,8 @@ document.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'n') { e.preventDefault(); A.novo(); } else if (e.key === '/' && $('#busca')) { e.preventDefault(); $('#busca').focus(); }
 });
 $('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; });
-addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; ui.nv = 200; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); });
+addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; ui.nv = 200; ui.trilha = []; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); anima(null); });
+for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, mostraBal); addEventListener('scroll', () => { escondeBal(); presa(); }, {passive:true}); document.documentElement.addEventListener('pointerleave', escondeBal);
 setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
 setInterval(() => { if (rota().v === 'dia' && !ui.cid.troca) { buscaTempo(); pintaTempo(); achaLocal(); buscaNoticias(); } }, 3e5);
 
