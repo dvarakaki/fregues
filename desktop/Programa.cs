@@ -1,12 +1,16 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 
 namespace Fregues;
 
 static class Programa
 {
+    /* o Windows cria esta pasta por usuário; ela sobrevive à troca do .exe por uma versão nova */
+    public static readonly string Pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fregues");
+
     [STAThread]
     static void Main()
     {
@@ -15,7 +19,14 @@ static class Programa
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new Form { Text = "Freguês" });
+        Abre();
+    }
+
+    /* fora do Main porque usa as DLLs embutidas, que só carregam depois do AssemblyResolve */
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Abre()
+    {
+        Application.Run(new JanelaLoja());
     }
 
     public static byte[]? Recurso(string nome)

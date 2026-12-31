@@ -1,0 +1,90 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace Fregues;
+
+/* uma janela com uma página do sistema dentro */
+class Janela : Form
+{
+    /* .localhost nunca sai do computador. Não mude: os dados da loja ficam presos a este endereço */
+    const string Endereco = "https://fregues.localhost/";
+
+    static Task<CoreWebView2Environment>? motor;
+    readonly WebView2 web = new() { Dock = DockStyle.Fill };
+    readonly string pagina;
+
+    protected Janela(string pagina)
+    {
+        this.pagina = pagina;
+        Text = "Freguês";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        ClientSize = new Size(1280, 800);
+        MinimumSize = new Size(360, 480);
+        Controls.Add(web);
+    }
+
+    protected override async void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        try
+        {
+            await web.EnsureCoreWebView2Async(await (motor ??= Motor()));
+            Prepara(web.CoreWebView2);
+            web.CoreWebView2.Navigate(Endereco + pagina);
+        }
+        catch (Exception erro) when (!IsDisposed)
+        {
+            MessageBox.Show(this, "O Freguês não conseguiu abrir.\n\n" + erro.Message, "Freguês", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Application.Exit();
+        }
+        catch (Exception) { /* a janela foi fechada antes de terminar de abrir */ }
+    }
+
+    static Task<CoreWebView2Environment> Motor()
+    {
+        Directory.CreateDirectory(Programa.Pasta);
+        var dll = Path.Combine(Programa.Pasta, "WebView2Loader.dll");
+        var bytes = Programa.Recurso("WebView2Loader.dll")!;
+        if (!File.Exists(dll) || !File.ReadAllBytes(dll).SequenceEqual(bytes)) File.WriteAllBytes(dll, bytes);
+        CoreWebView2Environment.SetLoaderDllFolderPath(Programa.Pasta);
+        return CoreWebView2Environment.CreateAsync(null, Path.Combine(Programa.Pasta, "Dados"), new CoreWebView2EnvironmentOptions { Language = "pt-BR" });
+    }
+
+    void Prepara(CoreWebView2 c)
+    {
+        c.AddWebResourceRequestedFilter(Endereco + "*", CoreWebView2WebResourceContext.All);
+        c.WebResourceRequested += (_, e) => e.Response = Responde(c.Environment, new Uri(e.Request.Uri).AbsolutePath);
+    }
+
+    static CoreWebView2WebResourceResponse Responde(CoreWebView2Environment motor, string caminho)
+    {
+        var nome = caminho == "/" ? "/index.html" : caminho;
+        if (Programa.Recurso("site" + nome) is not { } corpo) return motor.CreateWebResourceResponse(null, 404, "Not Found", "");
+        var tipo = Path.GetExtension(nome) switch
+        {
+            ".html" => "text/html; charset=utf-8",
+            ".css" => "text/css; charset=utf-8",
+            ".woff2" => "font/woff2",
+            ".webp" => "image/webp",
+            _ => "text/plain; charset=utf-8"
+        };
+        /* no-store: depois de atualizar o .exe, a página velha não pode voltar do cache */
+        return motor.CreateWebResourceResponse(new MemoryStream(corpo), 200, "OK", $"Content-Type: {tipo}\r\nCache-Control: no-store");
+    }
+}
+
+/* o sistema que a loja usa; fechar esta janela fecha tudo */
+sealed class JanelaLoja : Janela
+{
+    public JanelaLoja() : base("index.html")
+    {
+        StartPosition = FormStartPosition.CenterScreen;
+        WindowState = FormWindowState.Maximized;
+    }
+}
