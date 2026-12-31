@@ -1077,10 +1077,10 @@ const cobra = (l, titulo) => janela({j:'cobrar', ids:l.map(c => c.id), titulo, s
 const limpaVazios = fica => { db.com = db.com.filter(c => { const sai = c !== fica && !c.itens.length && !c.nome && !c.mesa; if (sai && c.senha === db.senha) db.senha--; return !sai; }); };
 const tiraCom = c => { const k = db.com.indexOf(c); db.com.splice(k, 1); return () => db.com.splice(k, 0, c); };
 
-/* sem cidade escolhida à mão, a localização vem do aparelho: ao abrir e a cada 30 min, porque o ponto pode mudar */
+/* sem cidade escolhida à mão, a localização vem do aparelho: ao abrir e a cada 30 min, porque o ponto pode mudar. No programa de Windows, só depois do primeiro pedido */
 let achouEm = 0, achando = false, vez = 0;
 function achaLocal(pedido) {
-  const l = db.loja.local; if (achando || !pedido && (!navigator.onLine || l?.fixa || Date.now() - achouEm < 18e5)) return;
+  const l = db.loja.local; if (achando || !pedido && (!navigator.onLine || APP && !l || l?.fixa || Date.now() - achouEm < 18e5)) return;
   const diz = m => { achando = false; if (!pedido && !db.loja.local) { ui.cid.msg = ''; return pintaTempo(); } if (!pedido && db.loja.local?.fixa) return; ui.cid.msg = db.loja.local && !ui.cid.troca ? 'Não consegui atualizar sua localização. Esta é a previsão do último lugar.' : m; pintaTempo(); };
   if (!navigator.geolocation) { achouEm = Infinity; return diz('Este aparelho não informa a localização. Digite a cidade.'); }
   achando = true; if (!l || pedido) { ui.cid.msg = 'Procurando sua localização. Se aparecer uma pergunta, escolha Permitir.'; ui.cid.res = null; pintaTempo(); }
