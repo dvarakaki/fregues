@@ -398,6 +398,10 @@ const A = {
   editProd: i => { const p = pro(i); janela({j:'prod', ...p, preco:(p.preco / 100).toFixed(2).replace('.', ',')}); },
   delProd: i => janela({j:'conf', t:'Excluir produto?', p:`${esc(pro(i).nome)} sai do cardápio. Comandas e vendas já lançadas não mudam.`, b:'Excluir produto', a:'delMesmo', i}),
   delMesmo: i => { const p = pro(i), k = db.prod.indexOf(p); db.prod.splice(k, 1); janela(null); muda(); avisa(p.nome + ' excluído', () => db.prod.splice(k, 0, p)); },
+  emitir: i => { const v = ven(i); janela({j:'emitir', i:v.id, sub:v.com.map(c => esc(c.nome)).join(', '), total:v.total, cpf:''}); },
+  verNota: i => janela({j:'pago', i:+i}),
+  cancNota: i => janela({j:'conf', t:'Cancelar nota?', p:`A nota ${ven(i).nota.num} fica marcada como cancelada. A venda continua registrada.`, b:'Cancelar nota', a:'cancNotaMesmo', i}),
+  cancNotaMesmo: i => { ven(i).nota.canc = true; janela(null); muda(); avisa('Nota cancelada (simulação)'); },
 };
 }
 </script>
