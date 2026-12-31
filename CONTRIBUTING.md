@@ -1,0 +1,34 @@
+# Como contribuir
+
+## Rodar o projeto
+
+Não há instalação nem etapa de build. Siga [Como rodar](README.md#como-rodar) e recarregue a página a cada mudança.
+
+Antes de enviar, confira as páginas (precisa do Node.js 20 ou mais novo):
+
+```
+node scripts/check.mjs
+```
+
+## Commits
+
+Em inglês, no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), com uma mudança por commit:
+
+```
+feat(stock): warn when a product is running low
+```
+
+- **Tipos:** `feat`, `fix`, `style`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`
+- **Escopos:** `home`, `orders`, `panel`, `cash`, `menu`, `stock`, `sales`, `store`, `weather`, `news`, `brand`, `ui`, `data`
+- Verbo no imperativo, letra minúscula e sem ponto final
+- Mudança que quebra algo leva `!`: `feat(data)!: ...`
+
+## Versões
+
+O projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Cada versão tem uma tag `vX.Y.Z`, uma release e uma entrada no [CHANGELOG](CHANGELOG.md).
+
+## Interface
+
+- Textos em português simples, como a loja fala no balcão
+- Valores sempre em reais; no código, dinheiro é guardado em centavos
+- Funciona de 320 px até telas grandes, no claro e no escuro
