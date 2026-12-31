@@ -176,9 +176,34 @@ async function passa() {
 
 /* ---------- chamar ---------- */
 const espera = ms => new Promise(r => setTimeout(r, ms));
-function toca() {
-  if (!audio || audio.state !== 'running' || loja.painelSom === false) return;
-  [[784, 0], [587, .42]].forEach(([f, t]) => { const o = audio.createOscillator(), g = audio.createGain(), i = audio.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, i); g.gain.linearRampToValueAtTime(.5, i + .015); g.gain.exponentialRampToValueAtTime(.001, i + 1.1); o.connect(g).connect(audio.destination); o.start(i); o.stop(i + 1.2); });
+/* cada nota: [frequência, começo, duração, força, onda] */
+const SONS = {
+  campainha:[[784, 0, 1.1, .5, 'triangle'], [587, .42, 1.1, .5, 'triangle']],
+  sino:[[880, 0, 2.4, .34, 'sine'], [1760, 0, 1.5, .2, 'sine'], [2428, 0, 1, .13, 'sine'], [3700, 0, .5, .08, 'sine']],
+  marimba:[523, 659, 784, 1047].flatMap((f, i) => [[f, i * .15, .55, .5, 'sine'], [f * 4, i * .15, .12, .1, 'sine']]),
+  digital:[0, .2, .4].map(t => [1568, t, .13, .2, 'square']),
+  buzina:[[0, .22], [.34, .6]].flatMap(([t, d]) => [[370, t, d, .2, 'sawtooth'], [466, t, d, .2, 'sawtooth']])
+};
+let meu = null, tocando = [];
+async function meuSom() { const m = loja.pnMeu; if (!m?.id) return null; if (meu?.id !== m.id) { const b = await arquivo(m.id); meu = b ? {id:m.id, som:await audio.decodeAudioData(await b.arrayBuffer())} : null; } return meu?.som; }
+/* toca e devolve quantos segundos o som dura */
+async function toca(qual = loja.pnSom, vezes = n0(loja.pnVezes, 1, 1, 3)) {
+  if (!audio || audio.state !== 'running') return 0;
+  tocando.forEach(x => { try { x.stop(); } catch {} }); tocando = [];
+  const vol = audio.createGain(); vol.gain.value = n0(loja.pnVol, 80, 0, 100) / 80; vol.connect(audio.destination);
+  let som = null; if (qual === 'meu') try { som = await meuSom(); } catch {}
+  let t = audio.currentTime + .02; const ini = t;
+  for (let k = 0; k < vezes; k++) {
+    if (som) { const o = audio.createBufferSource(), d = Math.min(10, som.duration); o.buffer = som; o.connect(vol); o.start(t, 0, d); tocando.push(o); t += d + .15; continue; }
+    let fim = 0;
+    for (const [f, c, d, g, onda] of SONS[qual] || SONS.campainha) {
+      const o = audio.createOscillator(), a = audio.createGain(), i = t + c, seco = onda === 'square' || onda === 'sawtooth'; o.type = onda; o.frequency.value = f;
+      a.gain.setValueAtTime(0, i); a.gain.linearRampToValueAtTime(g, i + .012); if (seco) a.gain.setValueAtTime(g, i + d - .03); a.gain[seco ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'](.001, i + d);
+      o.connect(a).connect(vol); o.start(i); o.stop(i + d + .05); tocando.push(o); fim = Math.max(fim, c + d);
+    }
+    t += Math.min(fim, 1.6) + .1;
+  }
+  return t - ini;
 }
 /* só usa voz instalada no aparelho: as da internet mandariam o nome do cliente para fora */
 const vozes = () => window.speechSynthesis?.getVoices().filter(v => v.localService && /^pt/i.test(v.lang)) ?? [];
