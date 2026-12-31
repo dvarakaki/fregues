@@ -119,6 +119,7 @@ HTML, CSS e JavaScript puros, sem framework. No Windows, uma janela em C# mostra
 | `fontes/`, `fotos/` | A letra e as fotos de exemplo, para abrir sem internet |
 | `logo/` | A marca em SVG |
 | `scripts/check.mjs` | Conferência usada na integração contínua |
+| `scripts/installer-images.mjs` | Desenha o fundo do instalador a partir da marca |
 | `prototipo-v1.html` | A primeira versão, guardada como referência |
 
 No Windows, os dados ficam em um arquivo JSON compactado, trocado de uma vez só a cada mudança para não se perder se faltar luz. No navegador, ficam no `localStorage`, que aceita uns 5 MB. As fotos, os vídeos e os sons do painel ficam no `IndexedDB` nos dois.
