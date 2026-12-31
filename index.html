@@ -470,16 +470,22 @@ function exemplo() {
   };
 }
 const CH = 'food-truck-v1', APP = location.hostname === 'fregues.localhost'; /* APP: dentro do programa de Windows */
-let db; try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
-db ||= exemplo();
-db.loja = {...lojaNova(), ...db.loja}; db.dia ||= new Date().toDateString(); db.movs ||= []; db.caixas ||= []; db.caixa ||= null;
-/* quem já tinha os exemplos sem foto ganha as fotos uma vez só */
-if (!db.fotosEx) { db.fotosEx = true; let n = 0; db.prod.forEach(p => { if (!p.foto && FOTOS[p.nome]) { p.foto = FOTOS[p.nome]; n++; } }); if (n && !db.loja.capa) db.loja.capa = CAPA; }
-/* antes as fotos de exemplo vinham do site do Unsplash; agora são locais e abrem sem internet */
+/* completa o que versões antigas não tinham */
 const deFora = f => /^https:\/\/images\.unsplash\.com\//.test(f || '');
-db.prod.forEach(p => { if (deFora(p.foto) && FOTOS[p.nome]) p.foto = FOTOS[p.nome]; }); if (deFora(db.loja.capa)) db.loja.capa = CAPA;
-try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
+function arruma(d) {
+  d.loja = {...lojaNova(), ...d.loja}; d.dia ||= new Date().toDateString(); d.movs ||= []; d.caixas ||= []; d.caixa ||= null;
+  /* quem já tinha os exemplos sem foto ganha as fotos uma vez só */
+  if (!d.fotosEx) { d.fotosEx = true; let n = 0; d.prod.forEach(p => { if (!p.foto && FOTOS[p.nome]) { p.foto = FOTOS[p.nome]; n++; } }); if (n && !d.loja.capa) d.loja.capa = CAPA; }
+  /* antes as fotos de exemplo vinham do site do Unsplash; agora são locais e abrem sem internet */
+  d.prod.forEach(p => { if (deFora(p.foto) && FOTOS[p.nome]) p.foto = FOTOS[p.nome]; }); if (deFora(d.loja.capa)) d.loja.capa = CAPA;
+  return d;
+}
+
+let db;
+try { db = JSON.parse(localStorage.getItem(CH)); } catch {}
+db = arruma(db || exemplo());
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(db)); return true; } catch { avisa('Este aparelho não tem mais espaço para guardar. Use menos fotos.'); return false; } };
+try { if (!localStorage.getItem(CH)) localStorage.setItem(CH, JSON.stringify(db)); } catch {}
 
 let ui = {mesa:null, st:'todas', q:'', cat:'', tab:'menu', per:'hoje', fe:'', rap:{nome:'', custo:'', preco:'', cat:''}, ab:{base:0, cont:{}}, nd:{nome:'', d:''}, cid:{q:'', res:null, msg:'', troca:false}, dlg:null};
 const com = id => db.com.find(c => c.id == id), ven = id => db.vendas.find(v => v.id == id), pro = id => db.prod.find(p => p.id == id);
