@@ -894,7 +894,7 @@ const semTags = t => new DOMParser().parseFromString(String(t ?? ''), 'text/html
 const linkBom = u => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)(mercadoeconsumo\.com\.br|agenciabrasil\.ebc\.com\.br)$/.test(x.hostname) ? x.href : ''; } catch { return ''; } };
 const fotoBoa = u => { try { const x = new URL(u); return x.protocol === 'https:' && /^(mercadoeconsumo\.com\.br|imagens\.ebc\.com\.br)$/.test(x.hostname) ? x.href : ''; } catch { return ''; } };
 async function buscaNoticias(ja) {
-  if (newsIndo || !ja && (news && Date.now() - news.em < 18e5 || Date.now() - newsErro < 6e4)) return;
+  if (!navigator.onLine || newsIndo || !ja && (news && Date.now() - news.em < 18e5 || Date.now() - newsErro < 6e4)) return;
   newsIndo = true; newsErro = 0; pintaNoticias();
   const pega = async u => { const r = await fetch(u, {signal:AbortSignal.timeout(20000), credentials:'omit', referrerPolicy:'no-referrer'}); if (!r.ok) throw 0; return r; };
   const mc = async (cat, tema) => (await (await pega(`https://mercadoeconsumo.com.br/wp-json/wp/v2/posts?categories=${cat}&per_page=4&_embed=wp:featuredmedia&_fields=date,link,title,_links,_embedded`)).json()).map(x => ({t:semTags(x.title?.rendered), u:linkBom(x.link), f:(m => fotoBoa(m?.media_details?.sizes?.['jnews-750x375']?.source_url || m?.source_url))(x._embedded?.['wp:featuredmedia']?.[0]), em:+new Date(x.date + '-03:00'), tema, de:'Mercado & Consumo'}));
