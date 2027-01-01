@@ -29,6 +29,7 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 | **Início** | Vendas e lucro do dia, chamada de senha com a foto do pedido, previsão do tempo no horário da loja e notícias do varejo |
 | **Visão geral** | Por dia, semana, mês, ano ou datas escolhidas, comparando com o período anterior: vendido, lucro, o que mais e menos saiu, formas de pagamento e os dias e horários mais fortes |
 | **Pedidos** | Mesas, comandas ou o nome que a loja usar, senhas, adicionais e observações por item, e pagamento de um pedido ou da mesa inteira |
+| **Impressora** | O pedido para a cozinha e a senha para o cliente, com o logo da loja, em uma impressora térmica, no programa de Windows |
 | **Painel de senhas** | Tela para TV ou tablet com fotos, vídeos, sons e voz escolhidos pela loja, com tamanho e posição de cada foto |
 | **Caixa** | Abertura e fechamento contando cédulas e moedas, com sobra ou falta calculada na hora |
 | **Cardápio** | Nome, foto, custo e preço editados direto na lista, com o lucro de cada produto e categorias dentro de categorias |
@@ -70,6 +71,17 @@ Na primeira vez, o Windows pode avisar que não conhece o programa, porque ele n
 Funciona no Windows 10 e 11. Se faltar o [WebView2](https://developer.microsoft.com/pt-br/microsoft-edge/webview2/), que já vem no Windows 11, o programa avisa e mostra onde baixar.
 
 Os dados ficam em `%LOCALAPPDATA%\Fregues`, só neste computador e neste usuário do Windows, sem limite de vendas. Atualizar ou desinstalar não apaga nada; apagar essa pasta apaga tudo.
+
+### Impressora térmica
+
+Funciona com a **Bematech MP-4200 TH** no cabo USB, sem instalar driver. Ligue a impressora e abra **Minha loja**, **Impressora**: a tela diz se ela está pronta, sem papel ou com a tampa aberta, e imprime um teste.
+
+No pedido há dois botões:
+
+- **Cozinha:** o que preparar, em letra grande, com adicionais, o que tirar e observações. Se o pedido mudar depois, o próximo papel leva só o que entrou ou saiu.
+- **Cliente:** o logo da loja, a senha bem grande, os itens e o total. Também sai ao cobrar, com o pagamento e o troco, ou depois, em **Vendas**. Não tem valor fiscal.
+
+Em **Minha loja** dá para deixar os dois automáticos ao cobrar.
 
 ### Cópia de segurança
 
