@@ -2,6 +2,17 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+**Impressora térmica**
+
+- No pedido, dois botões de imprimir: **Cozinha**, com o que preparar em letra grande, e **Cliente**, com o logo da loja, a senha bem grande, os itens e o total
+- Funciona na Bematech MP-4200 TH, ligada no USB e sem instalar driver; só no programa de Windows
+- Se o pedido muda depois de impresso, o papel seguinte da cozinha leva só o que entrou ou foi cancelado
+- O papel do cliente também sai ao cobrar ou depois, em Vendas, com pagamento e troco; não tem valor fiscal
+- Minha loja mostra se a impressora está pronta, sem papel ou com a tampa aberta, imprime um teste e deixa os dois papéis automáticos ao cobrar
+- Quando algo não imprime, o sistema diz o motivo e deixa tentar de novo
+
 ## [1.1.0] - 2026-12-31
 
 **Visão geral da loja**
