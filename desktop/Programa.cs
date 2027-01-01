@@ -42,6 +42,7 @@ static class Programa
         }, null, Timeout.Infinite, false);
         Application.Run(loja);
         Dados.Espera();
+        Impressora.Espera();
     }
 
     public static byte[]? Recurso(string nome)
