@@ -479,6 +479,7 @@ Object.assign(P, {
   casa:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', cubo:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>', fora:'<path d="M9 6H5v13h13v-4M13 5h6v6M19 5l-9 9"/>',
   loja:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM10 20v-5h4v5"/>',
   foto:'<path d="M4 7h4l1.500-2h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  impr:'<path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/>',
   copia:'<path d="M8 8h12v12H8z"/><path d="M4 16V4h12"/>', pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>', outro:'<circle cx="12" cy="12" r="8.500"/><path d="M8.500 12h7"/>'
 });
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.outro}</svg>`;
@@ -486,7 +487,7 @@ const inicio = (t, v = +db.loja.vira) => { const d = new Date(t - v * 36e5); d.s
 const maisDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 const AZUL = '#2140c4', CORES = [['', 'Padrão'],['#1c1f27','Preto'],['#0b6e99','Azul-petróleo'],['#0f766e','Verde-água'],['#15803d','Verde'],['#c2410c','Laranja'],['#b91c1c','Vermelho'],['#be185d','Rosa'],['#6d28d9','Roxo']];
 const lojaNova = () => ({nome:'Minha loja', logo:'', capa:'', cor:'', mesas:8, mesaNome:'', estSom:true, zera:true, painelNome:true, painelSom:true, painelVoz:true, painelPreparo:true,
-  pnModo:'cheia', pnSeg:8, pnEncaixe:'cobre', pnFundo:'desfoque', pnFoto:62, pnAudio:false, pnMidia:[], pnSom:'campainha', pnMeu:null, pnVol:80, pnVezes:1, pnFrase:'Senha [senha], [nome], [lugar].', pnVoz:'', pnCor:'', pnTema:'auto', pnEfeito:'pulsa', pnTempo:6, pnTitulo:'Senha', pnVazio:'Aguarde a sua senha', pnRecado:'', notaSempre:false, cnpj:'', ie:'', end:'',
+  pnModo:'cheia', pnSeg:8, pnEncaixe:'cobre', pnFundo:'desfoque', pnFoto:62, pnAudio:false, pnMidia:[], pnSom:'campainha', pnMeu:null, pnVol:80, pnVezes:1, pnFrase:'Senha [senha], [nome], [lugar].', pnVoz:'', pnCor:'', pnTema:'auto', pnEfeito:'pulsa', pnTempo:6, pnTitulo:'Senha', pnVazio:'Aguarde a sua senha', pnRecado:'', notaSempre:false, imp:false, cnpj:'', ie:'', end:'',
   local:null, abre:'18:00', fecha:'23:00', vira:4, mei:false, datas:[],
   pags:[['pix','Pix','pix'],['dinheiro','Dinheiro','dinheiro'],['debito','Débito','cartao'],['credito','Crédito','cartao'],['vale','Vale-refeição','vale']].map(([id, nome, i]) => ({id, nome, i, on:true}))});
 
@@ -1355,10 +1356,57 @@ function telaLoja() {
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
+  ${APP ? sec('Impressora', 'Funciona com a Bematech MP-4200 TH no cabo USB, sem instalar nada.', '<div id="imp" style="display:grid;gap:12px"></div>') : ''}
   ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button><label class="b up">Abrir uma cópia<input type="file" id="cp-arq" accept=".fregues" data-cp aria-label="Abrir uma cópia"></label></div>${APP ? '<details><summary>Cópias automáticas</summary><p class="soft small" style="margin-top:8px">O programa guarda uma por dia, dos últimos 30 dias, só neste computador. Elas não levam as fotos e os vídeos do painel.</p><div id="cp-auto"></div></details>' : ''}`)}
   ${APP ? sec('Zerar', 'Para apagar o que foi só teste antes de começar de verdade.', `<div class="pe"><button class="b" data-a="limparVendas">Zerar vendas e pedidos</button><button class="b" data-a="limpar">Apagar tudo</button></div><p class="soft small">Zerar vendas e pedidos não mexe no cardápio nem no estoque.</p>`)
     : sec('Dados da demonstração', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
 }
+
+/* ---------- impressora térmica ---------- */
+/* só no programa de Windows, e só aparece depois que a impressora foi vista uma vez (db.loja.imp).
+   A página monta o papel, uma linha por vez, como "estilo|texto": c no centro, g grande (cabem 24 letras), a alta, n negrito, i imagem */
+const COL = 48, RISCO = '|' + '-'.repeat(COL);
+const puro = t => String(t ?? '').normalize('NFC').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f]/gu, '').replace(/\s+/g, ' ').trim();
+function emLinhas(t, larg, recuo = 0) {
+  const l = [], cabe = () => larg - (l.length ? recuo : 0); let x = '';
+  for (let p of puro(t).split(' ')) {
+    if (x && x.length + 1 + p.length > cabe()) { l.push(x); x = ''; }
+    while (p.length > cabe()) { l.push(p.slice(0, cabe())); p = p.slice(l.at(-1).length); }
+    x = x ? x + ' ' + p : p;
+  }
+  return [...l, x].map((s, i) => i ? ' '.repeat(recuo) + s : s);
+}
+const papel = (est, t, recuo = 0) => emLinhas(t, est.includes('g') ? COL / 2 : COL, recuo).map(s => est + '|' + s);
+const par = (est, a, b, recuo = 0) => { b = puro(b); const l = emLinhas(a, COL - b.length - 2, recuo); l[0] = l[0].padEnd(COL - b.length) + b; return l.map(s => est + '|' + s); };
+const quandoP = t => `${new Date(t).toLocaleDateString('pt-BR')} ${hora(t)}`;
+
+const IMP = {'sem-impressora':'Não achei a impressora. Confira se ela está ligada e com o cabo USB no computador.', 'sem-papel':'A impressora está sem papel.', tampa:'A tampa da impressora está aberta.', ocupada:'Outro programa está usando a impressora. Feche-o e tente de novo.',
+  duvida:'A impressora não confirmou. Veja se o papel saiu inteiro antes de tentar de novo.', erro:'A impressora acusou um problema. Desligue, confira o papel e ligue de novo.'};
+const pedeImp = async corpo => { try { const r = await fetch('impressora', corpo == null ? {} : {method:'POST', body:corpo}); return r.ok ? await r.json() : 'erro'; } catch { return 'erro'; } };
+/* um papel por vez. Se um falha, os seguintes esperam e a pessoa tenta todos de novo; recado é o que ela ainda precisa ver, como o troco */
+let filaImp = Promise.resolve(), faltaImp = []; const indo = new Set();
+function imprime(l, {feito = '', recado = ''} = {}) {
+  l = l.filter(x => !indo.has(x.ch)); if (!l.length) return; l.forEach(x => indo.add(x.ch));
+  filaImp = filaImp.then(async () => {
+    let r = 'ok'; try { while (l.length && (r = await pedeImp((await l[0].linhas()).join('\n'))) === 'ok') { const x = l.shift(); indo.delete(x.ch); x.ok?.(); } } catch { r = 'erro'; }
+    if (!l.length) { if (feito) avisa(feito); return; }
+    l.forEach(x => indo.delete(x.ch)); faltaImp = [...faltaImp.filter(x => !l.some(y => y.ch === x.ch)), ...l]; contaFalha(r, recado);
+  });
+}
+/* não passa por cima de uma janela que a pessoa está usando */
+function contaFalha(r, recado) {
+  const dlg = $('#dlg'); if (dlg.open) return dlg.addEventListener('close', () => setTimeout(contaFalha, 0, r, recado), {once:true}); if (!faltaImp.length) return;
+  const nomes = faltaImp.map(x => x.nome); janela({j:'conf', t:'Não imprimiu', p:`Faltou ${esc(nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1) : nomes[0])}. ${IMP[r] || IMP.erro}${recado ? `<br><br><strong>${esc(recado)}</strong>` : ''}`, b:'Tentar de novo', a:'impDeNovo', i:'', faltou:faltaImp}); faltaImp = [];
+}
+/* Minha loja mostra a situação na hora, enquanto a tela está aberta */
+let relImp; const viuImp = r => { if (['ok', 'sem-papel', 'tampa'].includes(r) && !db.loja.imp) { db.loja.imp = true; salva(); return true; } };
+async function pintaImp() {
+  clearTimeout(relImp); if (!APP || !$('#imp')) return; const r = await pedeImp(), e = $('#imp'); viuImp(r); if (!e) return; const l = db.loja;
+  const h = `<p>${r === 'ok' ? `<span class="st ok">${ic('ok')}Pronta para imprimir</span>` : `<span class="soft">${IMP[r] || IMP.erro}</span>`}</p>${l.imp ? `<div class="pe"><button class="b" data-a="testaImp">${ic('impr')}Imprimir um teste</button></div>` : ''}`;
+  if (pintaImp.era !== r + l.imp || !e.firstChild) { pintaImp.era = r + l.imp; const f = alvo(document.activeElement); e.innerHTML = h; if (f && !document.activeElement?.matches('input,button,a')) $(f)?.focus({preventScroll:true}); }
+  clearTimeout(relImp); relImp = setTimeout(pintaImp, 4000);
+}
+if (APP && !db.loja.imp) pedeImp().then(r => { if (viuImp(r) && rota().v === 'pedido' && !$('#dlg').open) tela(); });
 
 /* ---------- janelas ---------- */
 const cab = t => `<div class="cab"><h2 id="dt">${t}</h2><button type="button" class="b ico nu" data-a="x" aria-label="Fechar janela">${ic('x')}</button></div>`;
@@ -1426,7 +1474,7 @@ function tela() {
   cor(); lado(r.v);
   $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, resumo:telaResumo, cardapio:telaCardapio, adicionais:telaAdic, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, painel:telaPainel, pedidos:telaPedidos}[r.v]();
   if (r.v === 'estoque') { alertas = []; pintaAlerta(); }
-  if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
+  if (r.v === 'painel') pintaPn(); if (r.v === 'loja') { pintaCopias(); pintaImp(); } if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { pintaTempo(); buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
@@ -1514,6 +1562,8 @@ const A = {
   fe: i => { ui.fe = i; tela(); },
   repor: i => { const p = coisa(i); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
+  impDeNovo: () => { const l = ui.dlg.faltou; janela(null); imprime(l, {feito:'Impresso'}); },
+  testaImp: () => imprime([{ch:'t', nome:'o teste', linhas:() => [...papel('cgn', db.loja.nome || 'Minha loja'), 'c|Teste de impressão', RISCO, ...par('', '1x Pão de queijo com açaí', din(1250)), RISCO, 'c|' + quandoP(Date.now())]}], {feito:'Teste impresso'}),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
   st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => comVida(() => { const p = periodo(); if (i === 'livre' && ui.per !== 'livre') { ui.de = iso(p.de); ui.ate = iso(maisDias(p.fim, -1)); } ui.pn = p.agora ? 0 : passos(i, p.de); ui.per = i; ui.nv = 200; ui.trilha = []; tela(); }),
