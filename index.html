@@ -488,7 +488,7 @@ const inicio = (t, v = +db.loja.vira) => { const d = new Date(t - v * 36e5); d.s
 const maisDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 const AZUL = '#2140c4', CORES = [['', 'Padrão'],['#1c1f27','Preto'],['#0b6e99','Azul-petróleo'],['#0f766e','Verde-água'],['#15803d','Verde'],['#c2410c','Laranja'],['#b91c1c','Vermelho'],['#be185d','Rosa'],['#6d28d9','Roxo']];
 const lojaNova = () => ({nome:'Minha loja', logo:'', capa:'', cor:'', mesas:8, mesaNome:'', estSom:true, zera:true, painelNome:true, painelSom:true, painelVoz:true, painelPreparo:true,
-  pnModo:'cheia', pnSeg:8, pnEncaixe:'cobre', pnFundo:'desfoque', pnFoto:62, pnAudio:false, pnMidia:[], pnSom:'campainha', pnMeu:null, pnVol:80, pnVezes:1, pnFrase:'Senha [senha], [nome], [lugar].', pnVoz:'', pnCor:'', pnTema:'auto', pnEfeito:'pulsa', pnTempo:6, pnTitulo:'Senha', pnVazio:'Aguarde a sua senha', pnRecado:'', notaSempre:false, imp:false, cnpj:'', ie:'', end:'',
+  pnModo:'cheia', pnSeg:8, pnEncaixe:'cobre', pnFundo:'desfoque', pnFoto:62, pnAudio:false, pnMidia:[], pnSom:'campainha', pnMeu:null, pnVol:80, pnVezes:1, pnFrase:'Senha [senha], [nome], [lugar].', pnVoz:'', pnCor:'', pnTema:'auto', pnEfeito:'pulsa', pnTempo:6, pnTitulo:'Senha', pnVazio:'Aguarde a sua senha', pnRecado:'', notaSempre:false, imp:false, comandaSempre:false, cupomSempre:false, cnpj:'', ie:'', end:'',
   local:null, abre:'18:00', fecha:'23:00', vira:4, mei:false, datas:[],
   pags:[['pix','Pix','pix'],['dinheiro','Dinheiro','dinheiro'],['debito','Débito','cartao'],['credito','Crédito','cartao'],['vale','Vale-refeição','vale']].map(([id, nome, i]) => ({id, nome, i, on:true}))});
 
@@ -1425,7 +1425,7 @@ async function gigante(t) {
   const letra = n => `800 ${n}px Archivo, sans-serif`; await document.fonts.load(letra(170), t); const g = pincel(PONTOS, 150, '#fff'); g.font = letra(170); const n = Math.min(170, 170 * (PONTOS - 20) / g.measureText(t).width);
   g.font = letra(n); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(t); g.fillText(t, PONTOS / 2, (150 + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); return pontinhos(g, p => claro(p) < .5 ? 1 : 0);
 }
-/* o papel do cliente, com a senha para ele esperar. Serve para o pedido aberto ou já pago */
+/* o papel do cliente, com a senha para ele esperar. Serve para o pedido aberto e para a venda já paga */
 const doCliente = ({ch, com, itens, em, paga, troco = 0}) => ({ch, nome:`o papel do cliente da senha ${com.map(c => c.senha).join(', ')}`, linhas:async () => {
   const l = db.loja, nomes = [...new Set(com.map(c => c.nome).filter(Boolean))].join(', '), foto = l.logo || (l.capa !== CAPA && l.capa), total = soma(itens);
   return [...(foto ? await figura(foto).catch(() => []) : []), ...papel(foto ? 'can' : 'cgn', l.nome || 'Minha loja'), ...(l.end ? papel('c', l.end) : []), ...(l.cnpj ? papel('c', 'CNPJ ' + l.cnpj) : []), RISCO,
@@ -1433,6 +1433,7 @@ const doCliente = ({ch, com, itens, em, paga, troco = 0}) => ({ch, nome:`o papel
     ...itens.flatMap(i => [...par('', `${i.q}x ${i.nome}`, din(i.q * i.preco), 3), ...(comQue(i) ? dentroDe('', 'com ' + comQue(i)) : []), ...(i.sem?.length ? dentroDe('', 'sem ' + i.sem.map(a => a.nome).join(', ')) : [])]), RISCO,
     ...par('an', 'TOTAL', din(total)), ...par('', 'Pagamento', paga || 'A pagar'), ...(troco ? [...par('', 'Recebido', din(total + troco)), ...par('', 'Troco', din(troco))] : []),
     RISCO, 'c|SEM VALOR FISCAL', 'c|Obrigado pela preferência!']; }});
+const cupomP = v => doCliente({ch:'v' + v.id, com:v.com, itens:v.itens, em:v.em, paga:pag(v.pg), troco:v.troco});
 const clienteP = c => doCliente({ch:'p' + c.id, com:[c], itens:c.itens, em:c.em, paga:c.pago && 'Pago'});
 const IMP = {'sem-impressora':'Não achei a impressora. Confira se ela está ligada e com o cabo USB no computador.', 'sem-papel':'A impressora está sem papel.', tampa:'A tampa da impressora está aberta.', ocupada:'Outro programa está usando a impressora. Feche-o e tente de novo.',
   duvida:'A impressora não confirmou. Veja se o papel saiu inteiro antes de tentar de novo.', erro:'A impressora acusou um problema. Desligue, confira o papel e ligue de novo.'};
@@ -1459,7 +1460,8 @@ const bts = c => `<div class="impr"><p class="soft small" id="diz-com" role="sta
 let relImp; const viuImp = r => { if (['ok', 'sem-papel', 'tampa'].includes(r) && !db.loja.imp) { db.loja.imp = true; salva(); return true; } };
 async function pintaImp() {
   clearTimeout(relImp); if (!APP || !$('#imp')) return; const r = await pedeImp(), e = $('#imp'); viuImp(r); if (!e) return; const l = db.loja;
-  const h = `<p>${r === 'ok' ? `<span class="st ok">${ic('ok')}Pronta para imprimir</span>` : `<span class="soft">${IMP[r] || IMP.erro}</span>`}</p>${l.imp ? `<div class="pe"><button class="b" data-a="testaImp">${ic('impr')}Imprimir um teste</button></div>` : ''}`;
+  const h = `<p>${r === 'ok' ? `<span class="st ok">${ic('ok')}Pronta para imprimir</span>` : `<span class="soft">${IMP[r] || IMP.erro}</span>`}</p>${l.imp ? `<div class="pe"><button class="b" data-a="testaImp">${ic('impr')}Imprimir um teste</button></div>
+    <label class="sw"><input type="checkbox" id="l-comandaSempre" data-k="comandaSempre" ${l.comandaSempre ? 'checked' : ''}>Ao cobrar, imprimir para a cozinha, se ainda não saiu</label><label class="sw"><input type="checkbox" id="l-cupomSempre" data-k="cupomSempre" ${l.cupomSempre ? 'checked' : ''}>Já deixar "imprimir para o cliente" marcado ao cobrar</label>` : ''}`;
   if (pintaImp.era !== r + l.imp || !e.firstChild) { pintaImp.era = r + l.imp; const f = alvo(document.activeElement); e.innerHTML = h; if (f && !document.activeElement?.matches('input,button,a')) $(f)?.focus({preventScroll:true}); }
   clearTimeout(relImp); relImp = setTimeout(pintaImp, 4000);
 }
@@ -1512,7 +1514,7 @@ const J = {
   cobrar: d => { const on = db.loja.pags.filter(p => p.on); return `<form data-s="paga" novalidate>${cab(d.titulo)}<div class="pagar"><span>${d.sub}</span><b>${din(d.total)}</b></div>
     <fieldset><legend>Forma de pagamento</legend>${on.length ? `<div class="ops">${on.map(p => `<label><input type="radio" name="pg" id="pg-${esc(p.id)}" data-f="pg" data-re value="${esc(p.id)}" ${d.pg === p.id ? 'checked' : ''}>${ic(p.i)}${esc(p.nome)}</label>`).join('')}</div>` : '<p>Ligue uma forma de pagamento em Minha loja.</p>'}<span class="err" role="alert">${d.err?.pg || ''}</span></fieldset>
     ${d.pg === 'dinheiro' ? `${campo(d, 'recebido', 'Valor recebido (opcional)', 'inputmode="decimal" placeholder="0,00"')}<div class="chips">${notas(d.total).map((n, i) => `<button type="button" data-a="receb" data-i="${n}">${i ? din(n) : 'Certinho'}</button>`).join('')}</div><strong id="troco" role="status">${troco(d)}</strong>${db.caixa ? '' : '<p class="dica">O caixa está fechado, então esta venda não entra na conta da gaveta.</p>'}` : ''}
-    <label class="sw"><input type="checkbox" id="f-nota" data-f="nota" data-re ${d.nota ? 'checked' : ''}>Emitir nota fiscal</label>${d.nota ? campoCpf(d) : ''}<button class="b go alto">Confirmar pagamento</button></form>`; },
+    <label class="sw"><input type="checkbox" id="f-nota" data-f="nota" data-re ${d.nota ? 'checked' : ''}>Emitir nota fiscal</label>${d.nota ? campoCpf(d) : ''}${db.loja.imp && APP ? `<label class="sw"><input type="checkbox" id="f-cupom" data-f="cupom" ${d.cupom ? 'checked' : ''}>Imprimir para o cliente</label>` : ''}<button class="b go alto">Confirmar pagamento</button></form>`; },
   repor: d => { const p = coisa(d.i); return `<form data-s="salvaRepor" novalidate>${cab('Chegou mais')}<p><strong>${esc(d.nome)}</strong><br><span class="soft">${temEst(p) ? 'Tem ' + comUn(p, Math.max(0, livre(p))) + ' agora' : 'Ainda sem quantidade'}</span></p>${campo(d, 'q', `Quanto chegou?${UN[p.un]?.[1] ? ` (em ${UN[p.un][2]})` : ''}`, `inputmode="${p.un ? 'decimal' : 'numeric'}" maxlength="8" placeholder="0" autofocus`)}
     <p class="soft small">${p.un ? 'Não lance esta compra como gasto se ela já está no custo dos produtos, para não descontar duas vezes.' : 'Não lance esta compra como gasto se o produto já tem custo, porque ele sai do lucro a cada venda.'} Se pagou com dinheiro da gaveta, use Retirar dinheiro no Caixa.</p><button class="b go alto">Somar ao estoque</button></form>`; },
   mov: d => `<form data-s="salvaMov" novalidate>${cab({gasto:'Registrar gasto', tira:'Retirar dinheiro', poe:'Colocar dinheiro'}[d.tipo])}${campo(d, 'valor', 'Valor (R$)', 'inputmode="decimal" placeholder="0,00" autofocus')}${campo(d, 'nome', d.tipo === 'gasto' ? 'Gastou com o quê?' : 'Motivo (opcional)', `maxlength="50" placeholder="${{gasto:'Ex.: gás, gelo, pão', tira:'Ex.: levei para casa', poe:'Ex.: mais troco'}[d.tipo]}"`)}
@@ -1594,7 +1596,7 @@ async function foto(t) {
 const cpfOk = s => { const n = s.replace(/\D/g, ''); if (!n) return true; if (n.length !== 11 || /^(\d)\1+$/.test(n)) return false; const dv = k => { let t = 0; for (let i = 0; i < k; i++) t += n[i] * (k + 1 - i); return t * 10 % 11 % 10; }; return dv(9) == n[9] && dv(10) == n[10]; };
 const notaNova = cpf => ({num:++db.nf, cpf, em:Date.now()});
 const proxSenha = () => { const h = new Date(inicio(Date.now())).setHours(0, 0, 0, 0); if (Date.parse(db.dia) < h) { if (db.loja.zera) db.senha = 0; db.dia = new Date(h).toDateString(); } return ++db.senha; };
-const cobra = (l, titulo) => janela({j:'cobrar', ids:l.map(c => c.id), titulo, sub:l.map(c => esc(quem(c))).join(', '), total:l.reduce((s, c) => s + soma(c.itens), 0), pg:'', recebido:'', nota:db.loja.notaSempre, cpf:''});
+const cobra = (l, titulo) => janela({j:'cobrar', ids:l.map(c => c.id), titulo, sub:l.map(c => esc(quem(c))).join(', '), total:l.reduce((s, c) => s + soma(c.itens), 0), pg:'', recebido:'', nota:db.loja.notaSempre, cupom:db.loja.cupomSempre, cpf:''});
 const limpaVazios = fica => { db.com = db.com.filter(c => { const sai = c !== fica && !c.itens.length && !c.nome && !c.mesa; if (sai && c.senha === db.senha) db.senha--; return !sai; }); };
 const tiraCom = c => { const k = db.com.indexOf(c); db.com.splice(k, 1); return () => db.com.splice(k, 0, c); };
 
@@ -1760,6 +1762,7 @@ const S = {
   paga: d => { const e = {}, r = cent(d.recebido || ''); if (!d.pg) e.pg = 'Escolha a forma de pagamento.'; if (d.pg === 'dinheiro' && r < d.total) e.recebido = 'O valor recebido é menor que o total.'; if (d.nota && !cpfOk(d.cpf)) e.cpf = 'CPF inválido. Confira os números.'; if (falha(d, e)) return;
     const l = d.ids.map(com), v = {id:db.prox++, em:Date.now(), com:l.map(({senha, nome, mesa}) => ({senha, nome, mesa})), itens:l.flatMap(c => c.itens).map(i => ({...i, custo:custoDe(i)})), cx:db.caixa?.id || 0, taxa:Math.round(d.total * (db.loja.pags.find(p => p.id === d.pg)?.taxa || 0) / 100), total:d.total, pg:d.pg, troco:d.pg === 'dinheiro' && r > d.total ? r - d.total : 0, nota:d.nota ? notaNova(d.cpf) : null};
     db.vendas.push(v); v.itens.forEach(i => gasta(i, (id, q) => { const p = coisa(id); if (p && temEst(p)) p.est = redondo(Math.max(0, p.est - q)); })); l.forEach(c => c.pago = true); const fica = l.some(c => c.status === 'preparo' && c.itens.length); db.com = db.com.filter(c => !l.includes(c) || (c.status === 'preparo' && c.itens.length)); salva(); janela(null); vai(casa());
+    if (APP && db.loja.imp) imprime([...(db.loja.comandaSempre ? l.filter(c => c.status === 'preparo' && mudou(c).length).map(comanda) : []), ...(d.cupom ? [cupomP(v)] : [])], {recado:v.troco ? 'Troco: ' + din(v.troco) : ''});
     if (v.nota) janela({j:'nota', i:v.id, novo:true}); else avisa(`Pago: ${din(v.total)} em ${pag(v.pg)}${v.troco ? '. Troco: ' + din(v.troco) : ''}${fica ? '. Fica na lista até entregar' : ''}`); },
   emite: d => { if (falha(d, cpfOk(d.cpf) ? {} : {cpf:'CPF inválido. Confira os números.'})) return; ven(d.i).nota = notaNova(d.cpf); muda(); janela({j:'nota', i:d.i}); }
 };
