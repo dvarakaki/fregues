@@ -1420,6 +1420,20 @@ async function figura(src) {
   }
   return [];
 }
+/* maior do que a letra da impressora alcança */
+async function gigante(t) {
+  const letra = n => `800 ${n}px Archivo, sans-serif`; await document.fonts.load(letra(170), t); const g = pincel(PONTOS, 150, '#fff'); g.font = letra(170); const n = Math.min(170, 170 * (PONTOS - 20) / g.measureText(t).width);
+  g.font = letra(n); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(t); g.fillText(t, PONTOS / 2, (150 + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); return pontinhos(g, p => claro(p) < .5 ? 1 : 0);
+}
+/* o papel do cliente, com a senha para ele esperar. Serve para o pedido aberto ou já pago */
+const doCliente = ({ch, com, itens, em, paga, troco = 0}) => ({ch, nome:`o papel do cliente da senha ${com.map(c => c.senha).join(', ')}`, linhas:async () => {
+  const l = db.loja, nomes = [...new Set(com.map(c => c.nome).filter(Boolean))].join(', '), foto = l.logo || (l.capa !== CAPA && l.capa), total = soma(itens);
+  return [...(foto ? await figura(foto).catch(() => []) : []), ...papel(foto ? 'can' : 'cgn', l.nome || 'Minha loja'), ...(l.end ? papel('c', l.end) : []), ...(l.cnpj ? papel('c', 'CNPJ ' + l.cnpj) : []), RISCO,
+    'ca|' + (com.length > 1 ? 'SUAS SENHAS' : 'SUA SENHA'), await gigante(com.map(c => c.senha).join('  ')), ...papel('ca', [nomes, lugar(com[0].mesa)].filter(x => puro(x)).join(', ')), 'c|' + quandoP(em), RISCO,
+    ...itens.flatMap(i => [...par('', `${i.q}x ${i.nome}`, din(i.q * i.preco), 3), ...(comQue(i) ? dentroDe('', 'com ' + comQue(i)) : []), ...(i.sem?.length ? dentroDe('', 'sem ' + i.sem.map(a => a.nome).join(', ')) : [])]), RISCO,
+    ...par('an', 'TOTAL', din(total)), ...par('', 'Pagamento', paga || 'A pagar'), ...(troco ? [...par('', 'Recebido', din(total + troco)), ...par('', 'Troco', din(troco))] : []),
+    RISCO, 'c|SEM VALOR FISCAL', 'c|Obrigado pela preferência!']; }});
+const clienteP = c => doCliente({ch:'p' + c.id, com:[c], itens:c.itens, em:c.em, paga:c.pago && 'Pago'});
 const IMP = {'sem-impressora':'Não achei a impressora. Confira se ela está ligada e com o cabo USB no computador.', 'sem-papel':'A impressora está sem papel.', tampa:'A tampa da impressora está aberta.', ocupada:'Outro programa está usando a impressora. Feche-o e tente de novo.',
   duvida:'A impressora não confirmou. Veja se o papel saiu inteiro antes de tentar de novo.', erro:'A impressora acusou um problema. Desligue, confira o papel e ligue de novo.'};
 const pedeImp = async corpo => { try { const r = await fetch('impressora', corpo == null ? {} : {method:'POST', body:corpo}); return r.ok ? await r.json() : 'erro'; } catch { return 'erro'; } };
@@ -1440,7 +1454,7 @@ function contaFalha(r, recado) {
 }
 const dizCom = c => !c.cmd ? 'Imprimir para quem?' : mudou(c).length ? 'O pedido mudou. Mande o que mudou para a cozinha.' : 'A cozinha já recebeu este pedido.';
 const pintaBtCom = c => { const e = $('#diz-com'); if (e && rota().c === c) e.textContent = dizCom(c); };
-const bts = c => `<div class="impr"><p class="soft small" id="diz-com" role="status">${dizCom(c)}</p><div class="row"><button class="b grow" data-a="comanda" data-i="${c.id}" aria-label="Imprimir o pedido para a cozinha">${ic('impr')}Cozinha</button></div></div>`;
+const bts = c => `<div class="impr"><p class="soft small" id="diz-com" role="status">${dizCom(c)}</p><div class="row"><button class="b grow" data-a="comanda" data-i="${c.id}" aria-label="Imprimir o pedido para a cozinha">${ic('impr')}Cozinha</button><button class="b grow" data-a="cliente" data-i="${c.id}" aria-label="Imprimir a senha para o cliente" ${c.itens.length ? '' : 'disabled'}>${ic('impr')}Cliente</button></div></div>`;
 /* Minha loja mostra a situação na hora, enquanto a tela está aberta */
 let relImp; const viuImp = r => { if (['ok', 'sem-papel', 'tampa'].includes(r) && !db.loja.imp) { db.loja.imp = true; salva(); return true; } };
 async function pintaImp() {
@@ -1605,7 +1619,7 @@ const A = {
   fe: i => { ui.fe = i; tela(); },
   repor: i => { const p = coisa(i); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
-  comanda: i => { const c = com(i); imprime([comanda(c)], {feito:`Senha ${c.senha}: impresso para a cozinha`}); },
+  comanda: i => { const c = com(i); imprime([comanda(c)], {feito:`Senha ${c.senha}: impresso para a cozinha`}); }, cliente: i => { const c = com(i); imprime([clienteP(c)], {feito:`Senha ${c.senha}: impresso para o cliente`}); },
   impDeNovo: () => { const l = ui.dlg.faltou; janela(null); imprime(l, {feito:'Impresso'}); },
   testaImp: () => imprime([{ch:'t', nome:'o teste', linhas:async () => [...(db.loja.logo ? await figura(db.loja.logo).catch(() => []) : []), ...papel('cgn', db.loja.nome || 'Minha loja'), 'c|Teste de impressão', RISCO, ...par('', '1x Pão de queijo com açaí', din(1250)), RISCO, 'c|' + quandoP(Date.now())]}], {feito:'Teste impresso'}),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
