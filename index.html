@@ -155,6 +155,7 @@ textarea{resize:vertical;min-height:76px}
 .item .ed small{display:block;font-weight:450;font-size:14px;color:var(--soft)}
 .step{display:inline-flex;align-items:center;border-radius:12px;background:var(--fill)}.step b{min-width:24px;text-align:center;font-size:17px}
 .step .b{border-color:transparent;background:none}.step .b:hover{background:light-dark(#e2e6ee,#353c48)}
+.conta:has(.impr) .itens{max-height:calc(100dvh - 456px)}.impr{display:grid;gap:6px}
 .conta .tot b{font-size:30px}.conta .link{color:var(--bad)}
 .barra{display:none}
 
@@ -738,6 +739,7 @@ function conta(c) {
     <p class="tot"><span class="soft">Total</span><b>${din(soma(c.itens))}</b></p>
     ${trava ? `<p class="soft small">Pedido já pago. Ele sai da lista quando for entregue.</p><button class="b go alto" data-a="entregue" data-i="${c.id}">Entregue</button>` : `<button class="b go alto" data-a="cobrar" data-i="${c.id}" ${c.itens.length ? '' : 'disabled'}>Cobrar</button>`}
     ${c.itens.length || !trava ? `<div class="row">${trava ? '' : `<button class="b grow sofone" data-a="tab" data-i="menu">${ic('mais')}Mais itens</button><button class="b grow" data-a="avulso">Item avulso</button>`}${c.itens.length ? `<button class="b grow" data-a="pronta" data-i="${c.id}">${c.status === 'pronta' ? 'Voltar ao preparo' : ic('ok') + 'Pronto'}</button>` : ''}</div>` : ''}
+    ${db.loja.imp && APP && (c.itens.length || c.cmd) ? bts(c) : ''}
     ${trava ? '' : `<button class="link" data-a="cancelar" data-i="${c.id}">Cancelar pedido</button>`}`;
 }
 const barra = c => `<span>Ver pedido (${plural(qtd(c.itens), 'item', 'itens')})</span><span>${din(soma(c.itens))}</span>`;
@@ -1377,9 +1379,21 @@ function emLinhas(t, larg, recuo = 0) {
   return [...l, x].map((s, i) => i ? ' '.repeat(recuo) + s : s);
 }
 const papel = (est, t, recuo = 0) => emLinhas(t, est.includes('g') ? COL / 2 : COL, recuo).map(s => est + '|' + s);
+const dentroDe = (est, t) => emLinhas(t, COL - 3).map(s => est + '|   ' + s);
 const par = (est, a, b, recuo = 0) => { b = puro(b); const l = emLinhas(a, COL - b.length - 2, recuo); l[0] = l[0].padEnd(COL - b.length) + b; return l.map(s => est + '|' + s); };
 const quandoP = t => `${new Date(t).toLocaleDateString('pt-BR')} ${hora(t)}`;
 
+/* c.cmd guarda o que a cozinha já recebeu, para a próxima comanda levar só o que mudou */
+const naCozinha = c => { const m = new Map(); for (const i of c.itens) { const k = JSON.stringify([i.nome, comQue(i), (i.sem || []).map(a => a.nome).join(', '), i.obs || '']); m.set(k, (m.get(k) || 0) + i.q); } return [...m]; };
+const mudou = c => { const era = new Map(c.cmd), l = naCozinha(c).map(([k, q]) => { const d = q - (era.get(k) || 0); era.delete(k); return [k, d]; }); return [...l, ...[...era].map(([k, q]) => [k, -q])].filter(x => x[1]); };
+function comanda(c) {
+  let foto;
+  return {ch:'c' + c.id, nome:`o papel da cozinha da senha ${c.senha}`, ok:() => { c.cmd = foto; salva(); pintaBtCom(c); }, linhas:() => {
+    foto = naCozinha(c); const dif = mudou(c), l = dif.length ? dif : foto;
+    return [...(c.cmd ? ['cn|' + (dif.length ? '*** MUDANÇA NO PEDIDO ***' : '*** 2ª VIA ***')] : []), 'cgn|SENHA ' + c.senha, ...papel('cg', lugar(c.mesa)), ...(puro(c.nome) ? papel('ca', c.nome) : []), 'c|' + quandoP(Date.now()), RISCO,
+      ...l.flatMap(([k, q]) => { const [nome, mais, sem, obs] = JSON.parse(k); return [...(q < 0 ? ['gn|CANCELAR'] : []), ...papel('gn', `${Math.abs(q)}x ${nome}`, 3), ...(mais ? dentroDe('a', '+ ' + mais) : []), ...(sem ? dentroDe('an', 'SEM ' + sem) : []), ...(obs ? dentroDe('an', 'OBS: ' + obs) : []), '|']; }), RISCO];
+  }};
+}
 /* imagem para o papel: 576 pontos de largura, só preto ou nada. O cinza vira pontinhos (Floyd-Steinberg); tinta diz quanto preto vai em cada ponto */
 const PONTOS = 576, pincel = (w, h, fundo) => { const g = Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', {willReadFrequently:true}); g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; return g; };
 function pontinhos(g, tinta) {
@@ -1424,6 +1438,9 @@ function contaFalha(r, recado) {
   const dlg = $('#dlg'); if (dlg.open) return dlg.addEventListener('close', () => setTimeout(contaFalha, 0, r, recado), {once:true}); if (!faltaImp.length) return;
   const nomes = faltaImp.map(x => x.nome); janela({j:'conf', t:'Não imprimiu', p:`Faltou ${esc(nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1) : nomes[0])}. ${IMP[r] || IMP.erro}${recado ? `<br><br><strong>${esc(recado)}</strong>` : ''}`, b:'Tentar de novo', a:'impDeNovo', i:'', faltou:faltaImp}); faltaImp = [];
 }
+const dizCom = c => !c.cmd ? 'Imprimir para quem?' : mudou(c).length ? 'O pedido mudou. Mande o que mudou para a cozinha.' : 'A cozinha já recebeu este pedido.';
+const pintaBtCom = c => { const e = $('#diz-com'); if (e && rota().c === c) e.textContent = dizCom(c); };
+const bts = c => `<div class="impr"><p class="soft small" id="diz-com" role="status">${dizCom(c)}</p><div class="row"><button class="b grow" data-a="comanda" data-i="${c.id}" aria-label="Imprimir o pedido para a cozinha">${ic('impr')}Cozinha</button></div></div>`;
 /* Minha loja mostra a situação na hora, enquanto a tela está aberta */
 let relImp; const viuImp = r => { if (['ok', 'sem-papel', 'tampa'].includes(r) && !db.loja.imp) { db.loja.imp = true; salva(); return true; } };
 async function pintaImp() {
@@ -1588,6 +1605,7 @@ const A = {
   fe: i => { ui.fe = i; tela(); },
   repor: i => { const p = coisa(i); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
+  comanda: i => { const c = com(i); imprime([comanda(c)], {feito:`Senha ${c.senha}: impresso para a cozinha`}); },
   impDeNovo: () => { const l = ui.dlg.faltou; janela(null); imprime(l, {feito:'Impresso'}); },
   testaImp: () => imprime([{ch:'t', nome:'o teste', linhas:async () => [...(db.loja.logo ? await figura(db.loja.logo).catch(() => []) : []), ...papel('cgn', db.loja.nome || 'Minha loja'), 'c|Teste de impressão', RISCO, ...par('', '1x Pão de queijo com açaí', din(1250)), RISCO, 'c|' + quandoP(Date.now())]}], {feito:'Teste impresso'}),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
