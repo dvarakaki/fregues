@@ -130,23 +130,30 @@ class Janela : Moldura
         try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { }
     }
 
-    /* /dados/... é o arquivo da loja; o resto é o site embutido */
+    /* /dados/... é o arquivo da loja e /impressora, a impressora térmica; o resto é o site embutido */
     async void Atende(object? quem, CoreWebView2WebResourceRequestedEventArgs e)
     {
         var motor = web.CoreWebView2.Environment;
         var uri = new Uri(e.Request.Uri);
-        if (!uri.AbsolutePath.StartsWith("/dados/")) { e.Response = Responde(motor, uri.AbsolutePath); return; }
+        var imprime = uri.AbsolutePath == "/impressora";
+        if (!imprime && !uri.AbsolutePath.StartsWith("/dados/")) { e.Response = Responde(motor, uri.AbsolutePath); return; }
 
         CoreWebView2WebResourceResponse Diz(int codigo, byte[]? corpo = null) =>
             motor.CreateWebResourceResponse(corpo is null ? null : new MemoryStream(corpo), codigo, codigo == 200 ? "OK" : "Erro", "Content-Type: application/json; charset=utf-8\r\nCache-Control: no-store");
         var espera = e.GetDeferral();
         try
         {
+            var corpo = new MemoryStream();
+            e.Request.Content?.CopyTo(corpo);
+            if (imprime)
+            {
+                var deu = e.Request.Method == "POST" ? await Impressora.Imprime(Encoding.UTF8.GetString(corpo.ToArray())) : await Impressora.Confere();
+                e.Response = Diz(200, Encoding.UTF8.GetBytes($"\"{deu}\""));
+                return;
+            }
             var nome = uri.AbsolutePath.Substring("/dados/".Length);
             if (e.Request.Method == "PUT" && nome == "loja")
             {
-                var corpo = new MemoryStream();
-                e.Request.Content?.CopyTo(corpo);
                 await Dados.Grava(corpo.ToArray(), uri.Query == "?antes");
                 e.Response = Diz(200);
             }
