@@ -204,10 +204,16 @@ textarea{resize:vertical;min-height:76px}
 .cols li:hover i{background:color-mix(in oklab,var(--ac) 78%,var(--card))}.cols li:last-child i{background:var(--ac)}.cols li:last-child{color:var(--ink);font-weight:650}
 
 /* início */
-/* primeiros passos, enquanto o cardápio está vazio */
-.comeco{padding:20px;margin-bottom:16px}.comeco ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;counter-reset:p}
-.comeco a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;height:100%;padding:14px;border-radius:var(--rc);background:var(--tinge);text-decoration:none}.comeco a:hover{background:color-mix(in oklab,var(--ac) 20%,var(--card))}
-.comeco a::before{counter-increment:p;content:counter(p);grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--on);font-weight:750}
+/* o que falta para terminar de configurar */
+.comeco{padding:20px;margin-bottom:16px;display:grid;gap:14px}.comeco ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.comeco li>*{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;align-items:center;align-content:center;width:100%;height:100%;min-height:72px;padding:12px 14px;border:0;border-radius:var(--rc);background:var(--tinge);color:inherit;font:inherit;text-align:left;text-decoration:none;line-height:1.3}.comeco li>:is(a,button):hover{background:color-mix(in oklab,var(--ac) 20%,var(--card))}
+.comeco li i{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--on)}.comeco li.ok>*{background:var(--fill);color:var(--soft)}.comeco li.ok i{background:var(--ok);color:var(--card)}.comeco li.ok strong{font-weight:550}
+/* configuração inicial: um assunto por vez */
+.gui .arte{margin:-20px -24px 4px;position:relative;height:168px;display:grid;place-items:center;padding-top:34px;background:#2140c4;color:#fff;overflow:hidden}.gui .arte .toldo{position:absolute;inset:0 0 auto;width:100%;height:46px}.gui .arte .marca-s{width:190px;height:auto}
+.gui .cab p{flex:1}.gui .barras{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.gui .barras i{height:5px;border-radius:3px;background:var(--fill)}.gui .barras i.on{background:var(--at)}.gui h2{font-size:25px;line-height:1.15}.gui .pe>.go{flex:2 1 140px}
+.gui .logo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.gui .logo .lg{width:72px;height:72px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:var(--ac);color:var(--on);font-size:32px;font-weight:780}.gui .logo img{width:100%;height:100%;object-fit:contain;background:var(--card)}
+.gui .esc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gui .esc button{display:grid;gap:3px;padding:14px;text-align:left;border:1px solid var(--borda);border-radius:var(--rc);background:none;color:inherit;font:inherit;line-height:1.3}.gui .esc [aria-pressed=true]{background:var(--tinge);border-color:var(--at);box-shadow:inset 0 0 0 1px var(--at)}
+.gui .ps{list-style:none;margin:0;padding:0;max-height:190px;overflow:auto;scrollbar-width:thin}.gui .ps li{display:flex;align-items:center;gap:10px;min-height:46px}.gui .ps li+li{border-top:1px solid var(--line)}.gui .ps span{flex:1;min-width:0;overflow-wrap:anywhere}.gui .pr2{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:12px;padding:0}.gui .pr2>:nth-child(3){grid-column:1}.gui .pr2>.b{align-self:end;min-height:48px}
 .ini{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}.ini>div{display:grid;gap:16px}
 .ini:not(:has(>div+div>:not([hidden]))){grid-template-columns:minmax(0,1fr)}.ini [hidden],.nots[hidden]{display:none!important}
 .ini section{padding:20px;display:grid;gap:14px;align-content:start}
@@ -395,7 +401,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
 }
 @media(max-width:600px){
   .topo>.seg,.row>.seg.grow{display:flex;width:100%}.topo>.seg button,.row>.seg.grow button{flex:1;padding-inline:6px}
-  dialog form,dialog .dl{padding:16px 20px 20px}
+  dialog form,dialog .dl{padding:16px 20px 20px}.gui .arte{margin:-16px -20px 4px}
   .vitrine .f{order:1;flex-basis:100%;padding:0}
   .lista.p>div{padding-inline:14px;column-gap:8px}.lista.p .din input[type=text]{padding-inline:32px 2px!important}.din span{left:9px}
   .kpis>div{padding:14px 16px}.kpis .big{font-size:25px}.lista.h>div{grid-template-columns:minmax(0,1fr) auto}.lista.h .st{grid-column:1;justify-self:start}.lista.h .b{grid-column:2;grid-row:1/3}
@@ -547,6 +553,8 @@ const CH = 'food-truck-v1', APP = location.hostname === 'fregues.localhost'; /* 
 const deFora = f => /^https:\/\/images\.unsplash\.com\//.test(f || '');
 function arruma(d) {
   d.loja = {...lojaNova(), ...d.loja}; d.dia ||= new Date().toDateString(); d.movs ||= []; d.caixas ||= []; d.temas ||= []; d.adic ||= []; d.ing ||= []; d.contas ||= []; d.caixa ||= null;
+  /* guia: a configuração inicial, a lista do Início. Quem já usava o sistema não é interrompido; em Minha loja dá para ver tudo de novo */
+  const nova = !d.prod.length && !d.vendas.length && !d.com.length; d.guia ||= {feito:!nova, passo:0, lista:nova, foi:{}};
   /* quem já tinha os exemplos sem foto ganha as fotos uma vez só */
   if (!d.fotosEx) { d.fotosEx = true; let n = 0; d.prod.forEach(p => { if (!p.foto && FOTOS[p.nome]) { p.foto = FOTOS[p.nome]; n++; } }); if (n && !d.loja.capa) d.loja.capa = CAPA; }
   /* antes as fotos de exemplo vinham do site do Unsplash; agora são locais e abrem sem internet */
@@ -1439,8 +1447,8 @@ function telaDia() {
   const ini = inicio(Date.now()), a = apura(entre(db.vendas, ini), entre(db.movs, ini)), antes = entre(db.vendas, maisDias(ini, -7), maisDias(ini, -6)).reduce((s, v) => s + v.total, 0), dif = a.tot - antes, dia = semana(ini), hoje = meiaNoite(ini) === meiaNoite();
   const h = new Date().getHours(), oi = h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite', abre = db.com.filter(c => !c.pago && c.itens.length), deve = aReceber(abre), d = proximas()[0], capa = fotoLoja(), u = ultCaixa(), estEsq = db.loja.local && temTempo();
   return `<header class="heroi ${capa ? 'com' : ''}">${capa ? `<img src="${esc(capa)}" alt="">` : ''}<div><h1>${oi}</h1><p>${maiu(new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'}))}</p></div>${db.loja.capa || !capa ? '' : `<label class="b up">${ic('foto')}Pôr a foto da sua loja<input type="file" id="im-heroi" accept="image/*" data-img="capa" aria-label="Pôr a foto da sua loja"></label>`}${d ? `<a href="#datas"><span>${maiu(falta(d[0]))}</span><strong>${esc(d[1])}</strong>${ic('vai')}</a>` : ''}</header>
-  ${db.prod.length ? '' : `<section class="caixa comeco"><h2>Comece por aqui</h2><ol><li><a href="#loja"><strong>Deixe com a sua cara</strong><span class="soft small">Nome, logo, cor e horário da loja</span></a></li><li><a href="#cardapio"><strong>Monte o cardápio</strong><span class="soft small">Nome e preço já bastam</span></a></li><li><a href="#caixa"><strong>Abra o caixa</strong><span class="soft small">Conte o troco e comece a vender</span></a></li></ol></section>`}
-  ${db.caixa || !db.prod.length ? '' : `<section class="caixa abre"><h2>O caixa está fechado</h2><div class="row">${u?.troco ? `<button class="b go" data-a="abreIgual">Abrir com ${din(u.troco)}</button><a class="b" href="#caixa">Outro valor</a>` : '<a class="b go" href="#caixa">Abrir caixa</a>'}</div></section>`}
+  ${cartaoComeco()}
+  ${db.caixa || !db.prod.length || !db.caixas.length && cartaoComeco() ? '' : `<section class="caixa abre"><h2>O caixa está fechado</h2><div class="row">${u?.troco ? `<button class="b go" data-a="abreIgual">Abrir com ${din(u.troco)}</button><a class="b" href="#caixa">Outro valor</a>` : '<a class="b go" href="#caixa">Abrir caixa</a>'}</div></section>`}
   <section class="caixa kpis tres" aria-label="Dinheiro do dia"><div><h2>Vendido ${hoje ? 'hoje' : 'na ' + dia}</h2><p class="big">${din(a.tot)}</p><p class="soft small">${a.n && antes ? (dif ? `${din(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que na semana passada` : 'Igual à semana passada') : plural(a.n, 'venda', 'vendas')}</p></div>
     <div><h2>Lucro</h2>${lucroGrande(a)}<p class="small"><a href="#resumo">Ver visão geral</a></p></div>
     <div><h2>A receber</h2><p class="big">${din(deve)}</p><p class="small">${abre.length ? `<a href="#pedidos">${plural(abre.length, 'pedido', 'pedidos')}</a>` : '<span class="soft">Nada em aberto</span>'}</p></div></section>
@@ -1474,6 +1482,7 @@ function telaLoja() {
     <form class="row" data-s="novoPag"><input id="pg-novo" class="grow" style="flex-basis:160px" maxlength="24" placeholder="Ex.: Fiado" aria-label="Nova forma de pagamento" autocomplete="off"><button class="b">${ic('mais')}Adicionar</button></form>`)}
   ${sec('Nota fiscal', 'Por enquanto a nota é só simulação, sem valor fiscal.', `${cp('cnpj', 'CNPJ', 'inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"')}${cp('ie', 'Inscrição estadual', 'maxlength="20"')}${cp('end', 'Endereço', 'maxlength="90"')}
     <label class="sw"><input type="checkbox" id="l-notaSempre" data-k="notaSempre" ${l.notaSempre ? 'checked' : ''}>Já deixar "emitir nota" marcado ao cobrar</label><label class="sw"><input type="checkbox" id="l-mei" data-k="mei" ${l.mei ? 'checked' : ''}>Sou MEI, me lembrar do DAS</label>`)}
+  ${sec('Ajuda', 'Para rever como tudo funciona ou ensinar alguém novo.', `<div class="pe"><button class="b" data-a="gaRefaz">Abrir o passo a passo</button></div><p class="soft small">O passo a passo não apaga nada.</p>`)}
   ${sec('Cópia de segurança', APP ? 'Se o computador quebrar, é ela que salva a sua loja. Guarde em um pendrive.' : 'Guarda tudo em um arquivo, para voltar depois ou levar para outro computador.', `<p id="cp-ult"></p><div class="pe"><button class="b" data-a="copia">${ic('copia')}Salvar cópia</button><label class="b up">Abrir uma cópia<input type="file" id="cp-arq" accept=".fregues" data-cp aria-label="Abrir uma cópia"></label></div>${APP ? '<details><summary>Cópias automáticas</summary><p class="soft small" style="margin-top:8px">O programa guarda uma por dia, dos últimos 30 dias, só neste computador. Elas não levam as fotos e os vídeos do painel.</p><div id="cp-auto"></div></details>' : ''}`)}
   ${APP ? sec('Zerar', 'Para apagar o que foi só teste antes de começar de verdade.', `<div class="pe"><button class="b" data-a="limparVendas">Zerar vendas e pedidos</button><button class="b" data-a="limpar">Apagar tudo</button></div><p class="soft small">Zerar vendas e pedidos não mexe no cardápio nem no estoque.</p>`)
     : sec('Dados da demonstração', 'O que você vê são exemplos, guardados só neste aparelho. Fotos de exemplo: Unsplash.', `<div class="pe"><button class="b" data-a="limpar">Começar do zero</button><button class="b" data-a="zerar">Voltar os exemplos</button></div>`)}</div><div class="marca-fim">${LOGO}</div>`;
@@ -1668,7 +1677,45 @@ function cupom(v) {
   <div><p class="l"><strong>Total</strong><strong>${din(v.total)}</strong></p>${pagos(v).map(p => `<p class="l"><span>Pagamento</span><span>${esc(pag(p.pg))}${v.pgs ? ', ' + din(p.valor) : ''}</span></p>`).join('')}<p class="l"><span>Consumidor</span><span>${v.nota.cpf ? 'CPF ' + esc(v.nota.cpf) : 'não identificado'}</span></p></div>
   <p class="falta">A chave de acesso e o QR Code aparecem aqui quando a Sefaz autorizar a nota.</p></div>`;
 }
+/* ---------- configuração inicial ---------- */
+const GUIA = ['ola', 'nome', 'cor', 'atende', 'pags', 'cardapio', 'fim'];
+function abreGuia(passo) { db.guia.passo = Math.min(Math.max(passo || 0, 0), GUIA.length - 1); db.guia.parou = false; salva(); if (rota().v !== 'dia') vai('dia'); janela({j:'guia', nome:'', preco:'', cat:''}); }
+function passaGuia(n) {
+  const g = db.guia; if (!db.loja.nome.trim()) db.loja.nome = 'Minha loja';
+  if (n > 0 && GUIA[g.passo] === 'cardapio' && (ui.dlg.nome.trim() || ui.dlg.preco.trim())) return S.gaProd(ui.dlg); /* produto digitado e não adicionado */
+  g.passo = Math.min(Math.max(g.passo + n, 0), GUIA.length - 1); salva(); tela(); janela({j:'guia', nome:'', preco:'', cat:''});
+}
+/* saiu no meio: não volta sozinho, mas o Início tem o botão para continuar */
+function saiGuia() { const g = db.guia; if (!db.loja.nome.trim()) db.loja.nome = 'Minha loja'; if (GUIA[g.passo] === 'fim') Object.assign(g, {feito:true, passo:0}); else g.parou = true; muda(); if (!g.feito) avisa('Para continuar depois, use o botão no Início'); }
+function cartaoComeco() {
+  const g = db.guia, l = db.loja; if (!g.lista && db.prod.length) return '';
+  const itens = [[l.nome.trim() && l.nome !== 'Minha loja', 'Dê um nome para a loja', 'Com logo e cor, se quiser', 'loja', 'data-a="gaNome"'], [db.prod.length, 'Monte o cardápio', 'Nome e preço já bastam', 'menu', '#cardapio'], [db.caixa || db.caixas.length, 'Abra o caixa', 'Conte o troco da gaveta', 'gaveta', '#caixa'],
+    [db.vendas.length, 'Faça uma venda de teste', 'Depois dá para zerar em Minha loja', 'ticket', 'data-a="novo"'], [g.foi.painel, 'Veja o painel de senhas', 'A tela que chama o cliente', 'tv', '#painel'], ...(APP ? [[g.foi.impressoras, 'Ligue a impressora', 'Se você tiver uma', 'impr', '#impressoras']] : []), [db.copiaEm, 'Salve uma cópia de segurança', 'Em Minha loja, para um pendrive', 'copia', '#loja']];
+  const n = itens.filter(x => x[0]).length; if (n === itens.length) return '';
+  return `<section class="caixa comeco"><div class="row fim"><div><h2>Termine de configurar</h2><p class="soft small">${n} de ${itens.length} prontos</p></div><div class="row">${g.feito ? '' : `<button class="b go" data-a="gaAbre">Continuar o passo a passo</button>`}${db.prod.length ? '<button class="b" data-a="gaLista">Esconder</button>' : ''}</div></div>
+  <ol>${itens.map(([ok, t, p, i, ir]) => { const d = `<i>${ic(ok ? 'ok' : i)}</i><strong>${t}</strong><span class="soft small">${ok ? 'Pronto' : p}</span>`; return `<li class="${ok ? 'ok' : ''}">${ok ? `<div>${d}</div>` : ir[0] === '#' ? `<a href="${ir}">${d}</a>` : `<button ${ir}>${d}</button>`}</li>`; }).join('')}</ol></section>`;
+}
+/* o que já foi aberto, para a lista do Início */
+function dicas(v) { const g = db.guia; if ((v === 'painel' || v === 'impressoras') && !g.foi[v]) { g.foi[v] = true; salva(); } }
+
 const J = {
+  guia: d => {
+    const g = db.guia, l = db.loja, e = GUIA[g.passo], n = g.passo, tot = GUIA.length - 2, cp = (k, r, a = '') => `<div class="f"><label for="l-${k}">${r}</label><input id="l-${k}" data-k="${k}" value="${esc(l[k])}" autocomplete="off" ${a}></div>`;
+    const cabe = (t, p) => `<div class="cab"><p class="soft small">Passo ${n} de ${tot}</p><button type="button" class="b ico nu" data-a="gaSair" aria-label="Sair do passo a passo">${ic('x')}</button></div><div class="barras" aria-hidden="true">${Array.from({length:tot}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><div><h2 id="dt">${t}</h2><p class="soft">${p}</p></div>`;
+    const pe = (t = 'Continuar') => `<div class="pe">${n > 1 ? '<button type="button" class="b" data-a="gaVolta">Voltar</button>' : ''}<button class="b go" autofocus>${t}</button></div>`, passo = (t, p, x) => `<form class="gui" data-s="gaVai" novalidate>${cabe(t, p)}${x}${pe()}</form>`;
+    if (e === 'ola') return `<div class="dl gui"><div class="arte"><svg class="toldo" viewBox="0 0 480 42" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:12}, (_, i) => `<path d="M${i * 40} 0h40v22a20 20 0 01-40 0z" fill="${i % 2 ? '#ffc02e' : '#fff'}"/>`).join('')}</svg>${LOGO}</div><div><h2 id="dt">Boas-vindas ao Freguês</h2><p class="soft" style="margin-top:6px">Vamos deixar a loja com a sua cara em ${tot} passos curtos. Dá para pular o que quiser e mudar tudo depois.</p></div>
+      <button class="b go alto" data-a="gaVai" autofocus>Começar</button><div class="pe"><label class="b up">Já tenho uma cópia<input type="file" id="ga-cp" accept=".fregues" data-cp aria-label="Abrir uma cópia de segurança"></label><button class="b" data-a="gaSair">Agora não</button></div></div>`;
+    if (e === 'nome') return passo('Como se chama a sua loja?', 'O nome e o logo aparecem no sistema, no painel de senhas e no papel do cliente.', `<div class="f"><label for="l-nome">Nome da loja</label><input id="l-nome" data-k="nome" value="${l.nome === 'Minha loja' ? '' : esc(l.nome)}" maxlength="40" placeholder="Ex.: Crepes da Ana" autocomplete="off" autofocus></div>
+      <div class="logo"><div class="lg">${l.logo ? `<img src="${esc(l.logo)}" alt="Logo">` : ic('loja')}</div><div class="row">${[['logo', 'logo', l.logo], ['capa', 'foto da loja', l.capa]].map(([k, r, tem]) => `<label class="b up">${ic(tem ? 'ok' : 'foto')}${tem ? 'Trocar' : 'Pôr'} ${r}<input type="file" id="im-${k}" accept="image/*" data-img="${k}" aria-label="${maiu(r)}"></label>`).join('')}</div></div><p class="soft small">Não tem logo? Deixe para depois.</p>`);
+    if (e === 'cor') return passo('Escolha a cor', 'Vai no menu, nos botões e nos gráficos. Os botões daqui já mudam junto.', `${coresLoja()}<div class="row"><label for="cor-livre">Outra cor</label><input type="color" id="cor-livre" data-cor="livre" value="${l.cor && !CORES.some(c => c[0] === l.cor) ? esc(l.cor) : '#1d4ed8'}"></div>`);
+    if (e === 'atende') return passo('Como você atende?', 'Isso muda a tela de pedidos.', `<div class="esc">${[['', 'Só no balcão', 'O cliente retira pela senha'], ['1', 'Balcão e mesas', 'Cada pedido pode ter um lugar']].map(([v, t, p]) => `<button type="button" data-a="gaLugar" data-i="${v}" aria-pressed="${!!l.mesas === !!v}"><strong>${t}</strong><span class="soft small">${p}</span></button>`).join('')}</div>
+      ${l.mesas ? `<div class="duas">${cp('mesas', 'Quantas?', 'type="number" min="1" max="60" inputmode="numeric"')}${cp('mesaNome', 'Você chama de', 'maxlength="12" placeholder="Mesa"')}</div>` : ''}<div class="duas">${cp('abre', 'Abre às', 'type="time"')}${cp('fecha', 'Fecha às', 'type="time"')}</div>`);
+    if (e === 'pags') return passo('Como o cliente paga?', 'Desligue o que você não aceita. A taxa é o que a maquininha cobra, e sai do seu lucro.', `<div class="pgs">${linhasPag()}</div><p class="soft small">Não sabe a taxa? Deixe vazia e preencha depois em Minha loja.</p>`);
+    if (e === 'cardapio') return `<div class="dl gui">${cabe('O que você vende?', 'Ponha dois ou três produtos para começar. O resto você cadastra com calma no Cardápio.')}<form class="pr2" data-s="gaProd" novalidate>${campo(d, 'nome', 'Produto', 'maxlength="60" placeholder="Ex.: Crepe de frango" autofocus')}${campo(d, 'preco', 'Preço (R$)', 'inputmode="decimal" placeholder="0,00"')}${campo(d, 'cat', 'Categoria', 'maxlength="120" list="ga-cats" placeholder="opcional, como Crepes"')}<datalist id="ga-cats">${nos().map(x => `<option value="${esc(x.k)}">`).join('')}</datalist><button class="b">Adicionar</button></form>
+      ${db.prod.length ? `<ul class="ps" aria-label="Produtos cadastrados">${[...db.prod].reverse().map(p => `<li><span>${esc(p.nome)}</span><b>${din(p.preco)}</b><button class="b ico nu del" data-a="gaTira" data-i="${p.id}" aria-label="Tirar ${esc(p.nome)}">${ic('lixo')}</button></li>`).join('')}</ul>` : ''}<div class="pe"><button class="b" data-a="gaVolta">Voltar</button><button class="b go" data-a="gaVai">${db.prod.length ? 'Continuar' : 'Deixar para depois'}</button></div></div>`;
+    return `<div class="dl gui"><div class="arte"><svg class="toldo" viewBox="0 0 480 42" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:12}, (_, i) => `<path d="M${i * 40} 0h40v22a20 20 0 01-40 0z" fill="${i % 2 ? '#ffc02e' : '#fff'}"/>`).join('')}</svg>${LOGO}</div><div><h2 id="dt">${l.nome.trim() && l.nome !== 'Minha loja' ? `Tudo pronto, ${esc(l.nome)}` : 'Tudo pronto'}</h2><p class="soft" style="margin-top:6px">A lista no Início mostra o que ainda falta.</p></div>
+      <button class="b go alto" data-a="gaFim" autofocus>Começar a usar</button></div>`;
+  },
   voz: d => { const todas = d.cem ? CENS : palavras(), resta = faltaGravar(todas).length; return `<div class="dl">${cab({inicio:'Gravar a minha voz', grava:'Leia em voz alta', fim:'Sua voz está pronta', lista:'Palavras gravadas'}[d.passo])}${d.passo === 'inicio' ? `
     <p>${d.uma ? `Você vai gravar só “${esc(d.uma[1])}”.` : d.cem ? `São mais ${plural(resta, 'palavra', 'palavras')}, para chamar as senhas de 100 a 999.` : resta < todas.length ? `${resta === 1 ? 'Falta 1 palavra' : `Faltam ${resta} palavras`}. Você continua de onde parou.` : `São ${plural(resta, 'palavra curta', 'palavras curtas')}. O painel junta todas para chamar qualquer senha até 99.`}</p>
     <ol class="passos"><li><strong>Vá para um lugar quieto</strong><span>Desligue a TV, a música e o exaustor, e feche a porta.</span></li><li><strong>Fique a um palmo do microfone</strong><span>Pode ser o do notebook. O de um fone costuma ficar melhor.</span></li><li><strong>Leia a palavra que aparecer</strong><span>Não precisa apertar nada: quando você termina de falar, ela é guardada e vem a próxima.</span></li><li><strong>Use sempre o mesmo tom</strong><span>Fale firme e sem pressa, como quem chama um cliente no balcão.</span></li></ol>
@@ -1734,6 +1781,7 @@ function tela() {
   if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'impressoras') { pintaImp(); pintaPapeis(); for (const q in IMPS) olhaImp(q); } if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { pintaTempo(); buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
+  dicas(r.v);
 }
 function janela(d = ui.dlg) {
   const el = $('#dlg'), nova = d !== ui.dlg || !el.open; ui.dlg = d;
@@ -1792,7 +1840,7 @@ async function foto(t) {
   catch { return avisa('Não consegui abrir essa imagem. Tente uma foto JPG ou PNG.'); }
   if (onde === 'dlg') { if (ui.dlg === d && d) { d.foto = u; janela(); } return; }
   const o = onde === 'prod' ? pro(i) : db.loja, k = onde === 'prod' ? 'foto' : onde; if (!o) return;
-  const antes = o[k]; o[k] = u; if (k === 'capa') o.semCapa = false; const coube = salva(); if (!coube) o[k] = antes; tela(); if (coube) avisa('Foto salva', () => o[k] = antes);
+  const antes = o[k]; o[k] = u; if (k === 'capa') o.semCapa = false; const coube = salva(); if (!coube) o[k] = antes; tela(); if (ui.dlg?.j === 'guia') return janela(); if (coube) avisa('Foto salva', () => o[k] = antes);
 }
 
 /* ---------- ações ---------- */
@@ -1824,6 +1872,11 @@ const A = {
   fe: i => { ui.fe = i; tela(); },
   repor: i => { const p = coisa(i); alertas = alertas.filter(x => x !== p.id); pintaAlerta(); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
+  gaNome: () => abreGuia(1), gaAbre: () => abreGuia(db.guia.passo), gaRefaz: () => abreGuia(1), gaVai: () => passaGuia(1), gaVolta: () => passaGuia(-1), gaSair: () => { janela(null); saiGuia(); },
+  gaLugar: i => { db.loja.mesas = i ? db.loja.mesas || 8 : 0; salva(); janela(); },
+  gaTira: i => { const k = db.prod.findIndex(p => p.id == i); if (k >= 0) db.prod.splice(k, 1); salva(); tela(); janela(); },
+  gaFim: () => { Object.assign(db.guia, {feito:true, parou:false, passo:0}); janela(null); muda(); },
+  gaLista: () => { db.guia.lista = false; muda(); avisa('Lista escondida', () => db.guia.lista = true); },
   comanda: i => { const c = com(i); imprime([comanda(c)], {feito:`Senha ${c.senha}: impresso para a cozinha`}); }, cliente: i => { const c = com(i); imprime([clienteP(c)], {feito:`Senha ${c.senha}: impresso para o cliente`}); }, cupom: i => imprime([cupomP(ven(i))], {feito:'Papel do cliente impresso'}),
   impDeNovo: () => { const l = ui.dlg.faltou; janela(null); imprime(l, {feito:'Impresso'}); },
   testaImp: q => imprime([{ch:'t' + q, na:q, nome:`o teste da ${IMPS[q].nome}`, linhas:async ({pontos, papel, par, fio}) => [...(db.loja.logo ? await figura(db.loja.logo, pontos).catch(() => []) : []), ...papel('cgn', db.loja.nome || 'Minha loja'), 'c|Teste de impressão', fio, ...par('', '1x Pão de queijo com açaí', din(1250)), fio, 'c|' + quandoP(Date.now())]}], {feito:'Teste impresso'}),
@@ -1917,7 +1970,7 @@ const A = {
     try { for (const [id, b] of c.midia) await noBanco(m => m.put(b, id)); } catch { return avisa('As fotos e os vídeos da cópia não couberam neste aparelho. Nada mudou.'); }
     db = arruma(c.d); db.copiaEm = c.em; antesDe = true; if (!salva()) { db = era; return; } tela(); avisa('Pronto, a cópia está no lugar', () => { db = era; }); },
   zerar: () => janela({j:'conf', t:'Voltar os exemplos?', p:'Tudo o que você mudou nesta demonstração será apagado.' + ficaCopia, b:'Voltar os exemplos', a:'zeraJa', i:''}),
-  zeraJa: () => { antesDe = true; db = exemplo(); janela(null); muda(); avisa('Exemplos de volta'); },
+  zeraJa: () => { antesDe = true; db = arruma(exemplo()); janela(null); muda(); avisa('Exemplos de volta'); },
   limparVendas: () => janela({j:'conf', t:'Zerar vendas e pedidos?', p:'Apaga as vendas, os pedidos abertos, os caixas e as notas, e a senha volta para o 1. O cardápio, o estoque e os ajustes da loja ficam.' + ficaCopia, b:'Zerar', a:'zeraVendasJa', i:''}),
   zeraVendasJa: () => { antesDe = true; zeraVendas(); janela(null); salva(); vai('dia'); avisa('Pronto. Vendas e pedidos zerados.'); },
   limpar: () => janela({j:'conf', t:APP ? 'Apagar tudo?' : 'Começar do zero?', p:'Apaga produtos, adicionais, estoque, pedidos, vendas e caixas. O nome, as fotos e os ajustes da loja ficam.' + ficaCopia, b:'Apagar tudo', a:'limpaJa', i:''}),
@@ -1947,6 +2000,8 @@ function vende(l, pgs, d, trocoAgora) {
 }
 const poeProd = r => { const c = acerta(emPartes(r.cat)); if (!c.length) c.push('Outros'); const p = {id:db.prox++, nome:r.nome.trim(), cat:c[0], ...(c.length > 1 && {sub:c.slice(1)}), preco:cent(r.preco), custo:valorOuNada(r.custo), desc:'', foto:'', disp:true, est:null, min:5, ncm:'', cfop:''}; db.prod.push(p); return {p, c}; };
 const S = {
+  gaVai:() => passaGuia(1),
+  gaProd: d => { const e = errosProd({...d, custo:''}); if (falha(d, e)) return; poeProd({...d, custo:''}); salva(); tela(); janela({j:'guia', nome:'', preco:'', cat:d.cat.trim(), poe:true}); },
   salvaAj: d => d.aj ? poeAj(d.aj, 'Tamanho salvo') : janela(null),
   rapido: d => { const r = ui.rap, e = errosProd(r); const k = ['nome', 'custo', 'preco'].find(x => e[x]); if (k) { avisa(e[k]); return $('#r-' + k).focus(); }
     const {p, c} = poeProd(r); ui.rap = {nome:'', custo:'', preco:'', cat:r.cat.trim() && chv(c)}; ui.q = ''; muda(); $('#r-nome').focus(); avisa(p.nome + ' adicionado', () => db.prod.splice(db.prod.indexOf(p), 1)); },
@@ -2051,7 +2106,7 @@ document.addEventListener('keydown', e => {
   if (digita || e.ctrlKey || e.metaKey || e.altKey || $('#dlg').open) return;
   if (e.key.toLowerCase() === 'n') { e.preventDefault(); A.novo(); } else if (e.key === '/' && $('#busca')) { e.preventDefault(); $('#busca').focus(); }
 });
-$('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; paraMic(); });
+$('#dlg').addEventListener('close', () => { if (!$('#dlg').open) { if (ui.dlg?.j === 'guia') saiGuia(); ui.dlg = null; } paraMic(); });
 addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; ui.nv = 200; ui.trilha = []; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); anima(null); });
 for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, mostraBal); addEventListener('scroll', () => { escondeBal(); presa(); }, {passive:true}); document.documentElement.addEventListener('pointerleave', escondeBal);
 setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
@@ -2064,6 +2119,7 @@ hot?.snapshot?.(() => ui);
 const liga = d => { if (d?.rap) ui = {...ui, ...d}; if (ui.dlg && !J[ui.dlg.j]) ui.dlg = null; tela(); if (ui.dlg) janela(); };
 hot?.ready ? hot.ready(liga) : liga(hot?.data);
 if (achado) janela({j:'aviso', t:'Confira os seus dados', p:achado === 'nada' ? 'O arquivo de dados está estragado e não achei nenhuma cópia neste computador, então o sistema abriu vazio. Se você tem uma cópia em um pendrive, abra em Minha loja, Cópia de segurança.' : `O arquivo de dados estava estragado. Abri ${achado === 'anterior' ? 'como estava antes da última mudança' : 'a cópia automática de ' + nomeCopia(achado)}. Veja se falta alguma venda.`});
+else if (!db.guia.feito && !db.guia.parou) abreGuia(db.guia.passo);
 }
 </script>
 </body>
