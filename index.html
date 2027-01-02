@@ -155,7 +155,7 @@ textarea{resize:vertical;min-height:76px}
 .item .ed small{display:block;font-weight:450;font-size:14px;color:var(--soft)}
 .step{display:inline-flex;align-items:center;border-radius:12px;background:var(--fill)}.step b{min-width:24px;text-align:center;font-size:17px}
 .step .b{border-color:transparent;background:none}.step .b:hover{background:light-dark(#e2e6ee,#353c48)}
-.conta:has(.impr) .itens{max-height:calc(100dvh - 456px)}.impr{display:grid;gap:6px}#imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}.imp{display:grid;gap:10px;align-content:start;justify-items:start}.imps{display:grid;gap:16px}.imps>section{padding:22px 20px;display:grid;gap:16px}.pap>div{display:grid;gap:16px;min-width:0}
+.conta:has(.impr) .itens{max-height:calc(100dvh - 456px)}.impr{display:grid;gap:6px}#imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}.imp{display:grid;gap:10px;align-content:start;justify-items:start}.imps{display:grid;gap:16px}.imps>section{padding:22px 20px;display:grid;gap:16px}.imps{container-type:inline-size}.pap>div{display:grid;gap:16px;min-width:0}.prova{justify-items:center}.prova canvas{max-width:100%;border-radius:3px;box-shadow:0 1px 2px #0003,0 6px 20px #0003}@container(min-width:540px){.imps>.pap{grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:28px;align-items:start}.prova{position:sticky;top:16px}}
 .conta .tot b{font-size:30px}.conta .link{color:var(--bad)}
 .barra{display:none}
 
@@ -1492,7 +1492,33 @@ function telaImp() {
       <div class="f"><label for="l-${p.pre}Vias">Quantas cópias</label><select id="l-${p.pre}Vias" data-k="${p.pre}Vias">${[1, 2, 3].map(n => `<option ${+l[p.pre + 'Vias'] === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
     ${liga(...p.auto)}
     <fieldset><legend>O que aparece</legend>${p.ops.map(([o, r]) => liga(p.pre + o, r)).join('')}</fieldset>
-    ${texto(p.pre + 'Topo', 'Texto no começo', k === 'cozinha' ? 'Ex.: Conferir antes de entregar' : 'Ex.: Peça pelo WhatsApp (11) 90000-0000')}${texto(p.pre + 'Fim', 'Texto no fim', k === 'cozinha' ? 'Ex.: Mandar guardanapo' : 'Ex.: Siga a gente no Instagram')}</div></section>`).join('')}</div>`;
+    ${texto(p.pre + 'Topo', 'Texto no começo', k === 'cozinha' ? 'Ex.: Conferir antes de entregar' : 'Ex.: Peça pelo WhatsApp (11) 90000-0000')}${texto(p.pre + 'Fim', 'Texto no fim', k === 'cozinha' ? 'Ex.: Mandar guardanapo' : 'Ex.: Siga a gente no Instagram')}</div>
+    <div class="prova"><p class="soft small" id="pv-diz-${k}"></p><canvas id="pv-${k}" role="img"></canvas><button class="b" data-a="exemplo" data-i="${k}" aria-label="Imprimir exemplo de ${p.nome}">${ic('impr')}Imprimir este exemplo</button></div></section>`).join('')}</div>`;
+}
+/* um pedido inventado com os produtos da loja, para mostrar o papel antes de imprimir */
+function amostra(k) {
+  const [a, b] = [...db.prod.filter(p => p.disp), ...db.prod], ad = db.adic.find(x => x.preco > 0)?.nome || 'Queijo extra', i = (p, nome, q, x) => ({nome:p?.nome || nome, preco:p?.preco || 1500, q, ...x});
+  const c = {id:'exemplo', senha:27, nome:'Maria Silva', mesa:Math.min(3, +db.loja.mesas), em:Date.now(), itens:[i(a, 'X-Burger', 2, {ads:[{nome:ad, q:1, preco:0}], sem:[{nome:'cebola'}], obs:'bem passado'}), i(b === a ? null : b, 'Refrigerante lata', 1)]};
+  return k === 'cozinha' ? {...comanda(c), ok:null} : doCliente({ch:'', com:[c], itens:c.itens, em:c.em, paga:'Dinheiro', troco:500});
+}
+/* desenha as mesmas linhas que iriam para a impressora: cada letra ocupa 12 por 24 pontos */
+function desenhaPapel(cv, linhas, pontos) {
+  const l = linhas.map(x => { const k = x.indexOf('|'), est = x.slice(0, k), t = x.slice(k + 1), im = est.includes('i') ? atob(t) : null; return {est, t, im, h:im ? im.length / (pontos / 8) : (/[ga]/.test(est) ? 48 : 24) + 6}; });
+  cv.width = pontos + 48; cv.height = l.reduce((s, x) => s + x.h, 0) + 72; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#16181d'; g.textAlign = 'center'; let y = 36;
+  for (const {est, t, im, h} of l) {
+    if (im) for (let i = 0; i < im.length; i++) for (let b = im.charCodeAt(i), j = 0; j < 8; j++) { if (b & 128 >> j) g.fillRect(24 + i % (pontos / 8) * 8 + j, y + Math.floor(i / (pontos / 8)), 1, 1); }
+    else { const w = est.includes('g') ? 2 : 1, a = /[ga]/.test(est) ? 2 : 1, x0 = est.includes('c') ? (pontos - t.length * 12 * w) / 2 : 0; g.font = `${est.includes('n') ? 700 : 400} 21px Consolas, "Courier New", monospace`;
+      [...t].forEach((c, i) => { g.setTransform(w, 0, 0, a, 24 + x0 + (i * 12 + 6) * w, y + 18 * a); g.fillText(c, 0, 0); }); g.setTransform(1, 0, 0, 1, 0, 0); }
+    y += h;
+  }
+}
+let vezPv = 0;
+async function pintaPapeis() {
+  const vez = ++vezPv;
+  for (const k in PAPEIS) {
+    const q = impDe(k), f = folha(q), l = await amostra(k).linhas(f), cv = $('#pv-' + k); if (vez !== vezPv || !cv) return;
+    desenhaPapel(cv, l, f.pontos); cv.style.width = Math.round(f.pontos * .6) + 'px'; cv.setAttribute('aria-label', 'Exemplo do papel: ' + l.filter(x => !/^i/.test(x)).map(x => x.slice(x.indexOf('|') + 1).trim()).filter(x => /[^-]/.test(x)).join('. ')); $('#pv-diz-' + k).textContent = `Como sai na ${IMPS[q].nome}`;
+  }
 }
 /* a Bisofice é chamada pelo ar a cada pergunta; depois de pronta, basta conferir de vez em quando */
 async function olhaImp(q) {
@@ -1567,7 +1593,7 @@ function tela() {
   cor(); lado(r.v);
   $('#main').innerHTML = r.v === 'pedido' ? telaPedido(r.c) : {dia:telaDia, resumo:telaResumo, cardapio:telaCardapio, adicionais:telaAdic, estoque:telaEstoque, vendas:telaVendas, caixa:telaCaixa, fechar:telaFechar, datas:telaDatas, loja:telaLoja, impressoras:telaImp, painel:telaPainel, pedidos:telaPedidos}[r.v]();
   if (r.v === 'estoque') { alertas = []; pintaAlerta(); }
-  if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'impressoras') { pintaImp(); for (const q in IMPS) olhaImp(q); } if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
+  if (r.v === 'painel') pintaPn(); if (r.v === 'loja') pintaCopias(); if (r.v === 'impressoras') { pintaImp(); pintaPapeis(); for (const q in IMPS) olhaImp(q); } if (r.v === 'caixa' || r.v === 'fechar') pintaAb();
   if (r.v === 'dia') { pintaTempo(); buscaTempo(); achaLocal(); buscaNoticias(); }
   if (foco && !$('#dlg').open) { try { $(foco)?.focus({preventScroll:true}); } catch {} }
 }
@@ -1658,6 +1684,7 @@ const A = {
   comanda: i => { const c = com(i); imprime([comanda(c)], {feito:`Senha ${c.senha}: impresso para a cozinha`}); }, cliente: i => { const c = com(i); imprime([clienteP(c)], {feito:`Senha ${c.senha}: impresso para o cliente`}); }, cupom: i => imprime([cupomP(ven(i))], {feito:'Papel do cliente impresso'}),
   impDeNovo: () => { const l = ui.dlg.faltou; janela(null); imprime(l, {feito:'Impresso'}); },
   testaImp: q => imprime([{ch:'t' + q, na:q, nome:`o teste da ${IMPS[q].nome}`, linhas:async ({pontos, papel, par, fio}) => [...(db.loja.logo ? await figura(db.loja.logo, pontos).catch(() => []) : []), ...papel('cgn', db.loja.nome || 'Minha loja'), 'c|Teste de impressão', fio, ...par('', '1x Pão de queijo com açaí', din(1250)), fio, 'c|' + quandoP(Date.now())]}], {feito:'Teste impresso'}),
+  exemplo: k => imprime([{...amostra(k), ch:'e' + k, nome:`o exemplo de ${PAPEIS[k].nome.toLowerCase()}`, vias:1}], {feito:'Exemplo impresso'}),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
   st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => comVida(() => { const p = periodo(); if (i === 'livre' && ui.per !== 'livre') { ui.de = iso(p.de); ui.ate = iso(maisDias(p.fim, -1)); } ui.pn = p.agora ? 0 : passos(i, p.de); ui.per = i; ui.nv = 200; ui.trilha = []; tela(); }),
@@ -1815,7 +1842,7 @@ document.addEventListener('input', e => {
   if (s.n) { ui.nd[s.n] = v; return; }
   if (s.c) { ui.cid[s.c] = v; return; }
   if (s.l) { r.c[s.l] = s.l === 'mesa' ? +v : v; salva(); return; }
-  if (s.k) { db.loja[s.k] = s.k === 'mesas' ? Math.min(60, Math.max(0, parseInt(v) || 0)) : v; salva(); if (s.k === 'nome') $('#marca-nome').textContent = v || 'Minha loja'; if (r.v === 'painel') { const f = alvo(t); pintaPn(); if (document.activeElement !== t) $(f)?.focus({preventScroll:true}); } return; }
+  if (s.k) { db.loja[s.k] = s.k === 'mesas' ? Math.min(60, Math.max(0, parseInt(v) || 0)) : v; salva(); if (s.k === 'nome') $('#marca-nome').textContent = v || 'Minha loja'; if (r.v === 'impressoras') pintaPapeis(); if (r.v === 'painel') { const f = alvo(t); pintaPn(); if (document.activeElement !== t) $(f)?.focus({preventScroll:true}); } return; }
   if (s.tx) { const x = parseFloat(v.replace(',', '.')); db.loja.pags[s.tx].taxa = x > 0 && x < 100 ? x : 0; salva(); return; }
   if (s.ad) { const a = adi(s.ad); a.disp = v; t.nextElementSibling.textContent = v ? 'Oferecendo' : 'Em falta'; salva(); return; }
   if (s.pg) { db.loja.pags[s.pg].on = v; salva(); return; }
