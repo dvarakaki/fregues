@@ -137,8 +137,9 @@ textarea{resize:vertical;min-height:76px}
 .lista.e strong small{display:block;font-weight:450;font-size:14px}.lista.e strong .link{min-height:32px;font-weight:650;text-align:left;text-decoration:underline;text-decoration-color:var(--borda)}
 .onde{display:grid;max-height:264px;overflow:auto;border:1px solid var(--borda);border-radius:var(--rc);padding:4px 14px}.ck{display:flex;align-items:center;gap:11px;min-height:44px;padding-left:calc(var(--n,0)*24px);cursor:pointer}.ck input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--at)}
 .usa{display:grid;margin-top:8px}.usa label{display:grid;grid-template-columns:minmax(0,1fr) 96px 48px;align-items:center;gap:10px;padding:4px 0}
-#alerta{position:fixed;left:12px;bottom:12px;width:204px;z-index:40}#alerta>div{position:relative;display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--wait-bg);color:var(--wait);box-shadow:var(--alta);animation:abre .2s cubic-bezier(.2,.7,.3,1)}
-#alerta h2{display:flex;gap:8px;font-size:16px;padding-right:30px}#alerta ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}#alerta li{display:grid;line-height:1.3}#alerta li strong{color:var(--ink);overflow-wrap:anywhere}#alerta li span,#alerta p{font-size:14px}#alerta [data-a=fechaAl]{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:center}#alerta .b{background:var(--card);color:var(--ink);border-color:transparent}
+#alerta{position:fixed;left:252px;bottom:20px;width:380px;z-index:40}#alerta>div{display:grid;border:2px solid light-dark(#e0a100,#ffd583);border-radius:14px;background:var(--card);box-shadow:var(--alta);animation:abre .2s cubic-bezier(.2,.7,.3,1)}
+#alerta>div:has(.acabou){border-color:var(--bad)}#alerta ul{list-style:none;margin:0;padding:0 8px 0 12px}#alerta li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:68px;padding:8px 0}#alerta li+li{border-top:1px solid var(--line)}#alerta .sem{width:44px;height:44px}#alerta li strong{display:block;line-height:1.25;overflow-wrap:anywhere}#alerta li p{font-size:14px;line-height:1.3;color:var(--soft)}#alerta li p b{color:var(--wait);font-weight:650}#alerta .acabou p b{color:var(--bad)}
+#alerta .al-pe{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:0 8px 0 12px}#alerta .al-pe button{border:0;background:none;min-height:44px;padding:0 8px;margin-left:-8px;font-weight:600;color:var(--ink);border-radius:8px}#alerta .al-pe button:hover{background:var(--fill)}
 #lado nav em.pouco{background:light-dark(#ffcf5c,#ffd583);color:#3d2500}#lado nav em.zero{background:#c6281e;color:#fff}.so-cel{display:none!important}
 .ult{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:12px 16px;border-radius:12px;background:var(--ok-bg);color:var(--ok)}.ult b{font-size:44px;font-weight:800;font-stretch:78%;line-height:1}.ult strong{flex:1;overflow-wrap:anywhere}.ult .b{background:var(--card);border-color:transparent;color:var(--ink)}.cham h3+ul{margin-top:-10px}.cham li.pre a>b{color:var(--wait)}.cham .fila{border:0;padding:0}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:10px}
@@ -350,7 +351,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
 .cupom .av{background:#14171f;color:#fff;font-weight:700;padding:7px;border-radius:4px}.cupom img{height:48px;margin:auto}
 .cupom ul{list-style:none;padding:10px 0;margin:0;border-block:1px dashed #868d9c;text-align:left}
 .cupom li,.cupom .l{display:flex;justify-content:space-between;gap:12px;text-align:left}.cupom .falta{border:1px dashed #868d9c;padding:10px}
-#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;width:max-content;max-width:calc(100vw - 32px)}
+#aviso{position:fixed;left:50%;bottom:calc(24px + var(--al,0px));transform:translateX(-50%);z-index:50;width:max-content;max-width:calc(100vw - 32px)}
 #aviso div{background:#14171f;color:#fff;border-radius:12px;box-shadow:0 8px 28px rgb(10 12 18/.35),0 0 0 1px #3e4553;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:12px;min-height:52px;font-weight:500;animation:abre .18s cubic-bezier(.2,.7,.3,1)}
 #aviso div:not(:has(button)){padding-right:18px}
 #aviso button{border:0;border-radius:8px;background:#333947;color:#fff;font-weight:650;min-height:44px;padding:0 14px}#aviso button:hover{background:#454c5c}
@@ -388,7 +389,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
   .barra{display:flex;position:fixed;inset:auto 12px calc(var(--nav) + 12px + env(safe-area-inset-bottom,0px));z-index:15;justify-content:space-between;min-height:54px;box-shadow:0 6px 20px rgb(10 12 18/.28)}
   .duo[data-tab=conta] .barra{display:none}.sofone{display:inline-flex}
   .prods{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #aviso{bottom:calc(var(--nav) + 78px)}
+  #aviso{bottom:calc(var(--nav) + 78px + var(--al,0px))}
 }
 @media(max-width:600px){
   .topo>.seg,.row>.seg.grow{display:flex;width:100%}.topo>.seg button,.row>.seg.grow button{flex:1;padding-inline:6px}
@@ -403,9 +404,7 @@ details summary{font-weight:600;min-height:44px;display:flex;align-items:center;
 @media(max-width:900px){.abrir{grid-template:"p" "g" "i"/minmax(0,1fr)}.gv{grid-template-columns:repeat(4,minmax(0,1fr))}.gv.m{grid-template-columns:repeat(6,minmax(0,1fr))}.ab-ir{position:sticky;bottom:16px;z-index:5}#ab-go{box-shadow:var(--alta)}#ab-go small{display:block;font-size:14px;font-weight:550;line-height:1.3}.ab-r{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-r h3{grid-column:1/-1}}
 @media(max-width:1180px){.nivel{margin-left:0}.nivel .pai{display:inline}}
 @media(min-width:801px) and (max-height:820px){nav{gap:2px}nav a{min-height:42px}}
-@media(min-width:801px) and (max-height:779px){#alerta>div{gap:4px;padding:10px}#alerta .b{min-height:40px}}
-@media(max-width:800px){#alerta{left:12px;right:12px;width:auto;bottom:auto;top:12px}#alerta ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:800px){.so-cel{display:inline!important}}
+@media(max-width:800px){#alerta{left:12px;right:12px;width:auto;bottom:calc(var(--nav) + 78px + env(safe-area-inset-bottom,0px))}.so-cel{display:inline!important}}
 @media(max-width:600px){.lista.ad>div{grid-template-columns:minmax(0,1fr) auto}.lista.ad .ac{grid-column:2}.lista.ad .sw{grid-row:2;grid-column:1}}
 @media(max-width:800px){.ab-ir{bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:700px){.gv{grid-template-columns:repeat(2,minmax(0,1fr))}.gv.m{grid-template-columns:repeat(3,minmax(0,1fr))}.gv .ft{height:92px}}
@@ -611,6 +610,9 @@ function rende(p) {
   return [r, ...l].filter(Boolean).sort((a, b) => a.n - b.n)[0];
 }
 const precoGrade = p => { const r = p.disp && rende(p), d = din(p.preco); return !p.disp ? ['', 'Esgotado'] : !r || r.ing && r.n > 10 ? ['', d] : r.n <= 0 ? ['zero', d + (r.ing ? '\nfalta ' + r.ing.nome : ', acabou')] : ['pouco', d + (r.ing ? '\ndá para ' + r.n : r.n === 1 ? ', resta 1' : ', restam ' + r.n)]; };
+/* em que produtos o ingrediente vai */
+const usadoEm = p => { const l = p.un ? db.prod.filter(x => x.disp && x.usa?.some(u => u.id === p.id)).map(x => x.nome) : []; return !l.length ? '' : (acabou(p) ? 'Faz falta em ' : 'Usado em ') + (l.length > 3 ? `${l.slice(0, 2).join(', ')} e mais ${l.length - 2}` : l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0]); };
+const diaEst = p => `<p class="small"><b class="${acabou(p) ? 'neg' : ''}">${acabou(p) ? 'Acabou' : maiu(resta(p))}</b>${usadoEm(p) ? `<br><span class="soft">${esc(usadoEm(p))}</span>` : ''}</p>`;
 /* os outros avisos do estoque saem em vigia() */
 const avisaEst = p => { if (p && temEst(p) && livre(p) < 0) avisa(`${p.nome}: ${-livre(p)} a mais do que tem no estoque`); };
 /* lucro: usa o custo guardado na venda, que já soma os adicionais; se não havia, o custo atual */
@@ -1337,7 +1339,7 @@ function cartaoChamadas() {
 }
 function cartaoEst() {
   const l = repor(); if (!l.length) return '';
-  return `<section class="caixa" style="--o:3"><div class="row fim"><h2>Acabando</h2><a class="lk" href="#estoque">Ver estoque</a></div><ul class="repor">${l.slice(0, 4).map(p => `<li style="--h:${p.un ? 95 : tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong><p class="small ${acabou(p) ? 'neg' : 'soft'}">${acabou(p) ? 'Acabou' : maiu(resta(p))}</p></div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">Chegou</button></li>`).join('')}</ul></section>`;
+  return `<section class="caixa" style="--o:3"><div class="row fim"><h2>Para repor</h2><button class="lk" data-a="verAl">${l.length > 4 ? `Ver os ${l.length}` : 'Ver estoque'}</button></div><ul class="repor">${l.slice(0, 4).map(p => `<li style="--h:${p.un ? 95 : tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong>${diaEst(p)}</div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">Chegou</button></li>`).join('')}</ul></section>`;
 }
 const proximas = () => datas().filter((d, i, l) => d[3] || l.findIndex(x => x[1] === d[1]) === i);
 function ultimos7() {
@@ -1653,11 +1655,16 @@ const muda = () => { salva(); tela(); };
 function vigia() {
   if (vigiando) return; vigiando = true;
   queueMicrotask(() => { vigiando = false; const l = repor(), era = db.avisados || {}, fica = Object.fromEntries(l.map(p => [p.id, acabou(p) ? 2 : 1])), novos = l.filter(p => (era[p.id] || 0) < fica[p.id]).map(p => p.id);
-    if (JSON.stringify(era) !== JSON.stringify(fica)) { db.avisados = fica; salva(); lado(rota().v); } if (novos.length && rota().v !== 'estoque') { alertas = [...new Set([...novos, ...alertas])]; if (db.loja.estSom) bipe(); } pintaAlerta(); });
+    if (JSON.stringify(era) !== JSON.stringify(fica)) { db.avisados = fica; salva(); lado(rota().v); }
+    if (novos.length && rota().v !== 'estoque') { alertas = [...new Set([...novos, ...alertas])]; if (db.loja.estSom) bipe(); someAlerta(); } pintaAlerta(); });
 }
+/* some sozinho, menos enquanto a pessoa não pode ver ou está usando; o número no menu continua */
+let relAl;
+function someAlerta(ms = 12000) { clearTimeout(relAl); relAl = setTimeout(() => { if (document.hidden || $('#dlg').open || $('#alerta').matches(':hover,:focus-within')) return someAlerta(3000); alertas = []; pintaAlerta(); }, ms); }
 function pintaAlerta() {
-  const l = repor(), v = alertas.map(i => l.find(p => p.id === i)).filter(Boolean), cabe = innerHeight < 780 && innerWidth > 800 ? 1 : 3, h = !v.length ? '' : `<div><h2>${ic('cubo')}${v.every(acabou) ? 'Acabou' : 'Estoque baixo'}</h2><button data-a="fechaAl" aria-label="Fechar alerta">${ic('x')}</button><ul>${v.slice(0, cabe).map(p => `<li><strong>${esc(p.nome)}</strong><span>${acabou(p) ? 'acabou' : resta(p)}${cabe === 1 && v.length > 1 ? `, e mais ${v.length - 1}` : ''}</span></li>`).join('')}</ul>${cabe > 1 && v.length > cabe ? `<p>e mais ${v.length - cabe}</p>` : ''}<button class="b" data-a="verAl">Ver estoque</button></div>`, e = $('#alerta');
-  if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
+  const l = repor(), v = l.filter(p => alertas.includes(p.id)), cabe = innerWidth <= 800 ? 1 : innerHeight < 780 ? 2 : 3, resto = v.length - cabe, e = $('#alerta');
+  const h = !v.length ? '' : `<div><ul>${v.slice(0, cabe).map(p => `<li class="${acabou(p) ? 'acabou' : ''}" style="--h:${p.un ? 95 : tom(p.cat)}">${mini(p)}<div><strong>${esc(p.nome)}</strong>${diaEst(p)}</div><button class="b" data-a="repor" data-i="${p.id}" aria-label="Chegou mais ${esc(p.nome)}">Chegou</button></li>`).join('')}</ul><div class="al-pe"><button data-a="verAl">${resto > 0 ? `Ver mais ${resto} no estoque` : 'Ver estoque'}</button><button data-a="fechaAl">Fechar</button></div></div>`;
+  if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; document.documentElement.style.setProperty('--al', h ? e.offsetHeight + 10 + 'px' : '0px'); }
 }
 let somAl;
 function bipe() { try { somAl ||= new AudioContext(); if (somAl.state === 'suspended') somAl.resume(); [[660, 0], [880, .16]].forEach(([f, t]) => { const o = somAl.createOscillator(), g = somAl.createGain(), a = somAl.currentTime + t; o.frequency.value = f; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.16, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + .3); o.connect(g).connect(somAl.destination); o.start(a); o.stop(a + .32); }); } catch {} }
@@ -1714,7 +1721,7 @@ const ficaCopia = APP ? ' Antes, o programa guarda como está agora nas cópias 
 const A = {
   noticias: () => buscaNoticias(true), maisNews: () => { ui.news = !ui.news; pintaNoticias(); },
   fe: i => { ui.fe = i; tela(); },
-  repor: i => { const p = coisa(i); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
+  repor: i => { const p = coisa(i); alertas = alertas.filter(x => x !== p.id); pintaAlerta(); janela({j:'repor', i:p.id, nome:p.nome, q:''}); },
   x: () => janela(null),
   comanda: i => { const c = com(i); imprime([comanda(c)], {feito:`Senha ${c.senha}: impresso para a cozinha`}); }, cliente: i => { const c = com(i); imprime([clienteP(c)], {feito:`Senha ${c.senha}: impresso para o cliente`}); }, cupom: i => imprime([cupomP(ven(i))], {feito:'Papel do cliente impresso'}),
   impDeNovo: () => { const l = ui.dlg.faltou; janela(null); imprime(l, {feito:'Impresso'}); },
@@ -1946,7 +1953,6 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ui);
 const liga = d => { if (d?.rap) ui = {...ui, ...d}; if (ui.dlg && !J[ui.dlg.j]) ui.dlg = null; tela(); if (ui.dlg) janela(); };
 hot?.ready ? hot.ready(liga) : liga(hot?.data);
-alertas = repor().map(p => p.id); pintaAlerta();
 if (achado) janela({j:'aviso', t:'Confira os seus dados', p:achado === 'nada' ? 'O arquivo de dados está estragado e não achei nenhuma cópia neste computador, então o sistema abriu vazio. Se você tem uma cópia em um pendrive, abra em Minha loja, Cópia de segurança.' : `O arquivo de dados estava estragado. Abri ${achado === 'anterior' ? 'como estava antes da última mudança' : 'a cópia automática de ' + nomeCopia(achado)}. Veja se falta alguma venda.`});
 }
 </script>
