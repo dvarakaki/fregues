@@ -4,6 +4,15 @@ Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
+**Primeiros passos**
+
+- Na primeira vez que abre, uma configuração inicial em 5 passos: nome e logo, cor, como a loja atende, formas de pagamento e os primeiros produtos
+- Dá para sair no meio e continuar depois de onde parou, ou abrir uma cópia de segurança logo no começo
+- Dicas que apontam para cada botão: primeiro um giro pelo menu e, depois, as de cada tela na primeira vez que ela é aberta
+- No Início, a lista **Termine de configurar** mostra o que já está pronto e o que falta
+- Em Minha loja, **Ajuda** abre o passo a passo e as dicas de novo; quem já usava o Freguês não é interrompido
+- O instalador também virou um passo a passo, com a opção de abrir junto com o Windows e como ligar a impressora e a TV; ao atualizar, ele continua em uma tela só
+
 **Impressoras**
 
 - Funciona também com a Bisofice portátil (MPT-II) por Bluetooth, com o papel montado na largura dela
