@@ -30,7 +30,7 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 | **Visão geral** | Por dia, semana, mês, ano ou datas escolhidas, comparando com o período anterior: vendido, lucro, o que mais e menos saiu, formas de pagamento e os dias e horários mais fortes |
 | **Pedidos** | Mesas, comandas ou o nome que a loja usar, senhas, adicionais e observações por item, e pagamento de um pedido ou da mesa inteira, junto ou dividido entre as pessoas |
 | **Impressora** | O pedido para a cozinha e a senha para o cliente, com o logo da loja, em uma impressora térmica, no programa de Windows |
-| **Painel de senhas** | Tela para TV ou tablet com fotos, vídeos, sons e voz escolhidos pela loja, com tamanho e posição de cada foto |
+| **Painel de senhas** | Tela para TV ou tablet com fotos, vídeos e sons escolhidos pela loja, chamando com a voz do computador ou com a da própria pessoa, gravada no sistema |
 | **Caixa** | Abertura e fechamento contando cédulas e moedas, com sobra ou falta calculada na hora |
 | **Cardápio** | Nome, foto, custo e preço editados direto na lista, com o lucro de cada produto e categorias dentro de categorias |
 | **Adicionais** | O que soma no preço e o que já vem e o cliente pode tirar, por categoria ou por produto |
