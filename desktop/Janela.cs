@@ -93,10 +93,10 @@ class Janela : Moldura
             if (Daqui(e.Uri)) AbrePagina(new Uri(e.Uri).AbsolutePath.TrimStart('/'));
             else if (e.IsUserInitiated) AbreFora(e.Uri);
         };
-        /* a página só pede a localização depois que a pessoa toca em "Usar minha localização"; a outra é para salvar mais de uma cópia seguida */
+        /* a página só pede a localização depois que a pessoa toca em "Usar minha localização", e o microfone, em "Começar a gravar"; a outra é para salvar mais de uma cópia seguida */
         c.PermissionRequested += (_, e) =>
         {
-            if (e.PermissionKind is not (CoreWebView2PermissionKind.Geolocation or CoreWebView2PermissionKind.MultipleAutomaticDownloads) || !Daqui(e.Uri)) return;
+            if (e.PermissionKind is not (CoreWebView2PermissionKind.Geolocation or CoreWebView2PermissionKind.Microphone or CoreWebView2PermissionKind.MultipleAutomaticDownloads) || !Daqui(e.Uri)) return;
             e.State = CoreWebView2PermissionState.Allow;
             e.SavesInProfile = false;
         };
