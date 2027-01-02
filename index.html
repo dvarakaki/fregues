@@ -143,7 +143,7 @@ textarea{resize:vertical;min-height:76px}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:10px}
 .prods button{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;min-height:96px;padding:12px 14px;border:0;border-radius:12px;background:light-dark(oklch(92.5% .046 var(--h)),oklch(33% .05 var(--h)));line-height:1.25;transition:scale var(--vai),box-shadow var(--vai)}
 .prods img{width:calc(100% + 28px);height:92px;margin:-12px -14px 0;border-radius:12px 12px 0 0;object-fit:cover}
-.prods .nm{font-weight:650;font-size:16.5px}.prods .pr{font-weight:500;font-size:15px;color:light-dark(#3a4050,#d3d8e2)}
+.prods .nm{font-weight:650;font-size:16.5px}.prods .pr{white-space:pre-line;font-weight:500;font-size:15px;color:light-dark(#3a4050,#d3d8e2)}
 .prods .pr.pouco{color:var(--wait);font-weight:650}.prods .pr.zero{color:var(--bad);font-weight:650}
 .prods button:hover:enabled{box-shadow:inset 0 0 0 2px light-dark(oklch(66% .12 var(--h)),oklch(62% .1 var(--h)))}.prods button:active:enabled{scale:.96}
 .prods button:disabled{background:none;box-shadow:inset 0 0 0 1.5px var(--borda);color:var(--soft);cursor:not-allowed}.prods button:disabled .pr{color:var(--soft)}
@@ -603,7 +603,12 @@ const livre = p => redondo(p.est - preso(p)), temEst = p => p.est != null, minim
 const repor = () => { const peso = p => livre(p) / (minimo(p) || 1); return [...db.prod.filter(p => p.disp && pouco(p)), ...db.ing.filter(pouco)].sort((a, b) => peso(a) - peso(b)); };
 const semIng = p => p.usa?.map(u => ing(u.id)).find(x => x && acabou(x));
 const selo = p => !temEst(p) ? '<span class="soft small">Sem controle</span>' : acabou(p) ? '<span class="st mal">Acabou</span>' : pouco(p) ? '<span class="st">Está acabando</span>' : '<span class="st ok">Tem bastante</span>';
-const precoGrade = p => !p.disp ? ['', 'Esgotado'] : acabou(p) ? ['zero', din(p.preco) + ', acabou'] : semIng(p) ? ['zero', din(p.preco) + ', falta ' + semIng(p).nome] : pouco(p) ? ['pouco', din(p.preco) + (livre(p) === 1 ? ', resta 1' : ', restam ' + livre(p))] : ['', din(p.preco)];
+/* quantos ainda dá para fazer, pelo estoque do produto ou pelo ingrediente que acaba primeiro; só interessa quando um deles está no fim */
+function rende(p) {
+  const r = pouco(p) ? {n:livre(p)} : null, l = (p.usa || []).map(u => ({ing:ing(u.id), q:u.q})).filter(u => u.ing && u.q > 0 && pouco(u.ing)).map(u => ({n:Math.max(0, Math.floor(redondo(livre(u.ing) / u.q))), ing:u.ing}));
+  return [r, ...l].filter(Boolean).sort((a, b) => a.n - b.n)[0];
+}
+const precoGrade = p => { const r = p.disp && rende(p), d = din(p.preco); return !p.disp ? ['', 'Esgotado'] : !r || r.ing && r.n > 10 ? ['', d] : r.n <= 0 ? ['zero', d + (r.ing ? '\nfalta ' + r.ing.nome : ', acabou')] : ['pouco', d + (r.ing ? '\ndá para ' + r.n : r.n === 1 ? ', resta 1' : ', restam ' + r.n)]; };
 /* os outros avisos do estoque saem em vigia() */
 const avisaEst = p => { if (p && temEst(p) && livre(p) < 0) avisa(`${p.nome}: ${-livre(p)} a mais do que tem no estoque`); };
 /* lucro: usa o custo guardado na venda, que já soma os adicionais; se não havia, o custo atual */
