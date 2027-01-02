@@ -344,7 +344,8 @@ dialog form,dialog .dl{padding:20px 24px 24px;display:grid;gap:16px}
 .ops label{display:grid;gap:8px;align-content:center;min-height:84px;border:1.5px solid var(--borda);border-radius:12px;font-weight:600;position:relative;line-height:1.2;padding:12px 14px;cursor:pointer;transition:background var(--vai)}.ops svg{width:24px;height:24px;color:var(--at)}
 .ops label:hover{border-color:var(--soft)}.ops input{position:absolute;opacity:0;inset:0;cursor:pointer}.ops label:has(:checked){background:var(--ac);color:var(--on);border-color:var(--ac)}.ops label:has(:checked) svg{color:inherit}
 .pagar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:20px}.pagar b{font-size:44px;font-weight:750;font-stretch:85%;letter-spacing:-.015em;line-height:1;white-space:nowrap}
-#troco{font-size:22px}.dv{display:grid;gap:14px;padding:16px;border:1px solid var(--borda);border-radius:12px}.dv ul{list-style:none;margin:0;padding:0}.dv li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}.dv li span{display:grid}.dv p strong{font-size:22px}.dv .link{justify-self:start}#troco:empty{display:none}
+#troco{font-size:22px}.passos{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;gap:14px}.passos li{counter-increment:p;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:12px;line-height:1.35}.passos li::before{content:counter(p);grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-weight:700}.passos span{color:var(--soft);font-size:15px}
+.gv-b{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;flex:1}.gv-b i{display:block;height:100%;background:var(--at);border-radius:4px;transform:scaleX(0);transform-origin:left;transition:transform .12s}.gv-p{display:grid;justify-items:center;align-content:center;text-align:center;min-height:150px}.gv-p strong{font-size:clamp(38px,11vw,60px);font-weight:780;font-stretch:84%;line-height:1.08;overflow-wrap:anywhere}.gv-m{display:flex;align-items:center;gap:12px}#gv-st{text-align:center;font-weight:600;min-height:24px;font-size:16px}#gv-st.ouve{color:var(--ok)}.dv{display:grid;gap:14px;padding:16px;border:1px solid var(--borda);border-radius:12px}.dv ul{list-style:none;margin:0;padding:0}.dv li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}.dv li span{display:grid}.dv p strong{font-size:22px}.dv .link{justify-self:start}#troco:empty{display:none}
 .pe{display:flex;gap:10px;flex-wrap:wrap}.pe .b{flex:1 1 140px;padding-inline:8px}
 details summary{font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}details summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 .cupom{background:#fff;color:#14171f;border:1px solid #cdd2dd;border-radius:6px;padding:18px;font-size:14px;display:grid;gap:12px;text-align:center}
@@ -475,6 +476,7 @@ Object.assign(P, {
   raio:'<path d="M7 14h10a3.500 3.500 0 00.500-6.950A5.500 5.500 0 007 8a3 3 0 000 6zM13 13l-3 4h4l-3 4"/>',
   local:'<path d="M12 21s7-6.500 7-11.500a7 7 0 10-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
   gaveta:'<path d="M4 11h16v9H4zM7 11V4h10v7M10 15.500h4M10 7.500h4"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0013 0M12 17.500V21M8.500 21h7"/>',
   voz:'<path d="M4 10v5h3l8 4V6l-8 4zM18.5 9.5a4 4 0 010 6M8 15v4h2.500v-3"/>', tv:'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',
   toca:'<path d="M7 4.500l12 7.500-12 7.500z"/>', sobe:'<path d="M12 19V5M6 11l6-6 6 6"/>', desce:'<path d="M12 5v14M6 13l6 6 6-6"/>',
   adic:'<circle cx="12" cy="12" r="8.500"/><path d="M12 8.500v7M8.500 12h7"/>',
@@ -859,7 +861,7 @@ function telaPainel() {
   ${sec('Som ao chamar', '', `${liga('painelSom', 'Tocar um som')}<div class="grupo" id="pn-som"><fieldset><legend>Efeito</legend><div class="sons" id="pn-sons"></div></fieldset>
     <label class="b up">${ic('mais')}<span id="pn-meu-t"></span><input type="file" data-pn="som" id="pn-som-arq" accept="audio/*" aria-label="Usar um áudio meu"></label>
     ${ops('pnVezes', 'Quantas vezes toca', [[1, '1 vez'], [2, '2 vezes'], [3, '3 vezes']])}${regua('pnVol', 'Volume', 10, 100, '%')}</div>`)}
-  ${sec('Voz', '', `${liga('painelVoz', 'Falar a senha em voz alta')}<div class="grupo" id="pn-fala"><div class="f"><label for="l-pnFrase">O que a voz fala</label><input id="l-pnFrase" data-k="pnFrase" maxlength="120" value="${esc(l.pnFrase)}" autocomplete="off" aria-describedby="pn-ex"><div class="row" style="gap:8px">${['senha', 'nome', 'lugar'].map(x => `<button class="b" data-a="pnPoe" data-i="${x}">${ic('mais')}${x}</button>`).join('')}</div><p class="soft small" id="pn-ex"></p></div><div class="f" id="pn-voz"></div></div>`)}
+  ${sec('Voz', '', `${liga('painelVoz', 'Falar a senha em voz alta')}<div class="grupo" id="pn-fala">${ops('pnQuem', 'Quem fala', [['pc', 'Voz do computador'], ['eu', 'A minha voz']])}<div class="grupo" id="pn-eu"></div><div class="grupo" id="pn-pc"><div class="f"><label for="l-pnFrase">O que a voz fala</label><input id="l-pnFrase" data-k="pnFrase" maxlength="120" value="${esc(l.pnFrase)}" autocomplete="off" aria-describedby="pn-ex"><div class="row" style="gap:8px">${['senha', 'nome', 'lugar'].map(x => `<button class="b" data-a="pnPoe" data-i="${x}">${ic('mais')}${x}</button>`).join('')}</div><p class="soft small" id="pn-ex"></p></div><div class="f" id="pn-voz"></div></div></div>`)}
   ${sec('Visual', '', `<div class="row"><label for="l-pnCor">Cor do painel</label><input type="color" class="cx-cor" id="l-pnCor" data-k="pnCor" value="${esc(l.pnCor || l.cor || AZUL)}"><button class="b" id="pn-cor" data-a="pnCorLoja">Usar a cor da loja</button></div>
     ${ops('pnTema', 'Fundo das listas', [['auto', 'Igual ao aparelho'], ['claro', 'Claro'], ['escuro', 'Escuro']])}${ops('pnEfeito', 'Efeito da senha', [['pulsa', 'Pulsar'], ['pisca', 'Piscar'], ['sobe', 'Subir'], ['nada', 'Sem efeito']])}${regua('pnTempo', 'Tempo de cada chamada', 4, 30, 's')}`)}
   ${sec('Textos', '', `${txt('pnTitulo', 'Palavra em cima do número', 20, 'Senha')}${txt('pnVazio', 'Quando não tem pedido', 50, 'Aguarde a sua senha')}${txt('pnRecado', 'Recado no rodapé', 90, 'Ex.: Siga a gente no Instagram')}${liga('painelNome', 'Mostrar o nome do cliente')}${liga('painelPreparo', 'Mostrar as senhas em preparo')}`)}
@@ -874,6 +876,7 @@ function pintaPn() {
   $('#pn-sons').innerHTML = [...SONS, ...(l.pnMeu ? [['meu', l.pnMeu.nome]] : [])].map(([v, n]) => `<div><label><input type="radio" name="pnSom" id="l-pnSom-${v}" data-k="pnSom" value="${v}" ${l.pnSom === v ? 'checked' : ''}><span>${esc(n)}</span></label>${v === 'meu' ? `<button class="b ico nu del" data-a="pnTiraSom" aria-label="Tirar ${esc(n)}">${ic('lixo')}</button>` : ''}<button class="b ico nu" data-a="pnOuve" data-i="${v}" aria-label="Ouvir ${esc(n)}">${ic('toca')}</button></div>`).join('');
   $('#pn-meu-t').textContent = l.pnMeu ? 'Trocar o meu áudio' : 'Usar um áudio meu';
   $('#pn-ex').textContent = 'Vai falar: ' + limpaFrase(l.pnFrase, {senha:12, nome:'Marina', mesa:3});
+  $('#pn-pc').hidden = l.pnQuem === 'eu'; $('#pn-eu').hidden = l.pnQuem !== 'eu'; $('#pn-eu').innerHTML = cartaoVoz();
   const vs = vozesPt(); $('#pn-voz').hidden = vs.length === 1; $('#pn-voz').innerHTML = vs.length ? `<label for="l-pnVoz">Voz</label><select id="l-pnVoz" data-k="pnVoz"><option value="">Automática</option>${vs.map(v => `<option value="${esc(v.name)}" ${v.name === l.pnVoz ? 'selected' : ''}>${esc(v.name.replace(/^Microsoft /, '').replace(/ - .*/, ''))}</option>`).join('')}</select>` : '<p class="dica">Este aparelho não tem voz em português instalada. Só o som vai tocar.</p>';
 }
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (rota().v === 'painel') pintaPn(); });
@@ -934,6 +937,88 @@ async function poeSom(t) {
   Object.assign(db.loja, {pnMeu:{id, nome:a.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Meu áudio'}, pnSom:'meu'}); salva(); pintaPn(); previa({som:'meu'});
 }
 const arquivosPn = () => [...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id, ...Object.values(db.loja.pnEu).map(x => x.id)];
+
+/* ---------- a voz de quem usa ---------- */
+/* a pessoa grava palavras, e o painel junta: [nome da palavra, o que ler]. Se o texto mudar, como Mesa para Ficha, aquela precisa ser gravada de novo */
+const NUMS = 'um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove'.split(' ').map((t, i) => [String(i + 1), t]);
+const DEZ = 'vinte trinta quarenta cinquenta sessenta setenta oitenta noventa'.split(' ').map((t, i) => [String(i * 10 + 20), t]);
+const CENS = [['cem', 'cem'], ['cento', 'cento'], ...'duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos'.split(' ').map((t, i) => [String(i * 100 + 200), t])];
+const palavras = () => [['senha', db.loja.pnTitulo.trim() || 'Senha'], ...NUMS, ...DEZ, ['e', 'e'], ...(db.loja.mesas ? [['mesa', nomeMesa()]] : []), ['balcao', 'Retire no balcão']];
+const gravada = ([k, t]) => db.loja.pnEu[k]?.t === t, faltaGravar = (l = palavras()) => l.filter(x => !gravada(x));
+function cartaoVoz() {
+  const l = palavras(), f = faltaGravar(l).length, c = faltaGravar(CENS).length;
+  if (f === l.length) return `<p>Grave a sua voz uma vez, e o painel chama qualquer senha com ela. Precisa de um microfone, que pode ser o do notebook ou o de um fone.</p><button class="b go" data-a="gvAbre" style="justify-self:start">${ic('mic')}Gravar a minha voz</button><p class="soft small">Até você gravar, o computador fala.</p>`;
+  return `<p role="status">${f ? `<span class="st">${f === 1 ? 'Falta 1 palavra' : `Faltam ${f} de ${l.length} palavras`}</span>` : `<span class="st ok">${ic('ok')}Voz gravada</span>`}</p><div class="row">${f ? `<button class="b go" data-a="gvAbre">${ic('mic')}Continuar gravando</button>` : `<button class="b" data-a="gvOuve">${ic('toca')}Ouvir como ficou</button>`}<button class="b del" data-a="gvApaga">Apagar</button></div>
+    <label class="sw"><input type="checkbox" id="l-pnEuLugar" data-k="pnEuLugar" ${db.loja.pnEuLugar ? 'checked' : ''}>Falar também ${db.loja.mesas ? `${esc(nomeMesa())} ou balcão` : 'para retirar no balcão'}</label>
+    <p class="soft small">${f ? 'Nas senhas que usam uma palavra que falta, o computador fala. ' : ''}O nome do cliente aparece na tela, mas não é falado.${f ? '' : c ? ` Sua voz chama até a senha 99. Dali em diante, o computador fala. <button class="link" data-a="gvCem"><u>Gravar as de 100 a 999</u></button>` : ' Sua voz chama até a senha 999.'}</p>`;
+}
+/* o áudio chega em pedaços de 20 ms; gv guarda o que está acontecendo enquanto a janela está aberta */
+let gv = null;
+const TAXA = 24000, QUADRO = 480;
+const OUVIDO = `registerProcessor('ouvido', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(${QUADRO}); this.n = 0; } process([e]) { const c = e[0]; if (c) for (const v of c) { this.b[this.n++] = v; if (this.n === ${QUADRO}) { this.port.postMessage(this.b.slice()); this.n = 0; } } return true; } });`;
+const forca = q => Math.sqrt(q.reduce((s, v) => s + v * v, 0) / q.length);
+function paraMic() { if (!gv) return; const g = gv; gv = null; g.fluxo?.getTracks().forEach(x => x.stop()); g.ctx?.close().catch(() => {}); if (g.mudou) pintaPn(); }
+function erroMic(e) {
+  return e?.name === 'NotAllowedError' ? (APP ? 'O Windows não liberou o microfone. Abra Configurações, Privacidade e segurança, Microfone, e ligue o acesso para aplicativos da área de trabalho. Depois, tente de novo.' : 'O microfone não foi liberado. Libere no cadeado ao lado do endereço do site e tente de novo.')
+    : e?.name === 'NotFoundError' || e?.name === 'OverconstrainedError' ? 'Não achei um microfone neste computador. Ligue um microfone ou um fone com microfone e tente de novo.'
+    : e?.name === 'NotReadableError' ? 'Outro programa está usando o microfone. Feche esse programa e tente de novo.' : 'Não consegui usar o microfone. Confira se ele está ligado e tente de novo.';
+}
+async function ligaMic(fila, mic = '') {
+  const mudou = gv?.mudou; if (gv) gv.mudou = false; paraMic(); const g = gv = {fila, i:0, fase:'liga', antes:[], voz:[], ruido:[], mudou, mic};
+  try {
+    g.fluxo = await navigator.mediaDevices.getUserMedia({audio:{deviceId:mic ? {exact:mic} : undefined, channelCount:1, echoCancellation:false, noiseSuppression:true, autoGainControl:false}}); if (gv !== g) return g.fluxo.getTracks().forEach(x => x.stop());
+    g.ctx = new AudioContext({sampleRate:TAXA}); const u = URL.createObjectURL(new Blob([OUVIDO], {type:'text/javascript'})); try { await g.ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); }
+    if (gv !== g) return; await g.ctx.resume(); g.no = new AudioWorkletNode(g.ctx, 'ouvido', {numberOfOutputs:0}); g.ctx.createMediaStreamSource(g.fluxo).connect(g.no); g.no.port.onmessage = e => { if (gv === g) escuta(g, e.data); };
+    g.fluxo.getTracks()[0].onended = () => { if (gv === g) { paraMic(); janela({...ui.dlg, passo:'inicio', erro:'O microfone foi desligado. Ligue de novo para continuar.'}); } };
+    g.mics = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === 'audioinput' && !['default', 'communications'].includes(x.deviceId)); if (gv !== g) return;
+    g.fase = 'ruido'; janela({...ui.dlg, passo:'grava', erro:'', mics:g.mics, mic:g.mics.find(x => x.deviceId === g.fluxo.getTracks()[0].getSettings().deviceId)?.deviceId || mic}); pintaGrava();
+  } catch (e) { if (gv !== g) return; paraMic(); janela({...ui.dlg, passo:'inicio', erro:erroMic(e)}); }
+}
+/* espera a pessoa começar, junta até ela parar de falar e guarda. O limite acompanha o barulho do lugar */
+function escuta(g, q) {
+  const f = forca(q), e = $('#gv-nivel'); if (e) e.style.transform = `scaleX(${Math.min(1, Math.sqrt(f) * 1.7)})`; if (g.pausa) return;
+  if (g.fase === 'ruido') { g.ruido.push(f); if (g.ruido.length >= 30) { g.chao = [...g.ruido].sort((a, b) => a - b)[15]; g.fase = 'espera'; g.quieto = 0; pintaGrava(); } return; }
+  if (g.fase === 'folga') { if (--g.folga > 0) return; g.fase = 'espera'; g.antes = []; g.quieto = 0; return pintaGrava(); }
+  if (g.fase !== 'espera' && g.fase !== 'fala') return;
+  const lim = Math.max(.01, g.chao * 3.2);
+  if (g.fase === 'espera') {
+    g.antes.push(q); if (g.antes.length > 14) g.antes.shift(); g.alto = f > lim ? (g.alto || 0) + 1 : 0; if (f < lim) g.chao = g.chao * .98 + f * .02;
+    if (g.alto >= 3) { g.fase = 'fala'; g.voz = g.antes; g.antes = []; g.baixo = 0; g.alto = 0; g.lim = lim; return pintaGrava(); }
+    if (++g.quieto === 400) pintaGrava('Não ouvi nada. Fale mais perto do microfone ou escolha outro.'); return;
+  }
+  g.voz.push(q); g.baixo = f < g.lim * .7 ? g.baixo + 1 : 0;
+  if (g.voz.length > 225) { g.fase = 'folga'; g.folga = 40; g.voz = []; g.chao = Math.min(.05, g.chao * 1.5); return pintaGrava('Tem barulho demais ou ficou longo. Espere e leia só a palavra.'); }
+  if (g.baixo < 32) return;
+  const som = apara(g.voz, g.lim, Math.max(g.lim * .3, g.chao * 1.6)); g.voz = []; if (!som) { g.fase = 'espera'; g.quieto = 0; return pintaGrava(); }
+  g.fase = 'guarda'; guardaVoz(g, som);
+}
+/* tira o silêncio das pontas e deixa todas as palavras na mesma altura, para a frase não subir e descer. O corte usa um limite menor, para não perder o s do fim, que é fraco */
+function apara(voz, lim, fraco) {
+  const fs = voz.map(forca), alto = fs.map((f, i) => f > lim ? i : -1).filter(i => i >= 0); if (alto.length < 4) return null;
+  let ini = alto[0], fim = alto.at(-1); while (ini > 0 && fs[ini - 1] > fraco) ini--; for (let i = fim + 1; i < fs.length && i <= fim + 4; i++) if (fs[i] > fraco) fim = i;
+  const a = Math.max(0, ini - 2), b = Math.min(voz.length, fim + 5), x = new Float32Array((b - a) * QUADRO); voz.slice(a, b).forEach((q, i) => x.set(q, i * QUADRO));
+  const rms = Math.sqrt(alto.reduce((s, i) => s + fs[i] ** 2, 0) / alto.length), pico = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), k = Math.min(.16 / rms, .78 / pico), borda = 240;
+  for (let i = 0; i < x.length; i++) x[i] *= k * Math.min(1, i / borda, (x.length - 1 - i) / borda); return x;
+}
+function emWav(x) {
+  const v = new DataView(new ArrayBuffer(44 + x.length * 2)), txt = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  txt(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, TAXA, true); v.setUint32(28, TAXA * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, x.length * 2, true);
+  x.forEach((s, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true)); return new Blob([v], {type:'audio/wav'});
+}
+async function guardaVoz(g, som) {
+  const [k, t] = g.fila[g.i]; let id; try { id = await guarda(emWav(som)); } catch { if (gv === g) { paraMic(); janela({...ui.dlg, passo:'inicio', erro:'Este aparelho não tem espaço para guardar a gravação.'}); } return; }
+  if (gv !== g) return; db.loja.pnEu = {...db.loja.pnEu, [k]:{id, t}}; g.mudou = true; salva(); g.i++;
+  if (g.i >= g.fila.length) { paraMic(); return janela({...ui.dlg, passo:'fim'}); }
+  g.fase = 'folga'; g.folga = 22; pintaGrava();
+}
+/* muda só o que precisa, para a janela não piscar a cada palavra */
+function pintaGrava(recado = '') {
+  const g = gv, e = $('#gv-pal'); if (!g || !e) return; const [k, t] = g.fila[g.i], ok = g.fase === 'folga' && !recado;
+  e.textContent = k === 'e' ? '“e”' : t; $('#gv-dica').textContent = k === 'e' ? 'Como em “vinte e um”' : '';
+  $('#gv-n').textContent = `${g.i + 1} de ${g.fila.length}`; $('#gv-barra').style.transform = `scaleX(${g.i / g.fila.length})`;
+  const x = $('#gv-st'); x.className = g.pausa ? '' : recado ? 'err' : g.fase === 'fala' ? 'ouve' : ''; x.textContent = g.pausa ? 'Pausado' : recado || (g.fase === 'ruido' ? 'Medindo o barulho do lugar. Fique em silêncio.' : ok ? 'Guardado. Agora a próxima.' : g.fase === 'fala' ? 'Ouvindo…' : 'Leia em voz alta');
+  $('#gv-pausa').textContent = g.pausa ? 'Continuar' : 'Pausar'; $('#gv-volta').disabled = !g.i;
+}
 const troca2 = (id, d) => { const l = [...db.loja.pnMidia], i = l.findIndex(m => m.id === id), j = i + d; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; db.loja.pnMidia = l; salva(); pintaPn(); (document.querySelector(`[data-a="${d < 0 ? 'pnSobe' : 'pnDesce'}"][data-i="${id}"]:not(:disabled)`) || document.querySelector(`[data-a="${d < 0 ? 'pnDesce' : 'pnSobe'}"][data-i="${id}"]`))?.focus(); };
 /* arquivo que ninguém usa mais sai do aparelho na próxima abertura; assim o Desfazer ainda funciona */
 if (!achado) setTimeout(async () => { try { const usa = new Set(arquivosPn()); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
@@ -1581,6 +1666,17 @@ function cupom(v) {
   <p class="falta">A chave de acesso e o QR Code aparecem aqui quando a Sefaz autorizar a nota.</p></div>`;
 }
 const J = {
+  voz: d => { const todas = d.cem ? CENS : palavras(), resta = faltaGravar(todas).length; return `<div class="dl">${cab({inicio:'Gravar a minha voz', grava:'Leia em voz alta', fim:'Sua voz está pronta'}[d.passo])}${d.passo === 'inicio' ? `
+    <p>${d.cem ? `São mais ${plural(resta, 'palavra', 'palavras')}, para chamar as senhas de 100 a 999.` : resta < todas.length ? `${resta === 1 ? 'Falta 1 palavra' : `Faltam ${resta} palavras`}. Você continua de onde parou.` : `São ${plural(resta, 'palavra curta', 'palavras curtas')}. O painel junta todas para chamar qualquer senha até 99.`}</p>
+    <ol class="passos"><li><strong>Vá para um lugar quieto</strong><span>Desligue a TV, a música e o exaustor, e feche a porta.</span></li><li><strong>Fique a um palmo do microfone</strong><span>Pode ser o do notebook. O de um fone costuma ficar melhor.</span></li><li><strong>Leia a palavra que aparecer</strong><span>Não precisa apertar nada: quando você termina de falar, ela é guardada e vem a próxima.</span></li><li><strong>Use sempre o mesmo tom</strong><span>Fale firme e sem pressa, como quem chama um cliente no balcão.</span></li></ol>
+    <p class="soft small">Errou? Dá para refazer na hora. Se precisar parar, o que você gravou fica guardado. A gravação não sai deste computador, só vai junto nas suas cópias de segurança.</p>${d.erro ? `<p class="err" role="alert">${esc(d.erro)}</p>` : ''}
+    <button class="b go alto" data-a="gvComeca" autofocus>${ic('mic')}${d.erro ? 'Tentar de novo' : 'Começar a gravar'}</button>` : d.passo === 'grava' ? `
+    <div style="display:grid;gap:8px"><div class="row fim"><span id="gv-n"></span></div><div class="gv-b"><i id="gv-barra"></i></div></div>
+    <div class="gv-p" aria-live="assertive"><strong id="gv-pal"></strong><span id="gv-dica" class="soft"></span></div>
+    <div class="gv-m" aria-hidden="true">${ic('mic')}<div class="gv-b"><i id="gv-nivel"></i></div></div><p id="gv-st" role="status"></p>
+    ${d.mics?.length > 1 ? `<div class="f"><label for="gv-mic">Microfone</label><select id="gv-mic">${d.mics.map(m => `<option value="${esc(m.deviceId)}" ${m.deviceId === d.mic ? 'selected' : ''}>${esc(m.label || 'Microfone')}</option>`).join('')}</select></div>` : ''}
+    <div class="pe"><button class="b" id="gv-volta" data-a="gvVolta">Refazer a anterior</button><button class="b" id="gv-pausa" data-a="gvPausa" autofocus></button></div>` : `
+    <p>${d.cem ? 'Agora ela chama até a senha 999.' : 'O painel já chama as senhas com ela.'} Ouça como ficou.</p><button class="b alto" data-a="gvOuve" autofocus>${ic('toca')}Ouvir “${esc(db.loja.pnTitulo.trim() || 'Senha')} ${d.cem ? 141 : 41}”</button><div class="pe"><button class="b go" data-a="x">Concluir</button></div>`}</div>`; },
   item: d => `<form data-s="salvaItem" novalidate>${cab(d.novo ? 'Item avulso' : esc(d.titulo))}${d.novo ? campo(d, 'nome', 'O que é', 'maxlength="60" autofocus placeholder="Ex.: Bacon extra"') : ''}${d.opc?.length ? `<ul class="ads">${d.opc.map(a => { const n = d.ad[a.id] ?? 0, fora = d.sem[a.id]; return `<li class="${n || a.vem && !fora ? 'tem' : ''}"><span><strong>${esc(a.nome)}</strong><small class="soft">${a.vem ? 'Já vem' : a.preco ? '+ ' + din(a.preco) : 'Grátis'}${semIng(a) ? ', acabou no estoque' : ''}</small></span>${a.vem ? `<div class="seg" role="group" aria-label="${esc(a.nome)}"><button type="button" data-a="adCom" data-i="${a.id}" aria-pressed="${!fora}">Com</button><button type="button" data-a="adSem" data-i="${a.id}" aria-pressed="${!!fora}">Sem</button></div>` : n ? `<div class="step"><button type="button" class="b ico" data-a="adMenos" data-i="${a.id}" aria-label="Tirar um ${esc(a.nome)}">${ic('menos')}</button><b>${n}</b><button type="button" class="b ico" data-a="adMais" data-i="${a.id}" aria-label="Mais um ${esc(a.nome)}">${ic('mais')}</button></div>` : `<button type="button" class="b" data-a="adMais" data-i="${a.id}" aria-label="Pôr ${esc(a.nome)}">${ic('mais')}Pôr</button>`}</li>`; }).join('')}</ul>` : ''}
     <div class="duas">${d.lanca ? '' : campo(d, 'preco', d.opc?.some(a => !a.vem) ? 'Preço sem adicionais (R$)' : 'Preço (R$)', 'inputmode="decimal" placeholder="0,00"')}${campo(d, 'q', 'Quantidade', 'type="number" min="1" max="999" inputmode="numeric"')}</div>${d.novo ? campo(d, 'custo', 'Quanto custa para você? (opcional)', 'inputmode="decimal" placeholder="0,00"') : ''}
     <div class="f"><label for="f-obs">Observação</label><textarea id="f-obs" data-f="obs" maxlength="120" placeholder="Ex.: bem passado" ${d.novo || d.opc?.length ? '' : 'autofocus'}>${esc(d.obs)}</textarea></div>${d.novo || d.lanca ? '' : '<p class="soft small">O preço muda só neste pedido, não no cardápio.</p>'}<button class="b go alto" ${d.lanca ? 'autofocus' : ''}>${d.novo || d.lanca ? 'Lançar' : 'Salvar'}<span id="it-tot">${totItem(d)}</span></button></form>`,
@@ -1637,7 +1733,7 @@ function tela() {
 }
 function janela(d = ui.dlg) {
   const el = $('#dlg'), nova = d !== ui.dlg || !el.open; ui.dlg = d;
-  if (!d) { if (el.open) el.close(); return; }
+  if (!d) { paraMic(); if (el.open) el.close(); return; }
   const foco = !nova && alvo(document.activeElement), y = el.scrollTop;
   el.innerHTML = J[d.j](d);
   if (!el.open) el.showModal(); else if (nova) (el.querySelector('[autofocus]') || el.querySelector('input,button'))?.focus();
@@ -1777,6 +1873,12 @@ const A = {
   pnAjusta: i => { const m = db.loja.pnMidia.find(m => m.id === i); if (m) janela({j:'ajuste', i, tinha:!!m.aj, aj:null}); },
   ajTela: i => { $('#aj-tv').classList.toggle('pe-tv', i === 'pe'); document.querySelectorAll('[data-a=ajTela]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i)); },
   ajPoe: i => noAj({aj:i === 'meio' ? {x:.5, y:.5} : {z:+i}}), ajTira: () => poeAj(null, 'Ajuste tirado'),
+  gvAbre: () => janela({j:'voz', passo:'inicio'}), gvCem: () => janela({j:'voz', passo:'inicio', cem:true}),
+  gvComeca: () => { const d = ui.dlg; ligaMic(faltaGravar(d.cem ? CENS : palavras())); },
+  gvPausa: () => { const g = gv; if (!g) return; g.pausa = !g.pausa; if (!g.pausa && g.fase !== 'ruido' && g.fase !== 'guarda') Object.assign(g, {fase:'folga', folga:15, voz:[], antes:[], alto:0}); pintaGrava(); },
+  gvVolta: () => { const g = gv; if (!g?.i || g.fase === 'guarda') return; g.i--; Object.assign(g, {pausa:false, fase:'folga', folga:25, voz:[], antes:[], alto:0}); pintaGrava('Vamos de novo. Espere a palavra e leia.'); },
+  gvOuve: () => previa({diz:ui.dlg?.cem ? 141 : 41}),
+  gvApaga: () => { const era = db.loja.pnEu; db.loja.pnEu = {}; salva(); pintaPn(); avisa('Gravação apagada', () => db.loja.pnEu = era); },
   pnTesta: () => previa({chama:1}), pnOuve: i => previa({som:i}),
   pnSobe: i => troca2(i, -1), pnDesce: i => troca2(i, 1),
   pnTira: i => { const a = db.loja.pnMidia; db.loja.pnMidia = a.filter(m => m.id !== i); salva(); pintaPn(); avisa('Tirado do painel', () => db.loja.pnMidia = a); },
@@ -1909,6 +2011,7 @@ document.addEventListener('input', e => {
   if (s.p === 'disp') { const p = pro(s.i); p.disp = v; t.nextElementSibling.textContent = v ? 'À venda' : 'Esgotado'; salva(); return; }
   if (t.id === 'ab-tot') { t.value = v.replace(/[^\d,.]/g, ''); const n = cent(t.value); poeConta({base:isNaN(n) ? null : n, cont:{}}, true); return; }
   if (s.ab) { t.value = v.replace(/\D/g, ''); poeAb(s.ab, +t.value); return; }
+  if (t.id === 'gv-mic') return void ligaMic(gv ? gv.fila.slice(gv.i) : [], v);
   if (!s.f || !ui.dlg) return;
   if (s.f === 'cpf') t.value = v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(?=\d)/, '$1.').replace(/(\.\d{3})(?=\d)/, '$1.').replace(/(\.\d{3}\.\d{3})(?=\d)/, '$1-');
   ui.dlg[s.f] = t.type === 'checkbox' ? t.checked : t.value;
@@ -1942,7 +2045,7 @@ document.addEventListener('keydown', e => {
   if (digita || e.ctrlKey || e.metaKey || e.altKey || $('#dlg').open) return;
   if (e.key.toLowerCase() === 'n') { e.preventDefault(); A.novo(); } else if (e.key === '/' && $('#busca')) { e.preventDefault(); $('#busca').focus(); }
 });
-$('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; });
+$('#dlg').addEventListener('close', () => { if (!$('#dlg').open) ui.dlg = null; paraMic(); });
 addEventListener('hashchange', () => { limpaVazios(rota().c); salva(); ui.q = ''; ui.cat = ''; ui.tab = 'menu'; ui.nv = 200; ui.trilha = []; tela(); scrollTo(0, 0); $('#main').focus({preventScroll:true}); anima(null); });
 for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, mostraBal); addEventListener('scroll', () => { escondeBal(); presa(); }, {passive:true}); document.documentElement.addEventListener('pointerleave', escondeBal);
 setInterval(() => document.querySelectorAll('[data-t]').forEach(e => e.textContent = faz(+e.dataset.t)), 30000);
