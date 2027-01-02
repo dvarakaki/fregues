@@ -21,6 +21,15 @@ Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Dá para desfazer um pagamento antes de terminar, e o pedido não pode ser cancelado nem ficar menor do que já foi pago
 - O papel do cliente mostra como a conta foi dividida
 
+**A sua voz no painel de senhas**
+
+- Em Painel de senhas, Voz, a pessoa escolhe entre a voz do computador e a dela
+- A gravação é guiada: as instruções aparecem antes, a tela mostra uma palavra por vez e cada uma é guardada sozinha quando a pessoa para de falar
+- Com 31 palavras, o painel chama qualquer senha até 99 e diz a mesa ou o balcão; com mais 10, chama até a 999
+- Dá para parar e continuar depois, ouvir cada palavra e regravar só a que ficou ruim
+- Se faltar alguma palavra, o computador fala aquela senha. O nome do cliente aparece na tela, mas não é falado
+- As gravações ficam só no computador e vão junto na cópia de segurança
+
 **Avisos de estoque**
 
 - O aviso aparece na hora em que o produto chega ao limite, sem cobrir o pedido, e some sozinho; ao abrir o sistema, ele não aparece mais
