@@ -50,7 +50,7 @@ Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 [Messages]
 ptbr.SetupWindowTitle=Instalador do Freguês
 ptbr.WelcomeLabel1=Instalar o Freguês
-ptbr.WelcomeLabel2=Pedidos, caixa, cardápio e estoque em um lugar só.%n%nÉ rápido e não pede senha de administrador.
+ptbr.WelcomeLabel2=Pedidos, caixa, cardápio e estoque em um lugar só.%n%nSão três passos rápidos, sem senha de administrador.
 ptbr.ClickNext=
 ptbr.WizardInstalling=Instalando
 ptbr.InstallingLabel=Só um instante.
@@ -63,10 +63,29 @@ ptbr.Atualiza=A versão {#Versao} vai entrar no lugar da que está instalada.%n%
 ptbr.BotaoAtualizar=&Atualizar
 ptbr.NaMesa=O Freguês está na área de trabalho e no Menu Iniciar.
 ptbr.NoMenu=O Freguês está no Menu Iniciar.
+ptbr.Depois=%n%nAo abrir, ele ajuda a montar a sua loja: nome, cor, formas de pagamento e os primeiros produtos.
+ptbr.Passo=Passo %1 de 3
+ptbr.Avancar=&Avançar
+ptbr.AtalhosTitulo=Como você quer abrir?
+ptbr.AtalhosDiz=Dá para mudar depois.
+ptbr.NaMesaOpcao=Ícone na área de trabalho
+ptbr.NaMesaDiz=Para abrir com dois cliques.
+ptbr.JuntoOpcao=Abrir junto com o Windows
+ptbr.JuntoDiz=Bom para o computador que fica só na loja.
+ptbr.LigarTitulo=O que dá para ligar
+ptbr.LigarDiz=Nada disso é obrigatório para começar.
+ptbr.Cabo=Impressora com cabo USB
+ptbr.CaboDiz=Bematech MP-4200 TH: ligue o cabo e pronto.
+ptbr.Sem=Impressora sem fio
+ptbr.SemDiz=Bisofice MPT-II: pareie no Bluetooth do Windows.
+ptbr.SemAbre=Abrir o Bluetooth do Windows
+ptbr.TV=TV para chamar as senhas
+ptbr.TVDiz=Ligue como segunda tela, pelo cabo HDMI.
 ptbr.Abrir=Abrir o Freguês agora
 
 [Tasks]
 Name: "desktop"; Description: "{cm:CreateDesktopIcon}"
+Name: "junto"; Description: "{cm:JuntoOpcao}"; Flags: unchecked
 
 [Files]
 Source: "{#Programa}"; DestDir: "{app}"; Flags: ignoreversion
@@ -74,17 +93,32 @@ Source: "{#Programa}"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\Freguês"; Filename: "{app}\Fregues.exe"
 Name: "{autodesktop}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: desktop
+Name: "{userstartup}\Freguês"; Filename: "{app}\Fregues.exe"; Tasks: junto
 
 [Run]
 Filename: "{app}\Fregues.exe"; Description: "{cm:Abrir}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
-  Atalho: TNewCheckBox;
+  Atalho, Junto: TNewCheckBox;
+  Passo: TNewStaticText;
+  Atalhos, Ligar: TWizardPage;
 
 function JaInstalado: Boolean;
 begin
   Result := RegKeyExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#StringChange(SetupSetting("AppId"), "{{", "{")}_is1');
+end;
+
+function Pasta: String;
+begin
+  Result := GetEnv('FREGUES_PASTA');
+  if Result = '' then Result := ExpandConstant('{localappdata}\Fregues');
+end;
+
+{ quem removeu e instala de novo ainda tem os dados, e o Freguês não pergunta nada ao abrir }
+function Nova: Boolean;
+begin
+  Result := not FileExists(Pasta + '\loja.json.gz');
 end;
 
 procedure Titulo(L: TNewStaticText);
@@ -92,6 +126,56 @@ begin
   L.Font.Name := 'Segoe UI Semibold';
   L.Font.Style := [];
   L.Font.Size := 18;
+end;
+
+function Texto(Pagina: TWizardPage; Frase: String; X, Y, Largura, Alto: Integer; Forte: Boolean): TNewStaticText;
+begin
+  Result := TNewStaticText.Create(Pagina);
+  Result.Parent := Pagina.Surface;
+  Result.AutoSize := False;
+  Result.WordWrap := True;
+  Result.SetBounds(X, Y, Largura, Alto);
+  Result.Caption := Frase;
+  if Forte then Result.Font.Name := 'Segoe UI Semibold';
+end;
+
+function Opcao(Frase, Diz: String; Y, Largura: Integer; Marcada: Boolean): TNewCheckBox;
+begin
+  Result := TNewCheckBox.Create(Atalhos);
+  Result.Parent := Atalhos.Surface;
+  Result.SetBounds(0, Y, Largura, ScaleY(22));
+  Result.Caption := Frase;
+  Result.Checked := Marcada;
+  Texto(Atalhos, Diz, ScaleX(20), Y + ScaleY(23), Largura - ScaleX(20), ScaleY(20), False);
+end;
+
+procedure AbreBluetooth(Sender: TObject);
+var
+  Erro: Integer;
+begin
+  ShellExec('open', 'ms-settings:bluetooth', '', '', SW_SHOWNORMAL, ewNoWait, Erro);
+end;
+
+{ quem está atualizando já escolheu tudo isto: vai direto }
+procedure CriaPassos(Largura: Integer);
+var
+  Elo: TNewStaticText;
+begin
+  Atalhos := CreateCustomPage(wpWelcome, CustomMessage('AtalhosTitulo'), CustomMessage('AtalhosDiz'));
+  Atalho := Opcao(CustomMessage('NaMesaOpcao'), CustomMessage('NaMesaDiz'), ScaleY(4), Largura, not JaInstalado or FileExists(ExpandConstant('{autodesktop}\Freguês.lnk')));
+  Junto := Opcao(CustomMessage('JuntoOpcao'), CustomMessage('JuntoDiz'), ScaleY(60), Largura, FileExists(ExpandConstant('{userstartup}\Freguês.lnk')));
+
+  Ligar := CreateCustomPage(Atalhos.ID, CustomMessage('LigarTitulo'), CustomMessage('LigarDiz'));
+  Texto(Ligar, CustomMessage('Cabo'), 0, 0, Largura, ScaleY(20), True);
+  Texto(Ligar, CustomMessage('CaboDiz'), 0, ScaleY(19), Largura, ScaleY(20), False);
+  Texto(Ligar, CustomMessage('Sem'), 0, ScaleY(50), Largura, ScaleY(20), True);
+  Texto(Ligar, CustomMessage('SemDiz'), 0, ScaleY(69), Largura, ScaleY(20), False);
+  Elo := Texto(Ligar, CustomMessage('SemAbre'), 0, ScaleY(88), Largura, ScaleY(20), False);
+  Elo.Font.Style := [fsUnderline];
+  Elo.Cursor := crHand;
+  Elo.OnClick := @AbreBluetooth;
+  Texto(Ligar, CustomMessage('TV'), 0, ScaleY(120), Largura, ScaleY(20), True);
+  Texto(Ligar, CustomMessage('TVDiz'), 0, ScaleY(139), Largura, ScaleY(20), False);
 end;
 
 { tudo fica à direita da faixa azul, que ocupa 226 de 596 do fundo }
@@ -111,14 +195,6 @@ begin
     WizardForm.WelcomeLabel2.Caption := CustomMessage('Atualiza');
   end;
 
-  { a escolha do atalho fica na primeira tela, em vez de ter uma tela só para ela }
-  Atalho := TNewCheckBox.Create(WizardForm);
-  Atalho.Parent := WizardForm.WelcomePage;
-  Atalho.SetBounds(Esquerda, Alto + ScaleY(168), Largura, ScaleY(22));
-  Atalho.Caption := CustomMessage('CreateDesktopIcon');
-  Atalho.Checked := not JaInstalado or FileExists(ExpandConstant('{autodesktop}\Freguês.lnk'));
-  Atalho.Visible := not (JaInstalado and Atalho.Checked);
-
   WizardForm.MainPanel.SetBounds(Esquerda, Alto - ScaleY(8), Largura, ScaleY(84));
   Titulo(WizardForm.PageNameLabel);
   WizardForm.PageNameLabel.SetBounds(0, ScaleY(8), Largura, ScaleY(40));
@@ -130,11 +206,16 @@ begin
 
   Titulo(WizardForm.FinishedHeadingLabel);
   WizardForm.FinishedHeadingLabel.SetBounds(Esquerda, Alto, Largura, ScaleY(40));
+
+  Passo := TNewStaticText.Create(WizardForm);
+  Passo.Parent := WizardForm;
+  Passo.SetBounds(Esquerda, Alto - ScaleY(28), Largura, ScaleY(18));
+  CriaPassos(Largura);
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
-  Result := PageID = wpSelectTasks;
+  Result := (PageID = wpSelectTasks) or (JaInstalado and ((PageID = Atalhos.ID) or (PageID = Ligar.ID)));
 end;
 
 { a lista de tarefas só é montada depois da primeira tela, então a escolha é aplicada aqui }
@@ -143,6 +224,7 @@ begin
   Result := '';
   if WizardSilent then Exit;
   if Atalho.Checked then WizardSelectTasks('desktop') else WizardSelectTasks('!desktop');
+  if Junto.Checked then WizardSelectTasks('junto') else WizardSelectTasks('!junto');
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
@@ -150,27 +232,28 @@ var
   Esquerda, Largura: Integer;
 begin
   if CurPageID = wpWelcome then begin
-    WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+    WizardForm.NextButton.Caption := CustomMessage('Avancar');
     if JaInstalado then WizardForm.NextButton.Caption := CustomMessage('BotaoAtualizar');
     WizardForm.ActiveControl := WizardForm.NextButton;
   end;
+  if CurPageID = Atalhos.ID then WizardForm.NextButton.Caption := CustomMessage('Avancar');
+  if CurPageID = Ligar.ID then WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+  Passo.Visible := not JaInstalado and ((CurPageID = wpWelcome) or (CurPageID = Atalhos.ID) or (CurPageID = Ligar.ID));
+  if CurPageID = wpWelcome then Passo.Caption := FmtMessage(CustomMessage('Passo'), ['1'])
+  else if CurPageID = Atalhos.ID then Passo.Caption := FmtMessage(CustomMessage('Passo'), ['2'])
+  else Passo.Caption := FmtMessage(CustomMessage('Passo'), ['3']);
   { o Inno arruma esta tela sozinho ao abrir, então ela só pode ser ajustada agora }
   if CurPageID = wpFinished then begin
     Esquerda := WizardForm.WelcomeLabel1.Left;
     Largura := WizardForm.WelcomeLabel1.Width;
     if WizardIsTaskSelected('desktop') then WizardForm.FinishedLabel.Caption := CustomMessage('NaMesa')
     else WizardForm.FinishedLabel.Caption := CustomMessage('NoMenu');
-    WizardForm.FinishedLabel.SetBounds(Esquerda, WizardForm.WelcomeLabel2.Top, Largura, ScaleY(80));
-    WizardForm.RunList.SetBounds(Esquerda, Atalho.Top, Largura, ScaleY(40));
+    if Nova then WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + CustomMessage('Depois');
+    WizardForm.FinishedLabel.SetBounds(Esquerda, WizardForm.WelcomeLabel2.Top, Largura, ScaleY(110));
+    WizardForm.RunList.SetBounds(Esquerda, WizardForm.WelcomeLabel1.Top + ScaleY(168), Largura, ScaleY(40));
     WizardForm.NextButton.Left := WizardForm.CancelButton.Left;
     WizardForm.ActiveControl := WizardForm.NextButton;
   end;
-end;
-
-function Pasta: String;
-begin
-  Result := GetEnv('FREGUES_PASTA');
-  if Result = '' then Result := ExpandConstant('{localappdata}\Fregues');
 end;
 
 { o mesmo nome que o Programa.cs cria enquanto o Freguês está aberto }
