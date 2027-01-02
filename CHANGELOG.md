@@ -11,6 +11,22 @@ Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Cada papel pode ser mudado: o que aparece, o tamanho da letra dos produtos na cozinha e um texto no começo e no fim, com o papel desenhado na tela na hora
 - Até a pessoa escolher, com as duas ligadas o pedido da cozinha sai na Bisofice e a senha do cliente na Bematech
 - Se uma impressora falha, o papel da outra sai do mesmo jeito, e o aviso diz qual delas falhou
+- Em Vendas, o botão de imprimir aparece também para quem só tem a Bisofice
+
+**Conta dividida**
+
+- Ao cobrar um pedido ou fechar a mesa, **Dividir a conta** em partes iguais ou em valores livres, cada pessoa com a sua forma de pagamento e o seu troco
+- O que cada um paga fica guardado na hora: quem paga pode ir embora, e a mesa continua aberta só com o que falta
+- Quando tudo está pago, vira uma venda só; a gaveta conta apenas a parte em dinheiro, e a taxa da maquininha vale só para a parte no cartão
+- Dá para desfazer um pagamento antes de terminar, e o pedido não pode ser cancelado nem ficar menor do que já foi pago
+- O papel do cliente mostra como a conta foi dividida
+
+**Avisos de estoque**
+
+- O aviso aparece na hora em que o produto chega ao limite, sem cobrir o pedido, e some sozinho; ao abrir o sistema, ele não aparece mais
+- O que acabou fica em vermelho e o que está acabando, em amarelo, com o botão **Chegou** ali mesmo
+- O número ao lado de Estoque muda de cor e, no celular, aparece também no Cardápio
+- Quando um ingrediente está no fim, o aviso diz em quais produtos ele vai, e cada produto mostra para quantos ainda dá
 
 ## [1.2.0] - 2027-01-01
 
