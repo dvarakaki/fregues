@@ -9,40 +9,105 @@ using Microsoft.Win32;
 
 namespace Fregues;
 
-/* a Bematech MP-4200 TH no USB. O Windows a mostra como porta serial, então não precisa de driver nem de janela de impressão.
-   A página manda o texto pronto, uma linha por vez, como "estilo|texto". Estilos: c no centro, g grande (cabem 24 letras em vez de 48), a alta, n negrito, i imagem */
-static class Impressora
+/* as impressoras térmicas da loja, uma classe por modelo. Nenhuma precisa de driver nem de janela de impressão.
+   A página manda o texto pronto, uma linha por vez, como "estilo|texto". Estilos: c no centro, g grande (metade das letras por linha), a alta, n negrito, i imagem */
+abstract class Impressora
+{
+    static readonly Impressora usb = new Bematech();
+    readonly object trava = new();
+
+    /* a página chama cada uma pela ligação */
+    public static Impressora? Qual(string nome) => nome == "usb" ? usb : null;
+
+    public Task<string> Confere() => Task.Run(() => Usa(null));
+    public Task<string> Imprime(string linhas) => Task.Run(() => Usa(Monta(linhas)));
+
+    /* para não fechar o programa no meio de um papel */
+    public static void Espera() { if (Monitor.TryEnter(usb.trava, 5000)) Monitor.Exit(usb.trava); }
+
+    /* devolve "ok" ou o que impediu; a página escreve o recado para a pessoa */
+    string Usa(byte[]? papel)
+    {
+        lock (trava)
+            try { return Conversa(papel); }
+            catch (UnauthorizedAccessException) { return "ocupada"; } /* outro programa abriu a porta */
+            catch (Exception e) when (e is IOException or TimeoutException or InvalidOperationException) { return "erro"; }
+    }
+
+    /* sem papel, só confere */
+    protected abstract string Conversa(byte[]? papel);
+
+    /* pontos por linha, em bytes */
+    protected abstract int Largura { get; }
+    protected abstract int Tabela { get; }
+    protected abstract byte[] Comeco { get; }
+    protected abstract byte[] Fim { get; }
+    protected abstract byte[] Letra(bool grande, bool alta, bool negrito);
+
+    byte[] Monta(string linhas)
+    {
+        var b = new MemoryStream();
+        void Poe(params byte[] x) => b.Write(x, 0, x.Length);
+
+        Poe(Comeco);
+        foreach (var linha in linhas.Split('\n'))
+        {
+            var k = linha.IndexOf('|');
+            if (k < 0) continue;
+            bool Tem(char c) => linha.IndexOf(c, 0, k) >= 0;
+            if (Tem('i')) { Imagem(linha.Substring(k + 1), Poe); continue; }
+            Poe(0x1B, (byte)'a', (byte)(Tem('c') ? 1 : 0));
+            Poe(Letra(Tem('g'), Tem('g') || Tem('a'), Tem('n')));
+            Poe(Encoding.GetEncoding(Tabela).GetBytes(linha.Skip(k + 1).Where(c => !char.IsControl(c)).ToArray())); /* um nome digitado não pode virar comando */
+            Poe((byte)'\n');
+        }
+        Poe(Fim);
+        return b.ToArray();
+    }
+
+    /* pontos em base64, da esquerda para a direita e de cima para baixo, um bit por ponto. A largura é sempre a do papel */
+    void Imagem(string base64, Action<byte[]> poe)
+    {
+        const int Faixa = 128;
+        byte[] pontos;
+        try { pontos = Convert.FromBase64String(base64); } catch (FormatException) { return; }
+        var altura = Math.Min(pontos.Length / Largura, 1000);
+        for (var y = 0; y < altura; y += Faixa)
+        {
+            var n = Math.Min(Faixa, altura - y);
+            poe([0x1D, 0x76, 0x30, 0x00, (byte)Largura, 0, (byte)n, 0]);
+            poe(pontos.Skip(y * Largura).Take(n * Largura).ToArray());
+        }
+    }
+}
+
+/* a Bematech MP-4200 TH no cabo USB, papel de 80 mm com guilhotina. O Windows a mostra como porta serial */
+class Bematech : Impressora
 {
     const string Usb = @"SYSTEM\CurrentControlSet\Enum\USB";
     static readonly byte[] Status = [0x1D, 0xF8, 0x31];
-    static readonly object trava = new();
 
-    public static Task<string> Confere() => Task.Run(() => Usa(null));
-    public static Task<string> Imprime(string linhas) => Task.Run(() => Usa(Monta(linhas)));
+    protected override int Largura => 72;
+    protected override int Tabela => 850;
+    /* os comandos são do modo da Bematech; quem usa o outro modo em outro programa volta para ele no fim */
+    protected override byte[] Comeco => [0x1D, 0xF9, 0x20, 0x00, 0x1B, 0x40, 0x1B, 0x74, 0x02];
+    protected override byte[] Fim => [0x0A, 0x0A, 0x0A, 0x0A, 0x1B, (byte)'m', 0x1D, 0xF9, 0x1F, 0x31]; /* passa da guilhotina e corta */
+    protected override byte[] Letra(bool grande, bool alta, bool negrito) =>
+        [0x1B, (byte)'W', (byte)(grande ? 1 : 0), 0x1B, (byte)'d', (byte)(alta ? 1 : 0), 0x1B, (byte)(negrito ? 'E' : 'F')];
 
-    /* para não fechar o programa no meio de um papel */
-    public static void Espera() { if (Monitor.TryEnter(trava, 5000)) Monitor.Exit(trava); }
-
-    /* devolve "ok" ou o que impediu; a página escreve o recado para a pessoa */
-    static string Usa(byte[]? papel)
+    protected override string Conversa(byte[]? papel)
     {
-        lock (trava)
-            try
-            {
-                if (Porta() is not { } nome) return "sem-impressora";
-                using var p = new SerialPort(nome, 115200, Parity.None, 8, StopBits.One) { DtrEnable = true, RtsEnable = true, WriteTimeout = 15000 };
-                p.Open();
-                GC.SuppressFinalize(p.BaseStream); /* se o cabo sair agora, o .NET Framework derrubaria o programa ao limpar a porta */
+        if (Porta() is not { } nome) return "sem-impressora";
+        using var p = new SerialPort(nome, 115200, Parity.None, 8, StopBits.One) { DtrEnable = true, RtsEnable = true, WriteTimeout = 15000 };
+        p.Open();
+        GC.SuppressFinalize(p.BaseStream); /* se o cabo sair agora, o .NET Framework derrubaria o programa ao limpar a porta */
 
-                var antes = Pergunta(p, 2000);
-                if (antes != "ok" || papel is null) return antes == "muda" ? "erro" : antes;
-                p.Write(papel, 0, papel.Length);
-                /* a resposta vem depois do papel, então também acusa o que deu errado no meio */
-                var depois = Pergunta(p, 10000);
-                return depois == "muda" ? "duvida" : depois;
-            }
-            catch (UnauthorizedAccessException) { return "ocupada"; } /* outro programa abriu a porta */
-            catch (Exception e) when (e is IOException or TimeoutException or InvalidOperationException) { return "erro"; }
+        var antes = Pergunta(p, 2000);
+        if (antes != "ok" || papel is null) return antes == "muda" ? "erro" : antes;
+        p.Write(papel, 0, papel.Length);
+        /* a resposta vem depois do papel, então também acusa o que deu errado no meio */
+        var depois = Pergunta(p, 10000);
+        return depois == "muda" ? "duvida" : depois;
     }
 
     /* o número da COM muda de um computador para outro; o fabricante (0B1B) não */
@@ -73,46 +138,5 @@ static class Impressora
         if ((s[1] & 0x80) == 0) return "tampa";
         if ((s[1] & 0x24) != 0) return "sem-papel";
         return (s[0] & 0x08) != 0 || (s[1] & 0x40) != 0 || (s[2] & 0x68) != 0 ? "erro" : "ok";
-    }
-
-    static byte[] Monta(string linhas)
-    {
-        var b = new MemoryStream();
-        void Poe(params byte[] x) => b.Write(x, 0, x.Length);
-
-        /* os comandos são do modo da Bematech; quem usa o outro modo em outro programa volta para ele no fim */
-        Poe(0x1D, 0xF9, 0x20, 0x00);
-        Poe(0x1B, 0x40, 0x1B, 0x74, 0x02); /* começa do zero, com os acentos da tabela 850 */
-        foreach (var linha in linhas.Split('\n'))
-        {
-            var k = linha.IndexOf('|');
-            if (k < 0) continue;
-            byte Tem(char c) => (byte)(linha.IndexOf(c, 0, k) < 0 ? 0 : 1);
-            if (Tem('i') == 1) { Imagem(linha.Substring(k + 1), Poe); continue; }
-            Poe(0x1B, (byte)'a', Tem('c'));
-            Poe(0x1B, (byte)'W', Tem('g'));
-            Poe(0x1B, (byte)'d', (byte)(Tem('g') | Tem('a')));
-            Poe(0x1B, (byte)(Tem('n') == 1 ? 'E' : 'F'));
-            Poe(Encoding.GetEncoding(850).GetBytes(linha.Skip(k + 1).Where(c => !char.IsControl(c)).ToArray())); /* um nome digitado não pode virar comando */
-            Poe((byte)'\n');
-        }
-        Poe(0x0A, 0x0A, 0x0A, 0x0A, 0x1B, (byte)'m'); /* passa da guilhotina e corta */
-        Poe(0x1D, 0xF9, 0x1F, 0x31);
-        return b.ToArray();
-    }
-
-    /* pontos em base64, da esquerda para a direita e de cima para baixo, um bit por ponto. A largura é sempre a do papel: 576 pontos, 72 bytes */
-    static void Imagem(string base64, Action<byte[]> poe)
-    {
-        const int Largura = 72, Faixa = 128;
-        byte[] pontos;
-        try { pontos = Convert.FromBase64String(base64); } catch (FormatException) { return; }
-        var altura = Math.Min(pontos.Length / Largura, 1000);
-        for (var y = 0; y < altura; y += Faixa)
-        {
-            var n = Math.Min(Faixa, altura - y);
-            poe([0x1D, 0x76, 0x30, 0x00, Largura, 0, (byte)n, 0]);
-            poe(pontos.Skip(y * Largura).Take(n * Largura).ToArray());
-        }
     }
 }

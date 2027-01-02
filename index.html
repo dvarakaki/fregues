@@ -1437,7 +1437,7 @@ const cupomP = v => doCliente({ch:'v' + v.id, com:v.com, itens:v.itens, em:v.em,
 const clienteP = c => doCliente({ch:'p' + c.id, com:[c], itens:c.itens, em:c.em, paga:c.pago && 'Pago'});
 const IMP = {'sem-impressora':'Não achei a impressora. Confira se ela está ligada e com o cabo USB no computador.', 'sem-papel':'A impressora está sem papel.', tampa:'A tampa da impressora está aberta.', ocupada:'Outro programa está usando a impressora. Feche-o e tente de novo.',
   duvida:'A impressora não confirmou. Veja se o papel saiu inteiro antes de tentar de novo.', erro:'A impressora acusou um problema. Desligue, confira o papel e ligue de novo.'};
-const pedeImp = async corpo => { try { const r = await fetch('impressora', corpo == null ? {} : {method:'POST', body:corpo}); return r.ok ? await r.json() : 'erro'; } catch { return 'erro'; } };
+const pedeImp = async corpo => { try { const r = await fetch('impressora?usb', corpo == null ? {} : {method:'POST', body:corpo}); return r.ok ? await r.json() : 'erro'; } catch { return 'erro'; } };
 /* um papel por vez. Se um falha, os seguintes esperam e a pessoa tenta todos de novo; recado é o que ela ainda precisa ver, como o troco */
 let filaImp = Promise.resolve(), faltaImp = []; const indo = new Set();
 function imprime(l, {feito = '', recado = ''} = {}) {

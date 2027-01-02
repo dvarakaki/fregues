@@ -130,7 +130,7 @@ class Janela : Moldura
         try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { }
     }
 
-    /* /dados/... é o arquivo da loja e /impressora, a impressora térmica; o resto é o site embutido */
+    /* /dados/... é o arquivo da loja e /impressora?usb ou ?bt, uma impressora térmica; o resto é o site embutido */
     async void Atende(object? quem, CoreWebView2WebResourceRequestedEventArgs e)
     {
         var motor = web.CoreWebView2.Environment;
@@ -147,7 +147,8 @@ class Janela : Moldura
             e.Request.Content?.CopyTo(corpo);
             if (imprime)
             {
-                var deu = e.Request.Method == "POST" ? await Impressora.Imprime(Encoding.UTF8.GetString(corpo.ToArray())) : await Impressora.Confere();
+                if (Impressora.Qual(uri.Query.TrimStart('?')) is not { } qual) { e.Response = Diz(404); return; }
+                var deu = e.Request.Method == "POST" ? await qual.Imprime(Encoding.UTF8.GetString(corpo.ToArray())) : await qual.Confere();
                 e.Response = Diz(200, Encoding.UTF8.GetBytes($"\"{deu}\""));
                 return;
             }
