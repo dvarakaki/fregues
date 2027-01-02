@@ -2,6 +2,16 @@
 
 Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+**Impressoras**
+
+- Funciona também com a Bisofice portátil (MPT-II) por Bluetooth, com o papel montado na largura dela
+- Aba nova, Impressoras, com a situação de cada máquina e a escolha de em qual delas cada papel sai e em quantas cópias
+- Cada papel pode ser mudado: o que aparece, o tamanho da letra dos produtos na cozinha e um texto no começo e no fim, com o papel desenhado na tela na hora
+- Até a pessoa escolher, com as duas ligadas o pedido da cozinha sai na Bisofice e a senha do cliente na Bematech
+- Se uma impressora falha, o papel da outra sai do mesmo jeito, e o aviso diz qual delas falhou
+
 ## [1.2.0] - 2027-01-01
 
 **Impressora térmica**
