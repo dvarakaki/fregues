@@ -619,10 +619,14 @@ const linha = (r, v, c = '') => `<div class="${c}"><dt>${r}</dt><dd class="${v <
 const contaLucro = a => a.sabe ? `<dl class="conta-l">${linha('Vendido', a.tot)}${a.fora ? linha('Itens sem custo, fora da conta', -a.fora) : ''}${linha('Custo dos produtos', -a.custo)}${a.taxa ? linha('Taxas de pagamento', -a.taxa) : ''}${a.gastos ? linha('Gastos', -a.gastos) : ''}${linha('Lucro', a.lucro, 'fecha')}</dl>` : '';
 const avisoCusto = a => a.faltam.size ? `<p class="dica">${a.sabe ? 'Sem custo, fora do lucro: ' : 'Para ver o lucro, preencha o custo de: '}${[...a.faltam].slice(0, 4).map(esc).join(', ')}${a.faltam.size > 4 ? ' e mais ' + (a.faltam.size - 4) : ''}. <a href="#cardapio">Pôr custos</a></p>` : '';
 const lucroGrande = a => a.sabe ? `<p class="big ${a.lucro < 0 ? 'neg' : ''}">${a.lucro < 0 ? '-' + din(-a.lucro) : din(a.lucro)}</p>` : '<p class="soft" style="margin-top:8px">Falta o custo dos produtos</p>';
+/* uma venda pode ter mais de um pagamento, em pgs; a comum tem um só e não usa essa lista */
+const pagos = v => v.pgs || [{pg:v.pg, valor:v.total, cx:v.cx, troco:v.troco}];
+const formas = v => { const l = [...new Set(pagos(v).map(p => pag(p.pg)))]; return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0]; };
+const entrou = cx => db.vendas.flatMap(pagos).filter(p => p.cx === cx);
 /* gaveta: só o que é dinheiro vivo, ligado ao caixa pelo número dele */
 function gaveta(c) {
   const vs = db.vendas.filter(v => v.cx === c.id), ms = db.movs.filter(m => m.cx === c.id), sm = t => ms.filter(m => m.tipo === t).reduce((s, m) => s + m.valor, 0);
-  const g = {vs, ms, vivo:vs.filter(v => v.pg === 'dinheiro').reduce((s, v) => s + v.total, 0), poe:sm('poe'), tira:sm('tira'), gasto:sm('gasto')};
+  const rec = entrou(c.id), g = {vs, ms, rec, vivo:rec.filter(p => p.pg === 'dinheiro').reduce((s, p) => s + p.valor, 0), poe:sm('poe'), tira:sm('tira'), gasto:sm('gasto')};
   g.deve = c.troco + g.vivo + g.poe - g.tira - g.gasto; return g;
 }
 const contaGaveta = (c, g) => `<dl class="conta-l">${linha('Troco inicial', c.troco)}${linha('Vendas em dinheiro', g.vivo)}${g.poe ? linha('Dinheiro colocado', g.poe) : ''}${g.tira ? linha('Retiradas', -g.tira) : ''}${g.gasto ? linha('Gastos pagos em dinheiro', -g.gasto) : ''}${linha('Deve ter na gaveta', g.deve, 'fecha')}</dl>`;
@@ -982,7 +986,7 @@ function saida(vs) {
 }
 const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
 const ORD = [['mais','Mais saíram',(a, b) => b.q - a.q || b.tot - a.tot],['menos','Menos saíram',(a, b) => a.q - b.q || a.tot - b.tot],['tot','Mais dinheiro',(a, b) => b.tot - a.tot],['luc','Mais lucro',(a, b) => (b.luc ?? -Infinity) - (a.luc ?? -Infinity)]];
-function pagamentos(vs) { const m = {}; for (const v of vs) { const k = pag(v.pg); (m[k] ||= {nome:k, n:0, tot:0}).n++; m[k].tot += v.total; } return Object.values(m).sort((a, b) => b.n - a.n || b.tot - a.tot); }
+function pagamentos(vs) { const m = {}; for (const v of vs) { const ja = new Set(); for (const x of pagos(v)) { const k = pag(x.pg), y = m[k] ||= {nome:k, n:0, tot:0}; y.tot += x.valor; if (!ja.has(k)) { ja.add(k); y.n++; } } } return Object.values(m).sort((a, b) => b.n - a.n || b.tot - a.tot); }
 const pct = (a, b) => { const x = b ? a / b * 100 : 0; return x > 0 && x < 1 ? 'menos de 1%' : Math.round(x) + '%'; };
 /* o período em pedaços: horas em um dia, dias em até dois meses, depois meses e anos */
 function fatias(p) {
@@ -1117,7 +1121,7 @@ function listaVendas() {
   const nf = v => !v.nota ? `<button class="b" data-a="emitir" data-i="${v.id}">${ic('nota')}Emitir nota</button>` : v.nota.canc ? '<span class="st off">Nota cancelada</span>' : `<button class="b nu" data-a="verNota" data-i="${v.id}">${ic('ok')}Nota ${v.nota.num}</button>`;
   const ate = deAntes(p), la = ate ? entre(db.vendas, ...ate) : [];
   return `${cartoes(p, medidas(l, entre(db.movs, p.de, p.ate)), l.length && la.length ? medidas(la, entre(db.movs, ...ate)) : null)}
-  ${l.length ? `<div class="caixa lista v">${l.slice(0, ui.nv).map(v => `<div><span class="soft">${p.per !== 'dia' ? `<span class="small">${ddmm(v.em)}${new Date(v.em).getFullYear() !== ano ? '/' + String(new Date(v.em).getFullYear()).slice(2) : ''}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${esc(lugar(v.com[0].mesa).toLowerCase())}</p></div><span class="pg">${esc(pag(v.pg))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}${temImp() ? `<button class="b ico" data-a="cupom" data-i="${v.id}" title="Imprimir para o cliente" aria-label="Imprimir para o cliente a senha ${v.com.map(c => c.senha).join(', ')}">${ic('impr')}</button>` : ''}</div></div>`).join('')}</div>${l.length > ui.nv ? `<div class="pe" style="margin-top:14px"><button class="b" data-a="maisV">Ver mais vendas</button></div>` : ''}` : `<div class="vazio"><h2>${db.vendas.length ? 'Nenhuma venda neste período' : 'Nenhuma venda ainda'}</h2><p class="soft">${db.vendas.length ? 'Escolha outro período ali em cima.' : 'Cobre um pedido e ele aparece aqui.'}</p></div>`}`;
+  ${l.length ? `<div class="caixa lista v">${l.slice(0, ui.nv).map(v => `<div><span class="soft">${p.per !== 'dia' ? `<span class="small">${ddmm(v.em)}${new Date(v.em).getFullYear() !== ano ? '/' + String(new Date(v.em).getFullYear()).slice(2) : ''}</span><br>` : ''}${hora(v.em)}</span><div><strong>${v.com.map(c => esc(quem(c))).join(', ')}</strong><p class="soft small">Senha ${v.com.map(c => c.senha).join(', ')}, ${esc(lugar(v.com[0].mesa).toLowerCase())}</p></div><span class="pg">${esc(formas(v))}</span><span class="vl">${din(v.total)}</span><div class="nf">${nf(v)}${temImp() ? `<button class="b ico" data-a="cupom" data-i="${v.id}" title="Imprimir para o cliente" aria-label="Imprimir para o cliente a senha ${v.com.map(c => c.senha).join(', ')}">${ic('impr')}</button>` : ''}</div></div>`).join('')}</div>${l.length > ui.nv ? `<div class="pe" style="margin-top:14px"><button class="b" data-a="maisV">Ver mais vendas</button></div>` : ''}` : `<div class="vazio"><h2>${db.vendas.length ? 'Nenhuma venda neste período' : 'Nenhuma venda ainda'}</h2><p class="soft">${db.vendas.length ? 'Escolha outro período ali em cima.' : 'Cobre um pedido e ele aparece aqui.'}</p></div>`}`;
 }
 const telaVendas = () => `${abas('vendas')}${barraPer()}<div id="rel">${listaVendas()}</div>`;
 
@@ -1164,7 +1168,7 @@ function pintaAb(digitando) {
 }
 const poeAb = (v, n) => { const {base, cont} = contagemAtual(), c = {...cont}; if (n > 0) c[v] = Math.min(999, n); else delete c[v]; poeConta({base, cont:c}); };
 function telaFechar() {
-  const c = db.caixa, g = gaveta(c), deve = db.com.filter(x => !x.pago && x.itens.length), outros = db.loja.pags.filter(p => p.id !== 'dinheiro').map(p => [p.nome, g.vs.filter(v => v.pg === p.id).reduce((s, v) => s + v.total, 0)]).filter(x => x[1]);
+  const c = db.caixa, g = gaveta(c), deve = db.com.filter(x => !x.pago && x.itens.length), outros = db.loja.pags.filter(p => p.id !== 'dinheiro').map(p => [p.nome, g.rec.filter(x => x.pg === p.id).reduce((s, x) => s + x.valor, 0)]).filter(x => x[1]);
   return `<div class="topo row ab"><a class="b ico" href="#caixa" aria-label="Voltar para o caixa">${ic('volta')}</a><h1>Fechar o caixa</h1></div>
   ${deve.length ? `<p class="dica row"><span class="grow">Ainda tem ${plural(deve.length, 'pedido', 'pedidos')} sem pagar, ${din(deve.reduce((s, x) => s + soma(x.itens), 0))}.</span><a href="#pedidos">Ver pedidos</a></p>` : ''}
   <form class="abrir" data-s="fecha" novalidate>
@@ -1173,7 +1177,7 @@ function telaFechar() {
   <div class="ab-ir"><button class="b go" id="ab-go"></button><span class="err" id="ab-err" role="alert"></span></div>
   ${gradeAb()}</form>
   <div class="dia ${outros.length ? '' : 'um'}"><section class="caixa"><h2>Por que deve ter ${din(g.deve)}</h2>${contaGaveta(c, g)}</section>
-  ${outros.length ? `<section class="caixa"><div><h2>Confira na maquininha e no Pix</h2><p class="soft small">Vendido neste caixa em cada forma de pagamento.</p></div><dl class="conta-l">${outros.map(([n, v]) => linha(esc(n), v)).join('')}</dl></section>` : ''}</div>`;
+  ${outros.length ? `<section class="caixa"><div><h2>Confira na maquininha e no Pix</h2><p class="soft small">Recebido neste caixa em cada forma de pagamento.</p></div><dl class="conta-l">${outros.map(([n, v]) => linha(esc(n), v)).join('')}</dl></section>` : ''}</div>`;
 }
 
 function telaCaixa() {
@@ -1540,7 +1544,7 @@ function cupom(v) {
   return `<div class="cupom"><p class="av">SIMULAÇÃO, SEM VALOR FISCAL</p>${l.logo ? `<img src="${esc(l.logo)}" alt="">` : ''}<div><strong>${esc(l.nome)}</strong><br>CNPJ ${esc(l.cnpj) || 'a preencher'}, IE ${esc(l.ie) || 'a preencher'}${l.end ? '<br>' + esc(l.end) : ''}</div>
   <p>Nota fiscal de consumidor (NFC-e) ${v.nota.num}<br>${new Date(v.nota.em).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'})}</p>
   <ul>${v.itens.map(i => `<li><span>${i.q}x ${esc(i.nome)}${comQue(i) ? ' com ' + esc(comQue(i)) : ''}</span><span>${din(i.q * i.preco)}</span></li>`).join('')}</ul>
-  <div><p class="l"><strong>Total</strong><strong>${din(v.total)}</strong></p><p class="l"><span>Pagamento</span><span>${esc(pag(v.pg))}</span></p><p class="l"><span>Consumidor</span><span>${v.nota.cpf ? 'CPF ' + esc(v.nota.cpf) : 'não identificado'}</span></p></div>
+  <div><p class="l"><strong>Total</strong><strong>${din(v.total)}</strong></p>${pagos(v).map(p => `<p class="l"><span>Pagamento</span><span>${esc(pag(p.pg))}${v.pgs ? ', ' + din(p.valor) : ''}</span></p>`).join('')}<p class="l"><span>Consumidor</span><span>${v.nota.cpf ? 'CPF ' + esc(v.nota.cpf) : 'não identificado'}</span></p></div>
   <p class="falta">A chave de acesso e o QR Code aparecem aqui quando a Sefaz autorizar a nota.</p></div>`;
 }
 const J = {
@@ -1737,7 +1741,7 @@ const A = {
   pnPoe: i => { const e = $('#l-pnFrase'), v = e.value, a = e.selectionStart || v.length, b = Math.max(a, e.selectionEnd), x = `${!a || /\s$/.test(v.slice(0, a)) ? '' : v[a - 1] === ']' ? ', ' : ' '}[${i}]${/^[\s,.;:!?]|^$/.test(v.slice(b)) ? '' : ' '}`; if (v.length + x.length > 120) return avisa('A frase está no limite de tamanho.'); e.setRangeText(x, a, b, 'end'); db.loja.pnFrase = e.value; salva(); pintaPn(); e.focus(); },
   pnCorLoja: () => { db.loja.pnCor = ''; salva(); $('#l-pnCor').value = db.loja.cor || AZUL; pintaPn(); },
   tiraImg: i => { if (i === 'dlg') { ui.dlg.foto = ''; return janela(); } const {[i]:a, semCapa} = db.loja; db.loja[i] = ''; if (i === 'capa') db.loja.semCapa = true; muda(); avisa('Foto tirada', () => Object.assign(db.loja, {[i]:a, semCapa})); },
-  delPag: i => { const p = db.loja.pags[i]; p.on = false; p.fora = true; if (!db.vendas.some(v => v.pg === p.id)) db.loja.pags.splice(i, 1); muda(); },
+  delPag: i => { const p = db.loja.pags[i]; p.on = false; p.fora = true; if (!db.vendas.some(v => pagos(v).some(x => x.pg === p.id))) db.loja.pags.splice(i, 1); muda(); },
   emitir: i => { const v = ven(i); janela({j:'emitir', i:v.id, sub:v.com.map(c => esc(quem(c))).join(', '), total:v.total, cpf:''}); },
   verNota: i => janela({j:'nota', i:+i}),
   cancNota: i => janela({j:'conf', t:'Cancelar nota?', p:`A nota ${ven(i).nota.num} fica marcada como cancelada. A venda continua registrada.`, b:'Cancelar nota', a:'cancNotaJa', i}),
