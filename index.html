@@ -1371,9 +1371,6 @@ const IMPS = {usb:{nome:'Bematech', liga:'cabo USB', vista:'imp', col:48, pontos
 const temImp = () => APP && !!(db.loja.imp || db.loja.impBt);
 /* com as duas, a Bisofice fica na cozinha e a Bematech com o cliente, até a pessoa trocar em Minha loja */
 const impDe = para => { const l = db.loja, quer = para === 'cozinha' ? l.impCozinha || 'bt' : l.impCliente || 'usb'; return l[IMPS[quer]?.vista] ? quer : l.imp ? 'usb' : 'bt'; };
-/* letras por linha e pontos de largura da impressora que vai receber o papel; como sai um papel por vez, imprime() acerta antes de montar cada um */
-let COL = 48, PONTOS = 576;
-const fioP = () => '|' + '-'.repeat(COL);
 const puro = t => String(t ?? '').normalize('NFC').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f]/gu, '').replace(/\s+/g, ' ').trim();
 function emLinhas(t, larg, recuo = 0) {
   const l = [], cabe = () => larg - (l.length ? recuo : 0); let x = '';
@@ -1384,9 +1381,12 @@ function emLinhas(t, larg, recuo = 0) {
   }
   return [...l, x].map((s, i) => i ? ' '.repeat(recuo) + s : s);
 }
-const papel = (est, t, recuo = 0) => emLinhas(t, est.includes('g') ? COL / 2 : COL, recuo).map(s => est + '|' + s);
-const dentroDe = (est, t) => emLinhas(t, COL - 3).map(s => est + '|   ' + s);
-const par = (est, a, b, recuo = 0) => { b = puro(b); if (b.length > COL - 12) return [...papel(est, a), ...papel(est, b)]; const l = emLinhas(a, COL - b.length - 2, recuo); l[0] = l[0].padEnd(COL - b.length) + b; return l.map(s => est + '|' + s); };
+/* o que escreve no papel de uma impressora, na largura dela */
+function folha(q) {
+  const {col, pontos} = IMPS[q], papel = (est, t, recuo = 0) => emLinhas(t, est.includes('g') ? col / 2 : col, recuo).map(s => est + '|' + s);
+  return {pontos, papel, fio:'|' + '-'.repeat(col), dentroDe:(est, t) => emLinhas(t, col - 3).map(s => est + '|   ' + s),
+    par:(est, a, b, recuo = 0) => { b = puro(b); if (b.length > col - 12) return [...papel(est, a), ...papel(est, b)]; const l = emLinhas(a, col - b.length - 2, recuo); l[0] = l[0].padEnd(col - b.length) + b; return l.map(s => est + '|' + s); }};
+}
 const quandoP = t => `${new Date(t).toLocaleDateString('pt-BR')} ${hora(t)}`;
 
 /* c.cmd guarda o que a cozinha já recebeu, para a próxima comanda levar só o que mudou */
@@ -1394,26 +1394,26 @@ const naCozinha = c => { const m = new Map(); for (const i of c.itens) { const k
 const mudou = c => { const era = new Map(c.cmd), l = naCozinha(c).map(([k, q]) => { const d = q - (era.get(k) || 0); era.delete(k); return [k, d]; }); return [...l, ...[...era].map(([k, q]) => [k, -q])].filter(x => x[1]); };
 function comanda(c) {
   let foto;
-  return {ch:'c' + c.id, para:'cozinha', nome:`o papel da cozinha da senha ${c.senha}`, ok:() => { c.cmd = foto; salva(); pintaBtCom(c); }, linhas:() => {
+  return {ch:'c' + c.id, para:'cozinha', nome:`o papel da cozinha da senha ${c.senha}`, ok:() => { c.cmd = foto; salva(); pintaBtCom(c); }, linhas:({papel, dentroDe, fio}) => {
     foto = naCozinha(c); const dif = mudou(c), l = dif.length ? dif : foto;
-    return [...(c.cmd ? ['cn|' + (dif.length ? '*** MUDANÇA NO PEDIDO ***' : '*** 2ª VIA ***')] : []), 'cgn|SENHA ' + c.senha, ...papel('cg', lugar(c.mesa)), ...(puro(c.nome) ? papel('ca', c.nome) : []), 'c|' + quandoP(Date.now()), fioP(),
-      ...l.flatMap(([k, q]) => { const [nome, mais, sem, obs] = JSON.parse(k); return [...(q < 0 ? ['gn|CANCELAR'] : []), ...papel('gn', `${Math.abs(q)}x ${nome}`, 3), ...(mais ? dentroDe('a', '+ ' + mais) : []), ...(sem ? dentroDe('an', 'SEM ' + sem) : []), ...(obs ? dentroDe('an', 'OBS: ' + obs) : []), '|']; }), fioP()];
+    return [...(c.cmd ? ['cn|' + (dif.length ? '*** MUDANÇA NO PEDIDO ***' : '*** 2ª VIA ***')] : []), 'cgn|SENHA ' + c.senha, ...papel('cg', lugar(c.mesa)), ...(puro(c.nome) ? papel('ca', c.nome) : []), 'c|' + quandoP(Date.now()), fio,
+      ...l.flatMap(([k, q]) => { const [nome, mais, sem, obs] = JSON.parse(k); return [...(q < 0 ? ['gn|CANCELAR'] : []), ...papel('gn', `${Math.abs(q)}x ${nome}`, 3), ...(mais ? dentroDe('a', '+ ' + mais) : []), ...(sem ? dentroDe('an', 'SEM ' + sem) : []), ...(obs ? dentroDe('an', 'OBS: ' + obs) : []), '|']; }), fio];
   }};
 }
 /* imagem para o papel, da largura dele: só preto ou nada. O cinza vira pontinhos (Floyd-Steinberg); tinta diz quanto preto vai em cada ponto */
 const pincel = (w, h, fundo) => { const g = Object.assign(document.createElement('canvas'), {width:w, height:h}).getContext('2d', {willReadFrequently:true}); g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; return g; };
-function pontinhos(g, tinta) {
-  const {width:w, height:h} = g.canvas, d = g.getImageData(0, 0, w, h).data, v = new Float32Array(w * h), b = new Uint8Array(PONTOS / 8 * h), x0 = PONTOS - w >> 1;
+function pontinhos(g, tinta, pontos) {
+  const {width:w, height:h} = g.canvas, d = g.getImageData(0, 0, w, h).data, v = new Float32Array(w * h), b = new Uint8Array(pontos / 8 * h), x0 = pontos - w >> 1;
   for (let i = 0; i < v.length; i++) v[i] = tinta([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x, preto = v[i] > .5, e = (v[i] - preto) / 16; if (preto) b[y * PONTOS / 8 + (x + x0 >> 3)] |= 128 >> (x + x0 & 7);
+    const i = y * w + x, preto = v[i] > .5, e = (v[i] - preto) / 16; if (preto) b[y * pontos / 8 + (x + x0 >> 3)] |= 128 >> (x + x0 & 7);
     if (x + 1 < w) v[i + 1] += e * 7; if (y + 1 < h) { if (x) v[i + w - 1] += e * 3; v[i + w] += e * 5; if (x + 1 < w) v[i + w + 1] += e; }
   }
   return 'i|' + btoa(Array.from(b, c => String.fromCharCode(c)).join(''));
 }
 const claro = p => (.299 * p[0] + .587 * p[1] + .114 * p[2]) / 255, longe = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /* logo com fundo liso perde o fundo e a sobra em volta; se o fundo é escuro, o desenho claro é que vira preto. Logo branco e transparente só aparece sobre o preto */
-async function figura(src) {
+async function figura(src, pontos) {
   const im = new Image(); im.src = src; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight;
   for (const fundo of ['#fff', '#000']) {
     const o = pincel(W, H, fundo); o.drawImage(im, 0, 0); const d = o.getImageData(0, 0, W, H).data, em = (x, y) => { const i = (y * W + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
@@ -1421,24 +1421,24 @@ async function figura(src) {
     const tinta = p => liso ? (escuro ? claro(p) : 1 - claro(p)) ** 1.7 * Math.min(1, Math.max(0, (longe(p, base) - 30) / 60)) : (1 - claro(p)) ** 1.3;
     let x1 = W, y1 = H, x2 = -1, y2 = -1; if (liso) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tinta(em(x, y)) > .12) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y); }
     if (!liso) { x1 = y1 = 0; x2 = W - 1; y2 = H - 1; } if (x2 < 0) continue;
-    const w = x2 - x1 + 1, h = y2 - y1 + 1, k = liso ? Math.min(PONTOS * .73 / w, 240 / h) : Math.min(PONTOS / w, 300 / h), g = pincel(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), fundo); g.drawImage(im, x1, y1, w, h, 0, 0, g.canvas.width, g.canvas.height);
-    return [pontinhos(g, tinta), '|'];
+    const w = x2 - x1 + 1, h = y2 - y1 + 1, k = liso ? Math.min(pontos * .73 / w, 240 / h) : Math.min(pontos / w, 300 / h), g = pincel(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), fundo); g.drawImage(im, x1, y1, w, h, 0, 0, g.canvas.width, g.canvas.height);
+    return [pontinhos(g, tinta, pontos), '|'];
   }
   return [];
 }
 /* maior do que a letra da impressora alcança */
-async function gigante(t) {
-  const letra = n => `800 ${n}px Archivo, sans-serif`; await document.fonts.load(letra(170), t); const g = pincel(PONTOS, 150, '#fff'); g.font = letra(170); const n = Math.min(170, 170 * (PONTOS - 20) / g.measureText(t).width);
-  g.font = letra(n); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(t); g.fillText(t, PONTOS / 2, (150 + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); return pontinhos(g, p => claro(p) < .5 ? 1 : 0);
+async function gigante(t, pontos) {
+  const letra = n => `800 ${n}px Archivo, sans-serif`; await document.fonts.load(letra(170), t); const g = pincel(pontos, 150, '#fff'); g.font = letra(170); const n = Math.min(170, 170 * (pontos - 20) / g.measureText(t).width);
+  g.font = letra(n); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(t); g.fillText(t, pontos / 2, (150 + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); return pontinhos(g, p => claro(p) < .5 ? 1 : 0, pontos);
 }
 /* o papel do cliente, com a senha para ele esperar. Serve para o pedido aberto e para a venda já paga */
-const doCliente = ({ch, com, itens, em, paga, troco = 0}) => ({ch, para:'cliente', nome:`o papel do cliente da senha ${com.map(c => c.senha).join(', ')}`, linhas:async () => {
+const doCliente = ({ch, com, itens, em, paga, troco = 0}) => ({ch, para:'cliente', nome:`o papel do cliente da senha ${com.map(c => c.senha).join(', ')}`, linhas:async ({pontos, papel, dentroDe, par, fio}) => {
   const l = db.loja, nomes = [...new Set(com.map(c => c.nome).filter(Boolean))].join(', '), foto = l.logo || (l.capa !== CAPA && l.capa), total = soma(itens);
-  return [...(foto ? await figura(foto).catch(() => []) : []), ...papel(foto ? 'can' : 'cgn', l.nome || 'Minha loja'), ...(l.end ? papel('c', l.end) : []), ...(l.cnpj ? papel('c', 'CNPJ ' + l.cnpj) : []), fioP(),
-    'ca|' + (com.length > 1 ? 'SUAS SENHAS' : 'SUA SENHA'), await gigante(com.map(c => c.senha).join('  ')), ...papel('ca', [nomes, lugar(com[0].mesa)].filter(x => puro(x)).join(', ')), 'c|' + quandoP(em), fioP(),
-    ...itens.flatMap(i => [...par('', `${i.q}x ${i.nome}`, din(i.q * i.preco), 3), ...(comQue(i) ? dentroDe('', 'com ' + comQue(i)) : []), ...(i.sem?.length ? dentroDe('', 'sem ' + i.sem.map(a => a.nome).join(', ')) : [])]), fioP(),
-    ...par('an', 'TOTAL', din(total)), ...par('', 'Pagamento', paga || 'A pagar'), ...(troco ? [...par('', 'Recebido', din(total + troco)), ...par('', 'Troco', din(troco))] : []),
-    fioP(), 'c|SEM VALOR FISCAL', 'c|Obrigado pela preferência!']; }});
+  return [...(foto ? await figura(foto, pontos).catch(() => []) : []), ...papel(foto ? 'can' : 'cgn', l.nome || 'Minha loja'), ...(l.end ? papel('c', l.end) : []), ...(l.cnpj ? papel('c', 'CNPJ ' + l.cnpj) : []), fio,
+    'ca|' + (com.length > 1 ? 'SUAS SENHAS' : 'SUA SENHA'), await gigante(com.map(c => c.senha).join('  '), pontos), ...papel('ca', [nomes, lugar(com[0].mesa)].filter(x => puro(x)).join(', ')), 'c|' + quandoP(em), fio,
+    ...itens.flatMap(i => [...par('', `${i.q}x ${i.nome}`, din(i.q * i.preco), 3), ...(comQue(i) ? dentroDe('', 'com ' + comQue(i)) : []), ...(i.sem?.length ? dentroDe('', 'sem ' + i.sem.map(a => a.nome).join(', ')) : [])]), fio,
+    ...par('an', 'TOTAL', din(total)), ...par('', 'Pagamento', paga || 'A pagar'), ...(troco ? [...par('', 'Recebido', din(total + troco)), ...par('', 'Troco', din(troco))] : []), fio,
+    'c|SEM VALOR FISCAL', 'c|Obrigado pela preferência!']; }});
 const cupomP = v => doCliente({ch:'v' + v.id, com:v.com, itens:v.itens, em:v.em, paga:pag(v.pg), troco:v.troco});
 const clienteP = c => doCliente({ch:'p' + c.id, com:[c], itens:c.itens, em:c.em, paga:c.pago && 'Pago'});
 const IMP = {ocupada:'Outro programa está usando a impressora. Feche-o e tente de novo.', duvida:'A impressora não confirmou. Veja se o papel saiu inteiro antes de tentar de novo.', erro:'A impressora acusou um problema. Desligue, confira o papel e ligue de novo.',
@@ -1454,7 +1454,7 @@ function imprime(l, {feito = '', recado = ''} = {}) {
     const ruim = new Map(), resta = [];
     for (const x of l) {
       const q = x.na || impDe(x.para); let r = ruim.get(q);
-      if (!r) try { COL = IMPS[q].col; PONTOS = IMPS[q].pontos; r = await pedeImp(q, (await x.linhas()).join('\n')); if (r === 'ok') x.ok?.(); } catch { r = 'erro'; }
+      if (!r) try { r = await pedeImp(q, (await x.linhas(folha(q))).join('\n')); if (r === 'ok') x.ok?.(); } catch { r = 'erro'; }
       if (r !== 'ok') { ruim.set(q, r); resta.push(x); } indo.delete(x.ch);
     }
     if (!resta.length) { if (feito) avisa(feito); return; }
@@ -1643,7 +1643,7 @@ const A = {
   x: () => janela(null),
   comanda: i => { const c = com(i); imprime([comanda(c)], {feito:`Senha ${c.senha}: impresso para a cozinha`}); }, cliente: i => { const c = com(i); imprime([clienteP(c)], {feito:`Senha ${c.senha}: impresso para o cliente`}); }, cupom: i => imprime([cupomP(ven(i))], {feito:'Papel do cliente impresso'}),
   impDeNovo: () => { const l = ui.dlg.faltou; janela(null); imprime(l, {feito:'Impresso'}); },
-  testaImp: q => imprime([{ch:'t' + q, na:q, nome:`o teste da ${IMPS[q].nome}`, linhas:async () => [...(db.loja.logo ? await figura(db.loja.logo).catch(() => []) : []), ...papel('cgn', db.loja.nome || 'Minha loja'), 'c|Teste de impressão', fioP(), ...par('', '1x Pão de queijo com açaí', din(1250)), fioP(), 'c|' + quandoP(Date.now())]}], {feito:'Teste impresso'}),
+  testaImp: q => imprime([{ch:'t' + q, na:q, nome:`o teste da ${IMPS[q].nome}`, linhas:async ({pontos, papel, par, fio}) => [...(db.loja.logo ? await figura(db.loja.logo, pontos).catch(() => []) : []), ...papel('cgn', db.loja.nome || 'Minha loja'), 'c|Teste de impressão', fio, ...par('', '1x Pão de queijo com açaí', din(1250)), fio, 'c|' + quandoP(Date.now())]}], {feito:'Teste impresso'}),
   novo: i => { limpaVazios(); const c = {id:db.prox++, senha:proxSenha(), nome:'', mesa:+(i || 0), em:Date.now(), status:'preparo', itens:[], pago:false}; db.com.push(c); salva(); location.hash = 'pedido-' + c.id; },
   mesa: i => { if (i === '') ui.mesa = null; else if (db.com.some(c => c.mesa === +i)) ui.mesa = ui.mesa === +i ? null : +i; else return A.novo(i); ui.st = 'todas'; tela(); },
   st: i => { ui.st = i; tela(); }, cat: i => { ui.cat = i; tela(); }, per: i => comVida(() => { const p = periodo(); if (i === 'livre' && ui.per !== 'livre') { ui.de = iso(p.de); ui.ate = iso(maisDias(p.fim, -1)); } ui.pn = p.agora ? 0 : passos(i, p.de); ui.per = i; ui.nv = 200; ui.trilha = []; tela(); }),
