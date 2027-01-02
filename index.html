@@ -490,7 +490,7 @@ const inicio = (t, v = +db.loja.vira) => { const d = new Date(t - v * 36e5); d.s
 const maisDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 const AZUL = '#2140c4', CORES = [['', 'Padrão'],['#1c1f27','Preto'],['#0b6e99','Azul-petróleo'],['#0f766e','Verde-água'],['#15803d','Verde'],['#c2410c','Laranja'],['#b91c1c','Vermelho'],['#be185d','Rosa'],['#6d28d9','Roxo']];
 const lojaNova = () => ({nome:'Minha loja', logo:'', capa:'', cor:'', mesas:8, mesaNome:'', estSom:true, zera:true, painelNome:true, painelSom:true, painelVoz:true, painelPreparo:true,
-  pnModo:'cheia', pnSeg:8, pnEncaixe:'cobre', pnFundo:'desfoque', pnFoto:62, pnAudio:false, pnMidia:[], pnSom:'campainha', pnMeu:null, pnVol:80, pnVezes:1, pnFrase:'Senha [senha], [nome], [lugar].', pnVoz:'', pnCor:'', pnTema:'auto', pnEfeito:'pulsa', pnTempo:6, pnTitulo:'Senha', pnVazio:'Aguarde a sua senha', pnRecado:'', notaSempre:false, imp:false, impBt:false, impCozinha:'', impCliente:'', comandaSempre:false, cupomSempre:false,
+  pnModo:'cheia', pnSeg:8, pnEncaixe:'cobre', pnFundo:'desfoque', pnFoto:62, pnAudio:false, pnMidia:[], pnSom:'campainha', pnMeu:null, pnVol:80, pnVezes:1, pnFrase:'Senha [senha], [nome], [lugar].', pnVoz:'', pnQuem:'pc', pnEu:{}, pnEuLugar:true, pnCor:'', pnTema:'auto', pnEfeito:'pulsa', pnTempo:6, pnTitulo:'Senha', pnVazio:'Aguarde a sua senha', pnRecado:'', notaSempre:false, imp:false, impBt:false, impCozinha:'', impCliente:'', comandaSempre:false, cupomSempre:false,
   cozVias:1, cozNome:true, cozLugar:true, cozHora:true, cozGrande:true, cozTopo:'', cozFim:'', cliVias:1, cliLogo:true, cliDados:true, cliNome:true, cliHora:true, cliItens:true, cliTotal:true, cliTopo:'', cliFim:'Obrigado pela preferência!', cnpj:'', ie:'', end:'',
   local:null, abre:'18:00', fecha:'23:00', vira:4, mei:false, datas:[],
   pags:[['pix','Pix','pix'],['dinheiro','Dinheiro','dinheiro'],['debito','Débito','cartao'],['credito','Crédito','cartao'],['vale','Vale-refeição','vale']].map(([id, nome, i]) => ({id, nome, i, on:true}))});
@@ -933,15 +933,16 @@ async function poeSom(t) {
   let id; try { id = await guarda(a); } catch { return avisa('Este aparelho não tem espaço para esse áudio.'); }
   Object.assign(db.loja, {pnMeu:{id, nome:a.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Meu áudio'}, pnSom:'meu'}); salva(); pintaPn(); previa({som:'meu'});
 }
+const arquivosPn = () => [...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id, ...Object.values(db.loja.pnEu).map(x => x.id)];
 const troca2 = (id, d) => { const l = [...db.loja.pnMidia], i = l.findIndex(m => m.id === id), j = i + d; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; db.loja.pnMidia = l; salva(); pintaPn(); (document.querySelector(`[data-a="${d < 0 ? 'pnSobe' : 'pnDesce'}"][data-i="${id}"]:not(:disabled)`) || document.querySelector(`[data-a="${d < 0 ? 'pnDesce' : 'pnSobe'}"][data-i="${id}"]`))?.focus(); };
 /* arquivo que ninguém usa mais sai do aparelho na próxima abertura; assim o Desfazer ainda funciona */
-if (!achado) setTimeout(async () => { try { const usa = new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id]); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
+if (!achado) setTimeout(async () => { try { const usa = new Set(arquivosPn()); for (const k of await noBanco(m => m.getAllKeys())) if (!usa.has(k)) await noBanco(m => m.delete(k)); } catch {} }, 1500);
 
 /* ---------- cópia de segurança ---------- */
 /* o arquivo .fregues: uma linha com os tamanhos, os dados em JSON e, em seguida, as fotos, os vídeos e o áudio do painel */
 let copiaUrl = '', copiaAberta = null;
 async function fazCopia() {
-  const midia = []; for (const id of new Set([...db.loja.pnMidia.map(m => m.id), db.loja.pnMeu?.id])) { const b = id && await noBanco(m => m.get(id)); if (b) midia.push([id, b]); }
+  const midia = []; for (const id of new Set(arquivosPn())) { const b = id && await noBanco(m => m.get(id)); if (b) midia.push([id, b]); }
   const d = new Blob([JSON.stringify(db)]);
   return new Blob([JSON.stringify({fregues:1, em:Date.now(), dados:d.size, midia:midia.map(([id, b]) => ({id, tipo:b.type, tam:b.size}))}) + '\n', d, ...midia.map(m => m[1])], {type:'application/octet-stream'});
 }
