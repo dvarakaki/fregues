@@ -26,6 +26,7 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 
 | Área | Recursos |
 | --- | --- |
+| **Primeiros passos** | Configuração inicial em 5 passos, dicas em cada tela na primeira vez e uma lista do que falta |
 | **Início** | Vendas e lucro do dia, chamada de senha com a foto do pedido, previsão do tempo no horário da loja e notícias do varejo |
 | **Visão geral** | Por dia, semana, mês, ano ou datas escolhidas, comparando com o período anterior: vendido, lucro, o que mais e menos saiu, formas de pagamento e os dias e horários mais fortes |
 | **Pedidos** | Mesas, comandas ou o nome que a loja usar, senhas, adicionais e observações por item, e pagamento de um pedido ou da mesa inteira, junto ou dividido entre as pessoas |
