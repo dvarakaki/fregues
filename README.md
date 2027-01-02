@@ -28,7 +28,7 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 | --- | --- |
 | **Início** | Vendas e lucro do dia, chamada de senha com a foto do pedido, previsão do tempo no horário da loja e notícias do varejo |
 | **Visão geral** | Por dia, semana, mês, ano ou datas escolhidas, comparando com o período anterior: vendido, lucro, o que mais e menos saiu, formas de pagamento e os dias e horários mais fortes |
-| **Pedidos** | Mesas, comandas ou o nome que a loja usar, senhas, adicionais e observações por item, e pagamento de um pedido ou da mesa inteira |
+| **Pedidos** | Mesas, comandas ou o nome que a loja usar, senhas, adicionais e observações por item, e pagamento de um pedido ou da mesa inteira, junto ou dividido entre as pessoas |
 | **Impressora** | O pedido para a cozinha e a senha para o cliente, com o logo da loja, em uma impressora térmica, no programa de Windows |
 | **Painel de senhas** | Tela para TV ou tablet com fotos, vídeos, sons e voz escolhidos pela loja, com tamanho e posição de cada foto |
 | **Caixa** | Abertura e fechamento contando cédulas e moedas, com sobra ou falta calculada na hora |
@@ -90,7 +90,7 @@ O papel aparece na tela e muda junto com as escolhas. Até você mudar, com as d
 No pedido há dois botões:
 
 - **Cozinha:** o que preparar, em letra grande, com adicionais, o que tirar e observações. Se o pedido mudar depois, o próximo papel leva só o que entrou ou saiu.
-- **Cliente:** o logo da loja, a senha bem grande, os itens e o total. Também sai ao cobrar, com o pagamento e o troco, ou depois, em **Vendas**. Não tem valor fiscal.
+- **Cliente:** o logo da loja, a senha bem grande, os itens e o total. Também sai ao cobrar, com o pagamento, a divisão da conta e o troco, ou depois, em **Vendas**. Não tem valor fiscal.
 
 Em **Impressoras** dá para deixar os dois automáticos ao cobrar.
 
