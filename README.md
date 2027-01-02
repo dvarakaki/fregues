@@ -15,6 +15,10 @@ Pedidos, mesas, caixa, cardápio e estoque em um lugar só.
 
 ### [Baixar para Windows](https://github.com/dvarakaki/fregues/releases/latest) · [Abrir a demonstração](https://dvarakaki.github.io/fregues/)
 
+<a href="https://dvarakaki.github.io/fregues/docs/video/fregues.mp4"><img src="docs/video/previa.webp" alt="Vídeo do Freguês: o pedido é lançado, sai na cozinha, o painel chama a senha e o caixa fecha" width="880"></a>
+
+**[▶ Assistir com som](https://dvarakaki.github.io/fregues/docs/video/fregues.mp4)** (40 segundos)
+
 <img src="docs/screenshots/inicio.webp" alt="Tela inicial com vendas do dia, pedidos prontos e previsão do tempo" width="880">
 
 </div>
