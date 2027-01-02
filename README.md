@@ -74,14 +74,25 @@ Os dados ficam em `%LOCALAPPDATA%\Fregues`, só neste computador e neste usuári
 
 ### Impressora térmica
 
-Funciona com a **Bematech MP-4200 TH** no cabo USB, sem instalar driver. Ligue a impressora e abra **Minha loja**, **Impressora**: a tela diz se ela está pronta, sem papel ou com a tampa aberta, e imprime um teste.
+Funciona com duas impressoras, uma só ou as duas juntas, sem instalar driver:
+
+- **Bematech MP-4200 TH**, no cabo USB, papel de 80 mm.
+- **Bisofice portátil (MPT-II)**, no Bluetooth, papel de 58 mm. Antes, ligue a impressora e adicione o aparelho **MPT-II** nas configurações de Bluetooth do Windows.
+
+A aba **Impressoras** diz se cada uma está pronta, sem papel ou com a tampa aberta, e imprime um teste. Nela também se escolhe, para cada papel:
+
+- em qual impressora ele sai e quantas cópias;
+- o que aparece, como logo, endereço, nome do cliente, hora, produtos e total;
+- um texto seu no começo e no fim.
+
+O papel aparece na tela e muda junto com as escolhas. Até você mudar, com as duas impressoras o pedido da cozinha sai na Bisofice e a senha do cliente na Bematech.
 
 No pedido há dois botões:
 
 - **Cozinha:** o que preparar, em letra grande, com adicionais, o que tirar e observações. Se o pedido mudar depois, o próximo papel leva só o que entrou ou saiu.
 - **Cliente:** o logo da loja, a senha bem grande, os itens e o total. Também sai ao cobrar, com o pagamento e o troco, ou depois, em **Vendas**. Não tem valor fiscal.
 
-Em **Minha loja** dá para deixar os dois automáticos ao cobrar.
+Em **Impressoras** dá para deixar os dois automáticos ao cobrar.
 
 ### Cópia de segurança
 
